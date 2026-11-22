@@ -1,14 +1,10 @@
 <script setup lang="ts">
 import { RouterLink, useRoute } from 'vue-router'
+import { modul } from '@/modules'
 
 const rute = useRoute()
 
-const menu = [
-  { label: 'Home', ke: '/', awalan: '' },
-  { label: 'Sekolah', ke: '/sekolah', awalan: '/sekolah' },
-  { label: 'Rombel', ke: '/rombel', awalan: '/rombel' },
-  { label: 'Penerima Manfaat', ke: '/penerima', awalan: '/penerima' },
-]
+const menu = [{ label: 'Home', ke: '/', awalan: '' }, ...modul.flatMap((m) => m.menu)]
 
 function aktif(awalan: string): boolean {
   if (awalan === '') {
