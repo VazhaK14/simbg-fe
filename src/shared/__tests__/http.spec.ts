@@ -21,14 +21,14 @@ describe('pesanGalat', () => {
     expect(pesanGalat(new Error('x'))).toBe('Terjadi kesalahan yang tidak terduga.')
   })
 })
-
+type FetchPalsu = () => Promise<Partial<Response>>
 describe('buatHttp', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
   })
 
   it('memakai alamat dasar yang diberikan', async () => {
-    const fetchPalsu = vi.fn().mockResolvedValue({
+    const fetchPalsu = vi.fn<FetchPalsu>().mockResolvedValue({
       ok: true,
       json: async () => ({ status: 200, message: 'Success', timestamp: 'x', data: [1] }),
     })
@@ -46,7 +46,7 @@ describe('buatHttp', () => {
   it('melempar ApiError berisi pesan dari server', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({
+        vi.fn<FetchPalsu>().mockResolvedValue({
         ok: false,
         status: 404,
         json: async () => ({ status: 404, message: 'Sekolah tidak ditemukan', timestamp: 'x', data: null }),

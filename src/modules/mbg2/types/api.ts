@@ -11,8 +11,6 @@ export type KondisiKhusus =
 export type StatusPenerima = 'DIAJUKAN' | 'TERVERIFIKASI' | 'AKTIF' | 'NONAKTIF' | 'DITOLAK'
 export type PeriodeStatistik = 'BULANAN' | 'KUARTAL'
 
-import type { BaseResponse } from '@/shared/types/base'
-
 export interface Home {
   jumlahSekolahAktif: number
   jumlahRombelAktif: number
