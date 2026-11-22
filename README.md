@@ -39,7 +39,7 @@ npm run dev
 Aplikasi berjalan di `http://localhost:5173`. Alamat backend diatur lewat `.env`:
 
 ```
-VITE_API_BASE_URL=http://localhost:8080/api
+VITE_API_BASE_URL=http://localhost:8082/api
 ```
 
 Perintah lain:

@@ -1,6 +1,5 @@
 import type { BaseResponse } from '@/types/api'
 
-const BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080/api'
 
 export class ApiError extends Error {
   readonly status: number
@@ -29,10 +28,10 @@ export function buatQuery(params?: Params): string {
   return hasil ? `?${hasil}` : ''
 }
 
-async function kirim<T>(method: Method, path: string, body?: unknown): Promise<T> {
+async function kirim<T>(baseUrl: string, method: Method, path: string, body?: unknown): Promise<T> {
   let respons: Response
   try {
-    respons = await fetch(`${BASE_URL}${path}`, {
+    respons = await fetch(`${baseUrl}${path}`, {
       method,
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -52,12 +51,16 @@ async function kirim<T>(method: Method, path: string, body?: unknown): Promise<T
   return isi.data
 }
 
-export const http = {
-  get: <T>(path: string, params?: Params) => kirim<T>('GET', `${path}${buatQuery(params)}`),
-  post: <T>(path: string, body: unknown) => kirim<T>('POST', path, body),
-  put: <T>(path: string, body?: unknown) => kirim<T>('PUT', path, body ?? {}),
-  delete: <T>(path: string) => kirim<T>('DELETE', path),
+export function buatHttp(baseUrl: string) {
+  return {
+    get: <T>(path: string, params?: Params) => kirim<T>(baseUrl, 'GET', `${path}${buatQuery(params)}`),
+    post: <T>(path: string, body: unknown) => kirim<T>(baseUrl, 'POST', path, body),
+    put: <T>(path: string, body?: unknown) => kirim<T>(baseUrl, 'PUT', path, body ?? {}),
+    delete: <T>(path: string) => kirim<T>(baseUrl, 'DELETE', path),
+  }
 }
+
+export const http = buatHttp(import.meta.env.VITE_MBG2_API_URL ?? 'http://localhost:8082/api')
 
 export function pesanGalat(galat: unknown): string {
   if (galat instanceof ApiError) {
