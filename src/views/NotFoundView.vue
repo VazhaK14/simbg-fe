@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import KeadaanLayar from '@/components/KeadaanLayar.vue'
+import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
 </script>
 
 <template>

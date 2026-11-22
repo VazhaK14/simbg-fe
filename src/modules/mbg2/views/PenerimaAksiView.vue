@@ -1,0 +1,182 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import {
+  ambilDaftarPetugas,
+  ambilDetailPenerima,
+  nonaktifkanPenerima,
+  tinjauUlangPenerima,
+  tolakPenerima,
+  verifikasiPenerima,
+} from '@/modules/mbg2/api/penerima'
+import { ApiError, pesanGalat } from '@/shared/api/http'
+import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
+import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
+import ModalFeedback from '@/shared/components/ModalFeedback.vue'
+import StatusBadge from '@/modules/mbg2/components/StatusBadge.vue'
+import type { PenerimaDetail, Petugas } from '@/modules/mbg2/types/api'
+
+type Aksi = 'verifikasi' | 'tolak' | 'nonaktifkan' | 'tinjau-ulang'
+
+const konfigurasi: Record<Aksi, { judul: string; label: string; tombol: string; bahaya: boolean; sukses: string }> = {
+  verifikasi: {
+    judul: 'Verifikasi Penerima',
+    label: 'Catatan verifikasi',
+    tombol: 'Verifikasi',
+    bahaya: false,
+    sukses: 'Penerima berhasil diverifikasi.',
+  },
+  tolak: {
+    judul: 'Tolak Penerima',
+    label: 'Alasan penolakan',
+    tombol: 'Tolak',
+    bahaya: true,
+    sukses: 'Pengajuan penerima ditolak.',
+  },
+  nonaktifkan: {
+    judul: 'Nonaktifkan Penerima',
+    label: 'Alasan penonaktifan',
+    tombol: 'Nonaktifkan',
+    bahaya: true,
+    sukses: 'Penerima berhasil dinonaktifkan.',
+  },
+  'tinjau-ulang': {
+    judul: 'Tinjau Ulang Penerima',
+    label: 'Alasan tinjau ulang',
+    tombol: 'Kembalikan ke Diajukan',
+    bahaya: false,
+    sukses: 'Penerima dikembalikan ke status Diajukan.',
+  },
+}
+
+const route = useRoute()
+const router = useRouter()
+
+const id = computed(() => String(route.params.id))
+const aksi = computed(() => route.meta.aksi as Aksi)
+const tampilan = computed(() => konfigurasi[aksi.value])
+
+const data = ref<PenerimaDetail | null>(null)
+const daftarPetugas = ref<Petugas[]>([])
+const petugasId = ref('')
+const teks = ref('')
+
+const memuat = ref(true)
+const tidakAda = ref(false)
+const galatMuat = ref('')
+const galatKirim = ref('')
+const kesalahan = ref<Record<string, string>>({})
+const mengirim = ref(false)
+const berhasil = ref(false)
+
+async function muatAwal() {
+  try {
+    data.value = await ambilDetailPenerima(id.value)
+    if (aksi.value === 'verifikasi') {
+      daftarPetugas.value = await ambilDaftarPetugas()
+    }
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) {
+      tidakAda.value = true
+    } else {
+      galatMuat.value = pesanGalat(e)
+    }
+  } finally {
+    memuat.value = false
+  }
+}
+
+async function kirim() {
+  galatKirim.value = ''
+  kesalahan.value = {}
+  if (aksi.value === 'verifikasi' && !petugasId.value) {
+    kesalahan.value.petugas = 'Petugas verifikasi wajib dipilih.'
+  }
+  if (!teks.value.trim()) {
+    kesalahan.value.teks = `${tampilan.value.label} wajib diisi.`
+  }
+  if (Object.keys(kesalahan.value).length > 0) {
+    return
+  }
+  mengirim.value = true
+  try {
+    switch (aksi.value) {
+      case 'verifikasi':
+        await verifikasiPenerima(id.value, petugasId.value, teks.value.trim())
+        break
+      case 'tolak':
+        await tolakPenerima(id.value, teks.value.trim())
+        break
+      case 'nonaktifkan':
+        await nonaktifkanPenerima(id.value, teks.value.trim())
+        break
+      default:
+        await tinjauUlangPenerima(id.value, teks.value.trim())
+    }
+    berhasil.value = true
+  } catch (e) {
+    galatKirim.value = pesanGalat(e)
+  } finally {
+    mengirim.value = false
+  }
+}
+
+onMounted(muatAwal)
+</script>
+
+<template>
+  <section>
+    <KepalaHalaman :judul="tampilan.judul" :sub="`Penerima ${id}`" />
+
+    <KeadaanLayar v-if="memuat" jenis="memuat" />
+    <KeadaanLayar v-else-if="tidakAda" jenis="kosong" judul="Penerima tidak ditemukan">
+      <RouterLink to="/penerima" class="tombol tombol--utama">Kembali</RouterLink>
+    </KeadaanLayar>
+    <KeadaanLayar v-else-if="galatMuat" jenis="galat" judul="Data gagal dimuat" :pesan="galatMuat" />
+
+    <form v-else-if="data" class="formulir" novalidate @submit.prevent="kirim">
+      <div class="pesan-info">
+        <strong>{{ data.nama }}</strong> · NISN {{ data.nisn }} · {{ data.namaSekolah }} ·
+        <StatusBadge jenis="penerima" :nilai="data.status" />
+      </div>
+      <p v-if="galatKirim" class="pesan-galat" role="alert" data-uji="galat-form">{{ galatKirim }}</p>
+
+      <div v-if="aksi === 'verifikasi'" class="bidang">
+        <label for="petugas">Petugas verifikasi</label>
+        <select id="petugas" v-model="petugasId">
+          <option value="">Pilih petugas</option>
+          <option v-for="p in daftarPetugas" :key="p.id" :value="p.id">
+            {{ p.nama }} · {{ p.nip }} · {{ p.wilayahTugas }}
+          </option>
+        </select>
+        <span v-if="kesalahan.petugas" class="pesan-galat">{{ kesalahan.petugas }}</span>
+      </div>
+
+      <div class="bidang">
+        <label for="teks">{{ tampilan.label }}</label>
+        <textarea id="teks" v-model="teks" rows="4"></textarea>
+        <span v-if="kesalahan.teks" class="pesan-galat">{{ kesalahan.teks }}</span>
+      </div>
+
+      <div class="formulir__aksi">
+        <RouterLink :to="`/penerima/${id}`" class="tombol">Batal</RouterLink>
+        <button
+          type="submit"
+          class="tombol"
+          :class="tampilan.bahaya ? 'tombol--aksen' : 'tombol--utama'"
+          :disabled="mengirim"
+        >
+          {{ mengirim ? 'Memproses...' : tampilan.tombol }}
+        </button>
+      </div>
+    </form>
+
+    <ModalFeedback
+      :tampil="berhasil"
+      judul="Berhasil"
+      :pesan="tampilan.sukses"
+      label-tombol="Lihat detail"
+      @tutup="router.push(`/penerima/${id}`)"
+    />
+  </section>
+</template>
