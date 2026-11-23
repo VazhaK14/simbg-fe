@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { Label } from '@/components/ui/label'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Input } from '@/components/ui/input'
+import { buttonVariants, Button } from '@/components/ui/button'
+
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ambilDaftarRombel } from '@/modules/mbg2/api/rombel'
@@ -20,7 +25,11 @@ const filter = reactive<{ status: StatusRombel | ''; kuotaMin: string; kuotaMaks
 })
 
 const kolom: KolomTabel<RombelRingkasan>[] = [
-  { judul: 'ID', data: (r) => r.id, tampil: (r) => `<span class="kode">${escapeHtml(r.id)}</span>` },
+  {
+    judul: 'ID',
+    data: (r) => r.id,
+    tampil: (r) => `<span class="kode">${escapeHtml(r.id)}</span>`,
+  },
   { judul: 'Rombel', data: (r) => r.namaRombel, tampil: (r) => escapeHtml(r.namaRombel) },
   { judul: 'Sekolah', data: (r) => r.namaSekolah, tampil: (r) => escapeHtml(r.namaSekolah) },
   { judul: 'Tahun Ajaran', data: (r) => r.tahunAjaran },
@@ -41,7 +50,8 @@ const kolom: KolomTabel<RombelRingkasan>[] = [
     judul: '',
     data: () => '',
     bisaUrut: false,
-    tampil: (r) => `<a class="tombol tombol--kecil" href="/rombel/${r.id}" data-rute="/rombel/${r.id}">Detail</a>`,
+    tampil: (r) =>
+      `<a class="${buttonVariants({ variant: 'outline', size: 'sm' })}" href="/rombel/${r.id}" data-rute="/rombel/${r.id}">Detail</a>`,
   },
 ]
 
@@ -82,32 +92,45 @@ onMounted(muat)
 
 <template>
   <section>
-    <KepalaHalaman judul="Rombongan Belajar" sub="Kelas atau kelompok belajar penerima manfaat di sekolah mitra.">
-      <RouterLink to="/rombel/create" class="tombol tombol--utama">Tambah Rombel</RouterLink>
+    <KepalaHalaman
+      judul="Rombongan Belajar"
+      sub="Kelas atau kelompok belajar penerima manfaat di sekolah mitra."
+    >
+      <Button as-child variant="default"
+        ><RouterLink to="/rombel/create">Tambah Rombel</RouterLink></Button
+      >
     </KepalaHalaman>
 
     <div class="alat">
       <div class="bidang">
-        <label for="filter-status">Status</label>
-        <select id="filter-status" v-model="filter.status">
+        <Label for="filter-status">Status</Label>
+        <NativeSelect id="filter-status" v-model="filter.status">
           <option value="">Semua status</option>
-          <option v-for="o in opsi(labelStatusRombel)" :key="o.nilai" :value="o.nilai">{{ o.label }}</option>
-        </select>
+          <option v-for="o in opsi(labelStatusRombel)" :key="o.nilai" :value="o.nilai">
+            {{ o.label }}
+          </option>
+        </NativeSelect>
       </div>
       <div class="bidang">
-        <label for="kuota-min">Kuota minimum</label>
-        <input id="kuota-min" v-model="filter.kuotaMin" type="number" min="0" placeholder="0" />
+        <Label for="kuota-min">Kuota minimum</Label>
+        <Input id="kuota-min" v-model="filter.kuotaMin" type="number" min="0" placeholder="0" />
       </div>
       <div class="bidang">
-        <label for="kuota-maks">Kuota maksimum</label>
-        <input id="kuota-maks" v-model="filter.kuotaMaks" type="number" min="0" placeholder="Tanpa batas" />
+        <Label for="kuota-maks">Kuota maksimum</Label>
+        <Input
+          id="kuota-maks"
+          v-model="filter.kuotaMaks"
+          type="number"
+          min="0"
+          placeholder="Tanpa batas"
+        />
       </div>
-      <button type="button" class="tombol" @click="reset">Reset</button>
+      <Button type="button" @click="reset" variant="outline">Reset</Button>
     </div>
 
     <KeadaanLayar v-if="memuat" jenis="memuat" />
     <KeadaanLayar v-else-if="galat" jenis="galat" judul="Daftar rombel gagal dimuat" :pesan="galat">
-      <button type="button" class="tombol" @click="muat">Coba lagi</button>
+      <Button type="button" @click="muat" variant="outline">Coba lagi</Button>
     </KeadaanLayar>
     <DataTabel
       v-else

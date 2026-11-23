@@ -1,4 +1,19 @@
 <script setup lang="ts">
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table'
+import { Card } from '@/components/ui/card'
+
+import { Label } from '@/components/ui/label'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import {
@@ -28,6 +43,10 @@ const kesalahan = ref('')
 const kanvas = ref<HTMLCanvasElement | null>(null)
 let grafik: Chart | null = null
 
+function warna(token: string) {
+  return getComputedStyle(document.documentElement).getPropertyValue(token).trim()
+}
+
 function gambar() {
   grafik?.destroy()
   grafik = null
@@ -39,9 +58,13 @@ function gambar() {
     data: {
       labels: data.value.labels,
       datasets: [
-        { label: 'Diajukan', data: data.value.diajukan, backgroundColor: '#9a9a9a' },
-        { label: 'Diverifikasi', data: data.value.diverifikasi, backgroundColor: '#000000' },
-        { label: 'Ditolak', data: data.value.ditolak, backgroundColor: '#e10600' },
+        { label: 'Diajukan', data: data.value.diajukan, backgroundColor: warna('--chart-2') },
+        {
+          label: 'Diverifikasi',
+          data: data.value.diverifikasi,
+          backgroundColor: warna('--chart-1'),
+        },
+        { label: 'Ditolak', data: data.value.ditolak, backgroundColor: warna('--destructive') },
       ],
     },
     options: {
@@ -55,7 +78,12 @@ function gambar() {
 
 async function muat() {
   kesalahan.value = ''
-  if (tahun.value === null || !Number.isInteger(tahun.value) || tahun.value < 2000 || tahun.value > 2100) {
+  if (
+    tahun.value === null ||
+    !Number.isInteger(tahun.value) ||
+    tahun.value < 2000 ||
+    tahun.value > 2100
+  ) {
     kesalahan.value = 'Tahun harus berupa angka antara 2000 dan 2100.'
     return
   }
@@ -80,56 +108,61 @@ watch(periode, muat)
 
 <template>
   <section>
-    <KepalaHalaman judul="Statistik Penerima" sub="Jumlah pengajuan, verifikasi, dan penolakan per periode.">
-      <RouterLink to="/penerima" class="tombol">Kembali</RouterLink>
+    <KepalaHalaman
+      judul="Statistik Penerima"
+      sub="Jumlah pengajuan, verifikasi, dan penolakan per periode."
+    >
+      <Button as-child variant="outline"><RouterLink to="/penerima">Kembali</RouterLink></Button>
     </KepalaHalaman>
 
     <form class="alat" novalidate @submit.prevent="muat">
       <div class="bidang">
-        <label for="periode">Periode</label>
-        <select id="periode" v-model="periode">
+        <Label for="periode">Periode</Label>
+        <NativeSelect id="periode" v-model="periode">
           <option value="BULANAN">Bulanan</option>
           <option value="KUARTAL">Kuartal</option>
-        </select>
+        </NativeSelect>
       </div>
       <div class="bidang">
-        <label for="tahun">Tahun</label>
-        <input id="tahun" v-model.number="tahun" type="number" min="2000" max="2100" />
+        <Label for="tahun">Tahun</Label>
+        <Input id="tahun" v-model.number="tahun" type="number" min="2000" max="2100" />
       </div>
-      <button type="submit" class="tombol tombol--utama">Tampilkan</button>
+      <Button type="submit" variant="default">Tampilkan</Button>
     </form>
     <p v-if="kesalahan" class="pesan-galat">{{ kesalahan }}</p>
 
     <KeadaanLayar v-if="memuat" jenis="memuat" />
     <KeadaanLayar v-else-if="galat" jenis="galat" judul="Statistik gagal dimuat" :pesan="galat">
-      <button type="button" class="tombol" @click="muat">Coba lagi</button>
+      <Button type="button" @click="muat" variant="outline">Coba lagi</Button>
     </KeadaanLayar>
 
     <template v-if="data && !memuat">
-      <div class="kartu kartu--putih" style="height: 360px">
+      <Card class="kartu kartu--putih" style="height: 360px">
         <canvas ref="kanvas" aria-label="Grafik statistik penerima" role="img"></canvas>
-      </div>
+      </Card>
 
       <h2 class="jarak-atas kartu__judul">Rincian</h2>
       <div class="tabel-bungkus">
-        <table class="tabel" data-uji="tabel-statistik">
-          <thead>
-            <tr>
-              <th scope="col">{{ data.period === 'BULANAN' ? 'Bulan' : 'Kuartal' }}</th>
-              <th scope="col" class="angka">Diajukan</th>
-              <th scope="col" class="angka">Diverifikasi</th>
-              <th scope="col" class="angka">Ditolak</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(label, i) in data.labels" :key="label">
-              <td>{{ label }}</td>
-              <td class="angka">{{ data.diajukan[i] }}</td>
-              <td class="angka">{{ data.diverifikasi[i] }}</td>
-              <td class="angka">{{ data.ditolak[i] }}</td>
-            </tr>
-          </tbody>
-        </table>
+        <Table class="tabel" data-uji="tabel-statistik">
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col">{{
+                data.period === 'BULANAN' ? 'Bulan' : 'Kuartal'
+              }}</TableHead>
+              <TableHead scope="col" class="angka">Diajukan</TableHead>
+              <TableHead scope="col" class="angka">Diverifikasi</TableHead>
+              <TableHead scope="col" class="angka">Ditolak</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="(label, i) in data.labels" :key="label">
+              <TableCell>{{ label }}</TableCell>
+              <TableCell class="angka">{{ data.diajukan[i] }}</TableCell>
+              <TableCell class="angka">{{ data.diverifikasi[i] }}</TableCell>
+              <TableCell class="angka">{{ data.ditolak[i] }}</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
       </div>
     </template>
   </section>

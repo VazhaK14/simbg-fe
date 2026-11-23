@@ -1,4 +1,18 @@
 <script setup lang="ts">
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table'
+
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Button } from '@/components/ui/button'
+
 import { onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ambilDaftarSekolah, type FilterSekolah } from '@/modules/mbg2/api/sekolah'
@@ -52,34 +66,45 @@ watch(
 <template>
   <section>
     <KepalaHalaman judul="Sekolah Mitra" sub="Daftar sekolah yang menjadi mitra program MBG.">
-      <RouterLink to="/sekolah/create" class="tombol tombol--utama">Tambah Sekolah</RouterLink>
+      <Button as-child variant="default"
+        ><RouterLink to="/sekolah/create">Tambah Sekolah</RouterLink></Button
+      >
     </KepalaHalaman>
 
     <div class="alat">
       <div class="bidang">
-        <label for="filter-q">Cari nama atau NPSN</label>
-        <input id="filter-q" v-model="filter.q" type="search" placeholder="Ketik untuk mencari" />
+        <Label for="filter-q">Cari nama atau NPSN</Label>
+        <Input id="filter-q" v-model="filter.q" type="search" placeholder="Ketik untuk mencari" />
       </div>
       <div class="bidang">
-        <label for="filter-status">Status mitra</label>
-        <select id="filter-status" v-model="filter.statusMitra">
+        <Label for="filter-status">Status mitra</Label>
+        <NativeSelect id="filter-status" v-model="filter.statusMitra">
           <option value="">Semua status</option>
-          <option v-for="o in opsi(labelStatusMitra)" :key="o.nilai" :value="o.nilai">{{ o.label }}</option>
-        </select>
+          <option v-for="o in opsi(labelStatusMitra)" :key="o.nilai" :value="o.nilai">
+            {{ o.label }}
+          </option>
+        </NativeSelect>
       </div>
       <div class="bidang">
-        <label for="filter-jenjang">Jenjang</label>
-        <select id="filter-jenjang" v-model="filter.jenjang">
+        <Label for="filter-jenjang">Jenjang</Label>
+        <NativeSelect id="filter-jenjang" v-model="filter.jenjang">
           <option value="">Semua jenjang</option>
-          <option v-for="o in opsi(labelJenjang)" :key="o.nilai" :value="o.nilai">{{ o.label }}</option>
-        </select>
+          <option v-for="o in opsi(labelJenjang)" :key="o.nilai" :value="o.nilai">
+            {{ o.label }}
+          </option>
+        </NativeSelect>
       </div>
-      <button type="button" class="tombol" @click="reset">Reset</button>
+      <Button type="button" @click="reset" variant="outline">Reset</Button>
     </div>
 
     <KeadaanLayar v-if="memuat" jenis="memuat" />
-    <KeadaanLayar v-else-if="galat" jenis="galat" judul="Daftar sekolah gagal dimuat" :pesan="galat">
-      <button type="button" class="tombol" @click="muat">Coba lagi</button>
+    <KeadaanLayar
+      v-else-if="galat"
+      jenis="galat"
+      judul="Daftar sekolah gagal dimuat"
+      :pesan="galat"
+    >
+      <Button type="button" @click="muat" variant="outline">Coba lagi</Button>
     </KeadaanLayar>
     <KeadaanLayar
       v-else-if="daftar.length === 0"
@@ -88,30 +113,32 @@ watch(
       pesan="Tidak ada sekolah yang cocok dengan filter saat ini."
     />
     <div v-else class="tabel-bungkus">
-      <table class="tabel" data-uji="tabel-sekolah">
-        <thead>
-          <tr>
-            <th scope="col">ID</th>
-            <th scope="col">NPSN</th>
-            <th scope="col">Nama Sekolah</th>
-            <th scope="col">Jenjang</th>
-            <th scope="col">Status Mitra</th>
-            <th scope="col"></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="s in daftar" :key="s.id">
-            <td class="kode">{{ s.id }}</td>
-            <td class="kode">{{ s.npsn }}</td>
-            <td>{{ s.namaSekolah }}</td>
-            <td>{{ labelJenjang[s.jenjang] }}</td>
-            <td><StatusBadge jenis="mitra" :nilai="s.statusMitra" /></td>
-            <td>
-              <RouterLink :to="`/sekolah/${s.id}`" class="tombol tombol--kecil">Detail</RouterLink>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <Table class="tabel" data-uji="tabel-sekolah">
+        <TableHeader>
+          <TableRow>
+            <TableHead scope="col">ID</TableHead>
+            <TableHead scope="col">NPSN</TableHead>
+            <TableHead scope="col">Nama Sekolah</TableHead>
+            <TableHead scope="col">Jenjang</TableHead>
+            <TableHead scope="col">Status Mitra</TableHead>
+            <TableHead scope="col"></TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow v-for="s in daftar" :key="s.id">
+            <TableCell class="kode">{{ s.id }}</TableCell>
+            <TableCell class="kode">{{ s.npsn }}</TableCell>
+            <TableCell>{{ s.namaSekolah }}</TableCell>
+            <TableCell>{{ labelJenjang[s.jenjang] }}</TableCell>
+            <TableCell><StatusBadge jenis="mitra" :nilai="s.statusMitra" /></TableCell>
+            <TableCell>
+              <Button as-child variant="outline"
+                ><RouterLink :to="`/sekolah/${s.id}`">Detail</RouterLink></Button
+              >
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
     </div>
   </section>
 </template>

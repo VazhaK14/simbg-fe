@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Alert } from '@/components/ui/alert'
 import { useNotifikasiStore } from '@/shared/stores/notifikasi'
 
 const notifikasi = useNotifikasiStore()
@@ -6,14 +7,15 @@ const notifikasi = useNotifikasiStore()
 
 <template>
   <div class="toast-tumpukan" role="status" aria-live="polite">
-    <div
+    <Alert
       v-for="item in notifikasi.daftar"
       :key="item.id"
-      class="toast"
+      class="toast block"
+      role="status"
       :class="{ 'toast--galat': item.jenis === 'galat' }"
       @click="notifikasi.tutup(item.id)"
     >
       {{ item.pesan }}
-    </div>
+    </Alert>
   </div>
 </template>

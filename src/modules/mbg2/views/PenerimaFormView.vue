@@ -1,4 +1,10 @@
 <script setup lang="ts">
+import { Label } from '@/components/ui/label'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { Button } from '@/components/ui/button'
+
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { ambilDetailPenerima, buatPenerima, ubahPenerima } from '@/modules/mbg2/api/penerima'
@@ -8,7 +14,12 @@ import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
 import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
 import ModalFeedback from '@/shared/components/ModalFeedback.vue'
 import ModalKonfirmasi from '@/shared/components/ModalKonfirmasi.vue'
-import { hariIniJakarta, labelJenisKelamin, labelKondisiKhusus, opsi } from '@/modules/mbg2/utils/format'
+import {
+  hariIniJakarta,
+  labelJenisKelamin,
+  labelKondisiKhusus,
+  opsi,
+} from '@/modules/mbg2/utils/format'
 import type { PenerimaDetail, PenerimaForm, RombelRingkasan } from '@/modules/mbg2/types/api'
 
 const route = useRoute()
@@ -16,7 +27,9 @@ const router = useRouter()
 
 const idUbah = computed(() => (route.params.id ? String(route.params.id) : ''))
 const mode = computed(() => (idUbah.value ? 'ubah' : 'tambah'))
-const rombelTerkunci = computed(() => mode.value === 'tambah' && typeof route.query.rombelId === 'string')
+const rombelTerkunci = computed(
+  () => mode.value === 'tambah' && typeof route.query.rombelId === 'string',
+)
 const hariIni = hariIniJakarta()
 
 const form = reactive<PenerimaForm>({
@@ -80,7 +93,8 @@ function validasi(): boolean {
   if (!form.nama.trim()) kesalahan.nama = 'Nama wajib diisi.'
   if (!form.jenisKelamin) kesalahan.jenisKelamin = 'Jenis kelamin wajib dipilih.'
   if (!form.tanggalLahir) kesalahan.tanggalLahir = 'Tanggal lahir wajib diisi.'
-  else if (form.tanggalLahir > hariIni) kesalahan.tanggalLahir = 'Tanggal lahir tidak boleh di masa depan.'
+  else if (form.tanggalLahir > hariIni)
+    kesalahan.tanggalLahir = 'Tanggal lahir tidak boleh di masa depan.'
   if (form.kondisiKhusus !== 'TIDAK_ADA' && !form.keterangan.trim())
     kesalahan.keterangan = 'Keterangan wajib diisi jika ada kondisi khusus.'
   if (form.keterangan.length > 500) kesalahan.keterangan = 'Keterangan maksimal 500 karakter.'
@@ -133,78 +147,116 @@ onMounted(muatAwal)
   <section>
     <KepalaHalaman
       :judul="mode === 'tambah' ? 'Tambah Penerima' : 'Ubah Penerima'"
-      :sub="mode === 'tambah' ? 'Ajukan penerima manfaat baru.' : `Perbarui data penerima ${idUbah}.`"
+      :sub="
+        mode === 'tambah' ? 'Ajukan penerima manfaat baru.' : `Perbarui data penerima ${idUbah}.`
+      "
     />
 
     <KeadaanLayar v-if="memuat" jenis="memuat" />
     <KeadaanLayar v-else-if="tidakAda" jenis="kosong" judul="Penerima tidak ditemukan">
-      <RouterLink to="/penerima" class="tombol tombol--utama">Kembali</RouterLink>
+      <Button as-child variant="default"><RouterLink to="/penerima">Kembali</RouterLink></Button>
     </KeadaanLayar>
-    <KeadaanLayar v-else-if="galatMuat" jenis="galat" judul="Data gagal dimuat" :pesan="galatMuat" />
+    <KeadaanLayar
+      v-else-if="galatMuat"
+      jenis="galat"
+      judul="Data gagal dimuat"
+      :pesan="galatMuat"
+    />
 
     <form v-else class="formulir" novalidate @submit.prevent="ajukan">
-      <p v-if="galatKirim" class="pesan-galat" role="alert" data-uji="galat-form">{{ galatKirim }}</p>
+      <p v-if="galatKirim" class="pesan-galat" role="alert" data-uji="galat-form">
+        {{ galatKirim }}
+      </p>
       <p v-if="mode === 'ubah' && lama?.status === 'AKTIF'" class="pesan-info">
-        Penerima ini sedang aktif. Menyimpan perubahan akan mengembalikan statusnya ke Diajukan untuk diverifikasi ulang.
+        Penerima ini sedang aktif. Menyimpan perubahan akan mengembalikan statusnya ke Diajukan
+        untuk diverifikasi ulang.
       </p>
 
-      <div class="grid">
+      <div class="tata-grid">
         <div class="bidang kolom-6">
-          <label for="rombelId">Rombel</label>
-          <select v-if="mode === 'tambah'" id="rombelId" v-model="form.rombelId" :disabled="rombelTerkunci">
+          <Label for="rombelId">Rombel</Label>
+          <NativeSelect
+            v-if="mode === 'tambah'"
+            id="rombelId"
+            v-model="form.rombelId"
+            :disabled="rombelTerkunci"
+          >
             <option value="">Pilih rombel</option>
             <option v-for="r in daftarRombel" :key="r.id" :value="r.id">
               {{ r.namaRombel }} · {{ r.namaSekolah }} (sisa {{ r.sisaKuota }})
             </option>
-          </select>
-          <input v-else id="rombelId" :value="`${lama?.namaRombel} · ${lama?.namaSekolah}`" disabled />
+          </NativeSelect>
+          <Input
+            v-else
+            id="rombelId"
+            :value="`${lama?.namaRombel} · ${lama?.namaSekolah}`"
+            disabled
+          />
           <span v-if="kesalahan.rombelId" class="pesan-galat">{{ kesalahan.rombelId }}</span>
         </div>
         <div class="bidang kolom-6">
-          <label for="nisn">NISN</label>
-          <input id="nisn" v-model="form.nisn" inputmode="numeric" maxlength="10" :disabled="mode === 'ubah'" />
+          <Label for="nisn">NISN</Label>
+          <Input
+            id="nisn"
+            v-model="form.nisn"
+            inputmode="numeric"
+            maxlength="10"
+            :disabled="mode === 'ubah'"
+          />
           <span v-if="mode === 'ubah'" class="bidang__catatan">NISN tidak dapat diubah.</span>
           <span v-if="kesalahan.nisn" class="pesan-galat">{{ kesalahan.nisn }}</span>
         </div>
         <div class="bidang kolom-6">
-          <label for="nama">Nama lengkap</label>
-          <input id="nama" v-model="form.nama" />
+          <Label for="nama">Nama lengkap</Label>
+          <Input id="nama" v-model="form.nama" />
           <span v-if="kesalahan.nama" class="pesan-galat">{{ kesalahan.nama }}</span>
         </div>
         <div class="bidang kolom-6">
-          <label for="jenisKelamin">Jenis kelamin</label>
-          <select id="jenisKelamin" v-model="form.jenisKelamin">
+          <Label for="jenisKelamin">Jenis kelamin</Label>
+          <NativeSelect id="jenisKelamin" v-model="form.jenisKelamin">
             <option value="">Pilih jenis kelamin</option>
-            <option v-for="o in opsi(labelJenisKelamin)" :key="o.nilai" :value="o.nilai">{{ o.label }}</option>
-          </select>
-          <span v-if="kesalahan.jenisKelamin" class="pesan-galat">{{ kesalahan.jenisKelamin }}</span>
+            <option v-for="o in opsi(labelJenisKelamin)" :key="o.nilai" :value="o.nilai">
+              {{ o.label }}
+            </option>
+          </NativeSelect>
+          <span v-if="kesalahan.jenisKelamin" class="pesan-galat">{{
+            kesalahan.jenisKelamin
+          }}</span>
         </div>
         <div class="bidang kolom-6">
-          <label for="tanggalLahir">Tanggal lahir</label>
-          <input id="tanggalLahir" v-model="form.tanggalLahir" type="date" :max="hariIni" />
-          <span v-if="kesalahan.tanggalLahir" class="pesan-galat">{{ kesalahan.tanggalLahir }}</span>
+          <Label for="tanggalLahir">Tanggal lahir</Label>
+          <Input id="tanggalLahir" v-model="form.tanggalLahir" type="date" :max="hariIni" />
+          <span v-if="kesalahan.tanggalLahir" class="pesan-galat">{{
+            kesalahan.tanggalLahir
+          }}</span>
         </div>
         <div class="bidang kolom-6">
-          <label for="kondisiKhusus">Kondisi khusus</label>
-          <select id="kondisiKhusus" v-model="form.kondisiKhusus">
-            <option v-for="o in opsi(labelKondisiKhusus)" :key="o.nilai" :value="o.nilai">{{ o.label }}</option>
-          </select>
+          <Label for="kondisiKhusus">Kondisi khusus</Label>
+          <NativeSelect id="kondisiKhusus" v-model="form.kondisiKhusus">
+            <option v-for="o in opsi(labelKondisiKhusus)" :key="o.nilai" :value="o.nilai">
+              {{ o.label }}
+            </option>
+          </NativeSelect>
         </div>
         <div class="bidang kolom-12">
-          <label for="keterangan">
+          <Label for="keterangan">
             Keterangan{{ form.kondisiKhusus !== 'TIDAK_ADA' ? ' (wajib)' : ' (opsional)' }}
-          </label>
-          <textarea id="keterangan" v-model="form.keterangan" rows="3" maxlength="500"></textarea>
+          </Label>
+          <Textarea id="keterangan" v-model="form.keterangan" rows="3" maxlength="500"></Textarea>
           <span class="bidang__catatan">{{ form.keterangan.length }} / 500</span>
           <span v-if="kesalahan.keterangan" class="pesan-galat">{{ kesalahan.keterangan }}</span>
         </div>
       </div>
 
       <div class="formulir__aksi">
-        <RouterLink :to="mode === 'ubah' ? `/penerima/${idUbah}` : '/penerima'" class="tombol">Batal</RouterLink>
-        <button type="submit" class="tombol tombol--utama" :disabled="mengirim">
+        <Button as-child variant="outline"
+          ><RouterLink :to="mode === 'ubah' ? `/penerima/${idUbah}` : '/penerima'"
+            >Batal</RouterLink
+          ></Button
+        >
+        <Button type="submit" :disabled="mengirim" variant="default">
           {{ mengirim ? 'Menyimpan...' : 'Simpan' }}
-        </button>
+        </Button>
       </div>
     </form>
 
@@ -221,7 +273,11 @@ onMounted(muatAwal)
     <ModalFeedback
       :tampil="berhasil"
       judul="Berhasil"
-      :pesan="mode === 'tambah' ? 'Pengajuan penerima berhasil dibuat.' : 'Data penerima berhasil diperbarui.'"
+      :pesan="
+        mode === 'tambah'
+          ? 'Pengajuan penerima berhasil dibuat.'
+          : 'Data penerima berhasil diperbarui.'
+      "
       label-tombol="Lihat detail"
       @tutup="lanjut"
     />

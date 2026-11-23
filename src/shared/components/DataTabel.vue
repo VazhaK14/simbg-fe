@@ -2,7 +2,6 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import DataTable from 'datatables.net-dt'
-import 'datatables.net-dt/css/dataTables.dataTables.min.css'
 
 export interface KolomTabel<R> {
   judul: string
@@ -25,7 +24,8 @@ const props = defineProps<{
 const router = useRouter()
 const elemen = ref<HTMLTableElement | null>(null)
 let tabel: InstanceType<typeof DataTable> | null = null
-let fungsiSaring: ((settings: unknown, data: unknown, indeks: number, asli: unknown) => boolean) | null = null
+let fungsiSaring:
+  ((settings: unknown, data: unknown, indeks: number, asli: unknown) => boolean) | null = null
 
 function bangun() {
   if (!elemen.value) {

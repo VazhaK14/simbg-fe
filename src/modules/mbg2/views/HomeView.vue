@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { Progress } from '@/components/ui/progress'
+import { Card } from '@/components/ui/card'
+
+import { Button } from '@/components/ui/button'
+
 import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ambilRingkasanHome } from '@/modules/mbg2/api/home'
@@ -31,15 +36,15 @@ function persen(nilai: number): string {
 
 <template>
   <section>
-    <div class="grid">
+    <div class="tata-grid">
       <div class="kolom-8">
         <p class="label">Modul MBG2</p>
         <h1 class="jarak-judul">Sekolah dan Penerima Manfaat</h1>
       </div>
       <div class="kolom-4">
         <p class="teks-redup">
-          Sistem Informasi Program Makan Bergizi Gratis. Kelola sekolah mitra, rombongan belajar, dan
-          penerima manfaat dalam satu tempat.
+          Sistem Informasi Program Makan Bergizi Gratis. Kelola sekolah mitra, rombongan belajar,
+          dan penerima manfaat dalam satu tempat.
         </p>
       </div>
     </div>
@@ -48,42 +53,55 @@ function persen(nilai: number): string {
 
     <KeadaanLayar v-if="memuat" jenis="memuat" />
     <KeadaanLayar v-else-if="galat" jenis="galat" judul="Ringkasan gagal dimuat" :pesan="galat">
-      <button type="button" class="tombol" @click="muat">Coba lagi</button>
+      <Button type="button" @click="muat" variant="outline">Coba lagi</Button>
     </KeadaanLayar>
     <div v-else-if="data" class="ringkasan">
-      <div class="kartu-angka">
+      <Card class="kartu-angka">
         <span class="kartu-angka__label">Sekolah Mitra Aktif</span>
-        <span class="kartu-angka__nilai" data-uji="sekolah-aktif">{{ data.jumlahSekolahAktif }}</span>
+        <span class="kartu-angka__nilai" data-uji="sekolah-aktif">{{
+          data.jumlahSekolahAktif
+        }}</span>
         <span class="teks-redup">Sekolah berstatus aktif</span>
-      </div>
-      <div class="kartu-angka">
+      </Card>
+      <Card class="kartu-angka">
         <span class="kartu-angka__label">Rombel Aktif</span>
         <span class="kartu-angka__nilai" data-uji="rombel-aktif">{{ data.jumlahRombelAktif }}</span>
         <span class="teks-redup">Rombel berstatus aktif</span>
-      </div>
-      <div class="kartu-angka">
+      </Card>
+      <Card class="kartu-angka">
         <span class="kartu-angka__label">Penerima Aktif</span>
-        <span class="kartu-angka__nilai" data-uji="penerima-aktif">{{ data.jumlahPenerimaAktif }}</span>
+        <span class="kartu-angka__nilai" data-uji="penerima-aktif">{{
+          data.jumlahPenerimaAktif
+        }}</span>
         <span class="teks-redup">Penerima berstatus aktif</span>
-      </div>
-      <div class="kartu-angka">
+      </Card>
+      <Card class="kartu-angka">
         <span class="kartu-angka__label">Kuota Terpakai</span>
-        <span class="kartu-angka__nilai" data-uji="kuota-terpakai">{{ persen(data.persentaseKuotaTerpakai) }}</span>
-        <div class="batang" role="progressbar" :aria-valuenow="data.persentaseKuotaTerpakai" aria-valuemin="0" aria-valuemax="100">
-          <div class="batang__isi" :style="{ width: `${Math.min(data.persentaseKuotaTerpakai, 100)}%` }"></div>
-        </div>
-      </div>
+        <span class="kartu-angka__nilai" data-uji="kuota-terpakai">{{
+          persen(data.persentaseKuotaTerpakai)
+        }}</span>
+        <Progress
+          :model-value="Math.max(0, Math.min(data.persentaseKuotaTerpakai, 100))"
+          aria-label="Kuota terpakai"
+        />
+      </Card>
       <RouterLink to="/penerima/antrian-verifikasi" class="kartu-angka kartu-angka--sorot">
         <span class="kartu-angka__label">Menunggu Verifikasi</span>
-        <span class="kartu-angka__nilai" data-uji="menunggu-verifikasi">{{ data.jumlahMenungguVerifikasi }}</span>
+        <span class="kartu-angka__nilai" data-uji="menunggu-verifikasi">{{
+          data.jumlahMenungguVerifikasi
+        }}</span>
         <span>Buka antrian verifikasi</span>
       </RouterLink>
     </div>
 
     <div class="baris jarak-atas">
-      <RouterLink to="/sekolah" class="tombol tombol--utama">Lihat Sekolah</RouterLink>
-      <RouterLink to="/rombel" class="tombol">Lihat Rombel</RouterLink>
-      <RouterLink to="/penerima" class="tombol">Lihat Penerima</RouterLink>
+      <Button as-child variant="default"
+        ><RouterLink to="/sekolah">Lihat Sekolah</RouterLink></Button
+      >
+      <Button as-child variant="outline"><RouterLink to="/rombel">Lihat Rombel</RouterLink></Button>
+      <Button as-child variant="outline"
+        ><RouterLink to="/penerima">Lihat Penerima</RouterLink></Button
+      >
     </div>
   </section>
 </template>
@@ -91,6 +109,6 @@ function persen(nilai: number): string {
 <style scoped>
 .jarak-judul {
   margin-top: 8px;
-  font-size: 3.5rem;
+  font-size: clamp(2rem, 5vw, 3.5rem);
 }
 </style>

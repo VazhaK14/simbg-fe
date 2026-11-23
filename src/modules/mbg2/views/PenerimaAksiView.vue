@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { Label } from '@/components/ui/label'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
+import { Button } from '@/components/ui/button'
+
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
@@ -18,7 +23,10 @@ import type { PenerimaDetail, Petugas } from '@/modules/mbg2/types/api'
 
 type Aksi = 'verifikasi' | 'tolak' | 'nonaktifkan' | 'tinjau-ulang'
 
-const konfigurasi: Record<Aksi, { judul: string; label: string; tombol: string; bahaya: boolean; sukses: string }> = {
+const konfigurasi: Record<
+  Aksi,
+  { judul: string; label: string; tombol: string; bahaya: boolean; sukses: string }
+> = {
   verifikasi: {
     judul: 'Verifikasi Penerima',
     label: 'Catatan verifikasi',
@@ -130,44 +138,52 @@ onMounted(muatAwal)
 
     <KeadaanLayar v-if="memuat" jenis="memuat" />
     <KeadaanLayar v-else-if="tidakAda" jenis="kosong" judul="Penerima tidak ditemukan">
-      <RouterLink to="/penerima" class="tombol tombol--utama">Kembali</RouterLink>
+      <Button as-child variant="default"><RouterLink to="/penerima">Kembali</RouterLink></Button>
     </KeadaanLayar>
-    <KeadaanLayar v-else-if="galatMuat" jenis="galat" judul="Data gagal dimuat" :pesan="galatMuat" />
+    <KeadaanLayar
+      v-else-if="galatMuat"
+      jenis="galat"
+      judul="Data gagal dimuat"
+      :pesan="galatMuat"
+    />
 
     <form v-else-if="data" class="formulir" novalidate @submit.prevent="kirim">
       <div class="pesan-info">
         <strong>{{ data.nama }}</strong> · NISN {{ data.nisn }} · {{ data.namaSekolah }} ·
         <StatusBadge jenis="penerima" :nilai="data.status" />
       </div>
-      <p v-if="galatKirim" class="pesan-galat" role="alert" data-uji="galat-form">{{ galatKirim }}</p>
+      <p v-if="galatKirim" class="pesan-galat" role="alert" data-uji="galat-form">
+        {{ galatKirim }}
+      </p>
 
       <div v-if="aksi === 'verifikasi'" class="bidang">
-        <label for="petugas">Petugas verifikasi</label>
-        <select id="petugas" v-model="petugasId">
+        <Label for="petugas">Petugas verifikasi</Label>
+        <NativeSelect id="petugas" v-model="petugasId">
           <option value="">Pilih petugas</option>
           <option v-for="p in daftarPetugas" :key="p.id" :value="p.id">
             {{ p.nama }} · {{ p.nip }} · {{ p.wilayahTugas }}
           </option>
-        </select>
+        </NativeSelect>
         <span v-if="kesalahan.petugas" class="pesan-galat">{{ kesalahan.petugas }}</span>
       </div>
 
       <div class="bidang">
-        <label for="teks">{{ tampilan.label }}</label>
-        <textarea id="teks" v-model="teks" rows="4"></textarea>
+        <Label for="teks">{{ tampilan.label }}</Label>
+        <Textarea id="teks" v-model="teks" rows="4"></Textarea>
         <span v-if="kesalahan.teks" class="pesan-galat">{{ kesalahan.teks }}</span>
       </div>
 
       <div class="formulir__aksi">
-        <RouterLink :to="`/penerima/${id}`" class="tombol">Batal</RouterLink>
-        <button
+        <Button as-child variant="outline"
+          ><RouterLink :to="`/penerima/${id}`">Batal</RouterLink></Button
+        >
+        <Button
           type="submit"
-          class="tombol"
-          :class="tampilan.bahaya ? 'tombol--aksen' : 'tombol--utama'"
+          :variant="tampilan.bahaya ? 'destructive' : 'default'"
           :disabled="mengirim"
         >
           {{ mengirim ? 'Memproses...' : tampilan.tombol }}
-        </button>
+        </Button>
       </div>
     </form>
 

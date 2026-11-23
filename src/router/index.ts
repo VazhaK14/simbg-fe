@@ -6,6 +6,11 @@ const router = createRouter({
   routes: [
     ...modul.flatMap((m) => m.routes),
     {
+      path: '/ds',
+      name: 'design-system',
+      component: () => import('@/views/DesignSystemView.vue'),
+    },
+    {
       path: '/:semua(.*)*',
       name: 'tidak-ditemukan',
       component: () => import('@/views/NotFoundView.vue'),

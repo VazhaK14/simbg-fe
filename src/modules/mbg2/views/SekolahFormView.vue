@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Button } from '@/components/ui/button'
+
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { ambilDetailSekolah, buatSekolah, ubahSekolah } from '@/modules/mbg2/api/sekolah'
@@ -86,7 +91,8 @@ function validasi(): boolean {
   else if (!form.kota || !form.kecamatan || !form.desa)
     kesalahan.wilayah = 'Provinsi, kota, kecamatan, dan desa wajib dipilih.'
   if (!form.jalan.trim()) kesalahan.jalan = 'Alamat jalan wajib diisi.'
-  if (!form.namaKepalaSekolah.trim()) kesalahan.namaKepalaSekolah = 'Nama kepala sekolah wajib diisi.'
+  if (!form.namaKepalaSekolah.trim())
+    kesalahan.namaKepalaSekolah = 'Nama kepala sekolah wajib diisi.'
   if (!form.teleponSekolah.trim()) kesalahan.teleponSekolah = 'Telepon sekolah wajib diisi.'
   if (!form.tanggalBergabung) kesalahan.tanggalBergabung = 'Tanggal bergabung wajib diisi.'
   else if (form.tanggalBergabung > hariIni)
@@ -136,23 +142,34 @@ onMounted(muatAwal)
   <section>
     <KepalaHalaman
       :judul="mode === 'tambah' ? 'Tambah Sekolah' : 'Ubah Sekolah'"
-      :sub="mode === 'tambah' ? 'Daftarkan sekolah baru sebagai mitra.' : `Perbarui data sekolah ${idUbah}.`"
+      :sub="
+        mode === 'tambah'
+          ? 'Daftarkan sekolah baru sebagai mitra.'
+          : `Perbarui data sekolah ${idUbah}.`
+      "
     />
 
     <KeadaanLayar v-if="memuat" jenis="memuat" />
     <KeadaanLayar v-else-if="tidakAda" jenis="kosong" judul="Sekolah tidak ditemukan">
-      <RouterLink to="/sekolah" class="tombol tombol--utama">Kembali</RouterLink>
+      <Button as-child variant="default"><RouterLink to="/sekolah">Kembali</RouterLink></Button>
     </KeadaanLayar>
-    <KeadaanLayar v-else-if="galatMuat" jenis="galat" judul="Data sekolah gagal dimuat" :pesan="galatMuat" />
+    <KeadaanLayar
+      v-else-if="galatMuat"
+      jenis="galat"
+      judul="Data sekolah gagal dimuat"
+      :pesan="galatMuat"
+    />
 
     <form v-else-if="siap" class="formulir" novalidate @submit.prevent="kirim">
-      <p v-if="galatKirim" class="pesan-galat" role="alert" data-uji="galat-form">{{ galatKirim }}</p>
+      <p v-if="galatKirim" class="pesan-galat" role="alert" data-uji="galat-form">
+        {{ galatKirim }}
+      </p>
       <p v-if="peringatan" class="pesan-info" data-uji="peringatan-wilayah">{{ peringatan }}</p>
 
-      <div class="grid">
+      <div class="tata-grid">
         <div class="bidang kolom-6">
-          <label for="npsn">NPSN</label>
-          <input
+          <Label for="npsn">NPSN</Label>
+          <Input
             id="npsn"
             v-model="form.npsn"
             inputmode="numeric"
@@ -164,22 +181,26 @@ onMounted(muatAwal)
           <span v-if="kesalahan.npsn" class="pesan-galat">{{ kesalahan.npsn }}</span>
         </div>
         <div class="bidang kolom-6">
-          <label for="namaSekolah">Nama sekolah</label>
-          <input id="namaSekolah" v-model="form.namaSekolah" />
+          <Label for="namaSekolah">Nama sekolah</Label>
+          <Input id="namaSekolah" v-model="form.namaSekolah" />
           <span v-if="kesalahan.namaSekolah" class="pesan-galat">{{ kesalahan.namaSekolah }}</span>
         </div>
         <div class="bidang kolom-6">
-          <label for="jenjang">Jenjang</label>
-          <select id="jenjang" v-model="form.jenjang">
+          <Label for="jenjang">Jenjang</Label>
+          <NativeSelect id="jenjang" v-model="form.jenjang">
             <option value="">Pilih jenjang</option>
-            <option v-for="o in opsi(labelJenjang)" :key="o.nilai" :value="o.nilai">{{ o.label }}</option>
-          </select>
+            <option v-for="o in opsi(labelJenjang)" :key="o.nilai" :value="o.nilai">
+              {{ o.label }}
+            </option>
+          </NativeSelect>
           <span v-if="kesalahan.jenjang" class="pesan-galat">{{ kesalahan.jenjang }}</span>
         </div>
         <div class="bidang kolom-6">
-          <label for="tanggalBergabung">Tanggal bergabung</label>
-          <input id="tanggalBergabung" v-model="form.tanggalBergabung" type="date" :max="hariIni" />
-          <span v-if="kesalahan.tanggalBergabung" class="pesan-galat">{{ kesalahan.tanggalBergabung }}</span>
+          <Label for="tanggalBergabung">Tanggal bergabung</Label>
+          <Input id="tanggalBergabung" v-model="form.tanggalBergabung" type="date" :max="hariIni" />
+          <span v-if="kesalahan.tanggalBergabung" class="pesan-galat">{{
+            kesalahan.tanggalBergabung
+          }}</span>
         </div>
 
         <WilayahSelect
@@ -196,34 +217,46 @@ onMounted(muatAwal)
         </div>
 
         <div class="bidang kolom-12">
-          <label for="jalan">Alamat jalan</label>
-          <input id="jalan" v-model="form.jalan" />
+          <Label for="jalan">Alamat jalan</Label>
+          <Input id="jalan" v-model="form.jalan" />
           <span v-if="kesalahan.jalan" class="pesan-galat">{{ kesalahan.jalan }}</span>
         </div>
         <div class="bidang kolom-6">
-          <label for="namaKepalaSekolah">Nama kepala sekolah</label>
-          <input id="namaKepalaSekolah" v-model="form.namaKepalaSekolah" />
-          <span v-if="kesalahan.namaKepalaSekolah" class="pesan-galat">{{ kesalahan.namaKepalaSekolah }}</span>
+          <Label for="namaKepalaSekolah">Nama kepala sekolah</Label>
+          <Input id="namaKepalaSekolah" v-model="form.namaKepalaSekolah" />
+          <span v-if="kesalahan.namaKepalaSekolah" class="pesan-galat">{{
+            kesalahan.namaKepalaSekolah
+          }}</span>
         </div>
         <div class="bidang kolom-6">
-          <label for="teleponSekolah">Telepon sekolah</label>
-          <input id="teleponSekolah" v-model="form.teleponSekolah" inputmode="tel" />
-          <span v-if="kesalahan.teleponSekolah" class="pesan-galat">{{ kesalahan.teleponSekolah }}</span>
+          <Label for="teleponSekolah">Telepon sekolah</Label>
+          <Input id="teleponSekolah" v-model="form.teleponSekolah" inputmode="tel" />
+          <span v-if="kesalahan.teleponSekolah" class="pesan-galat">{{
+            kesalahan.teleponSekolah
+          }}</span>
         </div>
       </div>
 
       <div class="formulir__aksi">
-        <RouterLink :to="mode === 'ubah' ? `/sekolah/${idUbah}` : '/sekolah'" class="tombol">Batal</RouterLink>
-        <button type="submit" class="tombol tombol--utama" :disabled="mengirim">
+        <Button as-child variant="outline"
+          ><RouterLink :to="mode === 'ubah' ? `/sekolah/${idUbah}` : '/sekolah'"
+            >Batal</RouterLink
+          ></Button
+        >
+        <Button type="submit" :disabled="mengirim" variant="default">
           {{ mengirim ? 'Menyimpan...' : 'Simpan' }}
-        </button>
+        </Button>
       </div>
     </form>
 
     <ModalFeedback
       :tampil="berhasil"
       judul="Berhasil"
-      :pesan="mode === 'tambah' ? 'Sekolah baru berhasil ditambahkan.' : 'Data sekolah berhasil diperbarui.'"
+      :pesan="
+        mode === 'tambah'
+          ? 'Sekolah baru berhasil ditambahkan.'
+          : 'Data sekolah berhasil diperbarui.'
+      "
       label-tombol="Lihat detail"
       @tutup="lanjut"
     />

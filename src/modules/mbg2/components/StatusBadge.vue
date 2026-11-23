@@ -1,6 +1,11 @@
 <script setup lang="ts">
+import { Badge } from '@/components/ui/badge'
 import { computed } from 'vue'
-import { labelStatusMitra, labelStatusPenerima, labelStatusRombel } from '@/modules/mbg2/utils/format'
+import {
+  labelStatusMitra,
+  labelStatusPenerima,
+  labelStatusRombel,
+} from '@/modules/mbg2/utils/format'
 
 const props = defineProps<{
   jenis: 'mitra' | 'rombel' | 'penerima'
@@ -25,9 +30,11 @@ const peta: Record<string, Record<string, { label: string; kelas: string }>> = {
   },
 }
 
-const tampil = computed(() => peta[props.jenis]?.[props.nilai] ?? { label: props.nilai, kelas: 'lencana--garis' })
+const tampil = computed(
+  () => peta[props.jenis]?.[props.nilai] ?? { label: props.nilai, kelas: 'lencana--garis' },
+)
 </script>
 
 <template>
-  <span class="lencana" :class="tampil.kelas">{{ tampil.label }}</span>
+  <Badge class="lencana" :class="tampil.kelas">{{ tampil.label }}</Badge>
 </template>

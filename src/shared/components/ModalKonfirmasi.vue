@@ -1,4 +1,14 @@
 <script setup lang="ts">
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import { Button } from '@/components/ui/button'
+
 withDefaults(
   defineProps<{
     tampil: boolean
@@ -16,27 +26,57 @@ defineEmits<{
   konfirmasi: []
   batal: []
 }>()
+// These dialogs are controlled by their parent rather than a DialogTrigger.
+let pemicu: HTMLElement | null = null
+function simpanFokus() {
+  pemicu = document.activeElement instanceof HTMLElement ? document.activeElement : null
+}
+function pulihkanFokus(event: Event) {
+  event.preventDefault()
+  pemicu?.focus()
+}
 </script>
 
 <template>
-  <div v-if="tampil" class="latar-modal" @click.self="$emit('batal')">
-    <div class="modal" role="dialog" aria-modal="true" :aria-label="judul">
-      <h2>{{ judul }}</h2>
-      <p class="modal__isi">{{ pesan }}</p>
-      <div class="modal__aksi">
-        <button type="button" class="tombol" :disabled="memproses" @click="$emit('batal')">
-          {{ labelBatal }}
-        </button>
-        <button
+  <Dialog
+    :open="tampil"
+    @update:open="
+      (open) => {
+        if (!open && !memproses) $emit('batal')
+      }
+    "
+  >
+    <DialogContent
+      @open-auto-focus="simpanFokus"
+      @close-auto-focus="pulihkanFokus"
+      :show-close-button="false"
+      @interact-outside="
+        (event) => {
+          if (memproses) event.preventDefault()
+        }
+      "
+      @escape-key-down="
+        (event) => {
+          if (memproses) event.preventDefault()
+        }
+      "
+    >
+      <DialogHeader>
+        <DialogTitle>{{ judul }}</DialogTitle>
+        <DialogDescription>{{ pesan }}</DialogDescription>
+      </DialogHeader>
+      <DialogFooter>
+        <Button type="button" variant="outline" :disabled="memproses" @click="$emit('batal')">{{
+          labelBatal
+        }}</Button>
+        <Button
           type="button"
-          class="tombol"
-          :class="bahaya ? 'tombol--aksen' : 'tombol--utama'"
+          :variant="bahaya ? 'destructive' : 'default'"
           :disabled="memproses"
           @click="$emit('konfirmasi')"
+          >{{ memproses ? 'Memproses...' : labelYa }}</Button
         >
-          {{ memproses ? 'Memproses...' : labelYa }}
-        </button>
-      </div>
-    </div>
-  </div>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
 </template>

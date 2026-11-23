@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { Label } from '@/components/ui/label'
+import { NativeSelect } from '@/components/ui/native-select'
+
 import { onMounted, reactive } from 'vue'
 import { ambilDesa, ambilKecamatan, ambilKota, ambilProvinsi } from '@/modules/mbg2/api/wilayah'
 import { pesanGalat } from '@/shared/api/http'
@@ -29,9 +32,19 @@ const tingkat: { kunci: Tingkat; label: string }[] = [
 
 const nilai = { provinsi, kota, kecamatan, desa }
 
-const daftar = reactive<Record<Tingkat, Wilayah[]>>({ provinsi: [], kota: [], kecamatan: [], desa: [] })
+const daftar = reactive<Record<Tingkat, Wilayah[]>>({
+  provinsi: [],
+  kota: [],
+  kecamatan: [],
+  desa: [],
+})
 const kode = reactive<Record<Tingkat, string>>({ provinsi: '', kota: '', kecamatan: '', desa: '' })
-const memuat = reactive<Record<Tingkat, boolean>>({ provinsi: false, kota: false, kecamatan: false, desa: false })
+const memuat = reactive<Record<Tingkat, boolean>>({
+  provinsi: false,
+  kota: false,
+  kecamatan: false,
+  desa: false,
+})
 
 function muatTingkat(indeks: number, kodeInduk: string): Promise<Wilayah[]> {
   switch (indeks) {
@@ -101,7 +114,8 @@ async function cocokkan() {
     if (!tersimpan) {
       return
     }
-    const daftarTingkat = i === 0 ? daftar.provinsi : await isiDaftar(i, kode[tingkat[i - 1]!.kunci])
+    const daftarTingkat =
+      i === 0 ? daftar.provinsi : await isiDaftar(i, kode[tingkat[i - 1]!.kunci])
     const ketemu = daftarTingkat.find((item) => normal(item.name) === normal(tersimpan))
     if (!ketemu) {
       emit(
@@ -146,10 +160,10 @@ function nonaktif(indeks: number): boolean {
 
 <template>
   <div v-for="(item, indeks) in tingkat" :key="item.kunci" class="bidang kolom-6">
-    <label :for="`wilayah-${item.kunci}`">{{ item.label }}</label>
-    <select
+    <Label :for="`wilayah-${item.kunci}`">{{ item.label }}</Label>
+    <NativeSelect
       :id="`wilayah-${item.kunci}`"
-      :value="kode[item.kunci]"
+      :model-value="kode[item.kunci]"
       :disabled="nonaktif(indeks)"
       @change="pilih(indeks, ($event.target as HTMLSelectElement).value)"
     >
@@ -157,6 +171,6 @@ function nonaktif(indeks: number): boolean {
       <option v-for="wilayah in daftar[item.kunci]" :key="wilayah.code" :value="wilayah.code">
         {{ wilayah.name }}
       </option>
-    </select>
+    </NativeSelect>
   </div>
 </template>

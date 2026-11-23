@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { Label } from '@/components/ui/label'
+import { NativeSelect } from '@/components/ui/native-select'
+import { buttonVariants, Button } from '@/components/ui/button'
+
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ambilDaftarPenerima } from '@/modules/mbg2/api/penerima'
@@ -32,26 +36,40 @@ const kelasStatus: Record<StatusPenerima, string> = {
 }
 
 const kolom: KolomTabel<PenerimaRingkasan>[] = [
-  { judul: 'ID', data: (p) => p.id, tampil: (p) => `<span class="kode">${escapeHtml(p.id)}</span>` },
+  {
+    judul: 'ID',
+    data: (p) => p.id,
+    tampil: (p) => `<span class="kode">${escapeHtml(p.id)}</span>`,
+  },
   { judul: 'Nama', data: (p) => p.nama, tampil: (p) => escapeHtml(p.nama) },
-  { judul: 'NISN', data: (p) => p.nisn, tampil: (p) => `<span class="kode">${escapeHtml(p.nisn)}</span>` },
+  {
+    judul: 'NISN',
+    data: (p) => p.nisn,
+    tampil: (p) => `<span class="kode">${escapeHtml(p.nisn)}</span>`,
+  },
   { judul: 'Sekolah', data: (p) => p.namaSekolah, tampil: (p) => escapeHtml(p.namaSekolah) },
   { judul: 'Rombel', data: (p) => p.namaRombel, tampil: (p) => escapeHtml(p.namaRombel) },
   {
     judul: 'Kondisi Khusus',
     data: (p) => labelKondisiKhusus[p.kondisiKhusus],
   },
-  { judul: 'Pengajuan', data: (p) => `${p.tanggalPengajuan}${p.id}`, tampil: (p) => formatTanggal(p.tanggalPengajuan) },
+  {
+    judul: 'Pengajuan',
+    data: (p) => `${p.tanggalPengajuan}${p.id}`,
+    tampil: (p) => formatTanggal(p.tanggalPengajuan),
+  },
   {
     judul: 'Status',
     data: (p) => p.status,
-    tampil: (p) => `<span class="lencana ${kelasStatus[p.status]}">${labelStatusPenerima[p.status]}</span>`,
+    tampil: (p) =>
+      `<span class="lencana ${kelasStatus[p.status]}">${labelStatusPenerima[p.status]}</span>`,
   },
   {
     judul: '',
     data: () => '',
     bisaUrut: false,
-    tampil: (p) => `<a class="tombol tombol--kecil" href="/penerima/${p.id}" data-rute="/penerima/${p.id}">Detail</a>`,
+    tampil: (p) =>
+      `<a class="${buttonVariants({ variant: 'outline', size: 'sm' })}" href="/penerima/${p.id}" data-rute="/penerima/${p.id}">Detail</a>`,
   },
 ]
 
@@ -88,32 +106,47 @@ onMounted(muat)
 <template>
   <section>
     <KepalaHalaman judul="Penerima Manfaat" sub="Pengajuan dan data penerima program MBG.">
-      <RouterLink to="/penerima/statistik" class="tombol">Statistik</RouterLink>
-      <RouterLink to="/penerima/create" class="tombol">Tambah Penerima</RouterLink>
-      <RouterLink to="/penerima/antrian-verifikasi" class="tombol tombol--aksen">Antrian Verifikasi</RouterLink>
+      <Button as-child variant="outline"
+        ><RouterLink to="/penerima/statistik">Statistik</RouterLink></Button
+      >
+      <Button as-child variant="outline"
+        ><RouterLink to="/penerima/create">Tambah Penerima</RouterLink></Button
+      >
+      <Button as-child variant="outline"
+        ><RouterLink to="/penerima/antrian-verifikasi">Antrian Verifikasi</RouterLink></Button
+      >
     </KepalaHalaman>
 
     <div class="alat">
       <div class="bidang">
-        <label for="filter-status">Status</label>
-        <select id="filter-status" v-model="filter.status">
+        <Label for="filter-status">Status</Label>
+        <NativeSelect id="filter-status" v-model="filter.status">
           <option value="">Semua status</option>
-          <option v-for="o in opsi(labelStatusPenerima)" :key="o.nilai" :value="o.nilai">{{ o.label }}</option>
-        </select>
+          <option v-for="o in opsi(labelStatusPenerima)" :key="o.nilai" :value="o.nilai">
+            {{ o.label }}
+          </option>
+        </NativeSelect>
       </div>
       <div class="bidang">
-        <label for="filter-kondisi">Kondisi khusus</label>
-        <select id="filter-kondisi" v-model="filter.kondisiKhusus">
+        <Label for="filter-kondisi">Kondisi khusus</Label>
+        <NativeSelect id="filter-kondisi" v-model="filter.kondisiKhusus">
           <option value="">Semua kondisi</option>
-          <option v-for="o in opsi(labelKondisiKhusus)" :key="o.nilai" :value="o.nilai">{{ o.label }}</option>
-        </select>
+          <option v-for="o in opsi(labelKondisiKhusus)" :key="o.nilai" :value="o.nilai">
+            {{ o.label }}
+          </option>
+        </NativeSelect>
       </div>
-      <button type="button" class="tombol" @click="reset">Reset</button>
+      <Button type="button" @click="reset" variant="outline">Reset</Button>
     </div>
 
     <KeadaanLayar v-if="memuat" jenis="memuat" />
-    <KeadaanLayar v-else-if="galat" jenis="galat" judul="Daftar penerima gagal dimuat" :pesan="galat">
-      <button type="button" class="tombol" @click="muat">Coba lagi</button>
+    <KeadaanLayar
+      v-else-if="galat"
+      jenis="galat"
+      judul="Daftar penerima gagal dimuat"
+      :pesan="galat"
+    >
+      <Button type="button" @click="muat" variant="outline">Coba lagi</Button>
     </KeadaanLayar>
     <DataTabel
       v-else

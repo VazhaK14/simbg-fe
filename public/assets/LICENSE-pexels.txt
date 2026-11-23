@@ -1,0 +1,19 @@
+Photo license: Pexels License
+Official terms: https://www.pexels.com/license/
+Terms of service: https://www.pexels.com/terms-of-service/
+Checked: 2026-11-23
+
+Foto: bekal-bergizi.webp, piring-gizi-seimbang.webp,
+sayuran-segar.webp, buah-segar.webp.
+Kreator dan sumber masing-masing tercatat di credits.json.
+
+Ringkasan (bukan pengganti ketentuan resmi):
+Foto Pexels boleh diunduh, digunakan, dan dimodifikasi secara gratis,
+termasuk untuk proyek pribadi dan komersial. Atribusi tidak diwajibkan.
+Jangan menjual salinan yang belum diubah, mendistribusikannya sebagai
+koleksi di platform stok/wallpaper lain, mengesankan dukungan dari
+orang atau merek di dalam gambar, atau memakainya sebagai merek dagang.
+Hak pihak ketiga yang terlihat dalam foto tetap berlaku.
+
+Foto disertakan sebagai aset lokal untuk antarmuka aplikasi SIMBG,
+bukan sebagai produk stok foto untuk dijual atau didistribusikan ulang.
