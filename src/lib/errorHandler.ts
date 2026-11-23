@@ -40,8 +40,8 @@ export function createHttpError(status: number, payload: unknown): ApiError {
     payload && typeof payload === 'object' && 'message' in payload ? payload.message : undefined
   return new ApiError(
     (typeof message === 'string' && message.trim()) ||
-      statusMessages[status] ||
-      'Terjadi kesalahan pada server.',
+    statusMessages[status] ||
+    'Terjadi kesalahan pada server.',
     status,
     payload,
   )

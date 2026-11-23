@@ -186,8 +186,9 @@ onMounted(() => {
           contoh di sini memakai data demonstrasi.
         </p>
         <Button class="mt-6" @click="menuju('komponen')"
-          >Jelajahi komponen <ArrowDown aria-hidden="true"
-        /></Button>
+          >Jelajahi komponen
+          <ArrowDown aria-hidden="true" />
+        </Button>
       </div>
       <figure class="m-0 max-[700px]:max-w-[440px]">
         <img
@@ -355,11 +356,11 @@ onMounted(() => {
               role="status"
               aria-label="Contoh ukuran spinner"
             >
-              <Spinner class="size-4 text-primary" /><Spinner class="size-6 text-primary" /><Spinner
-                class="size-8 text-primary"
-              />
+              <Spinner class="size-4 text-primary" />
+              <Spinner class="size-6 text-primary" />
+              <Spinner class="size-8 text-primary" />
             </div>
-            <Button disabled aria-busy="true"><Spinner />Menyimpan...</Button>
+            <Button disabled aria-busy="true"> <Spinner />Menyimpan... </Button>
           </div>
           <div class="mb-9">
             <h3>Tombol</h3>
@@ -379,7 +380,8 @@ onMounted(() => {
                 size="icon"
                 aria-label="Contoh tambah"
                 @click="toast.success('Tombol ikon dipilih.')"
-                ><Plus aria-hidden="true" /></Button
+              >
+                <Plus aria-hidden="true" /> </Button
               ><Button disabled>Tidak tersedia</Button>
             </div>
             <p class="text-[0.8125rem] leading-[1.6] text-muted-foreground">
@@ -407,12 +409,12 @@ onMounted(() => {
                 ><Input id="ds-nama" v-model="nama" placeholder="Masukkan nama sekolah" />
               </div>
               <div class="grid min-w-0 content-start gap-2.5">
-                <Label for="ds-jenjang">Jenjang</Label
-                ><NativeSelect id="ds-jenjang" v-model="jenjang"
-                  ><option value="SD">SD</option>
+                <Label for="ds-jenjang">Jenjang</Label>
+                <NativeSelect id="ds-jenjang" v-model="jenjang">
+                  <option value="SD">SD</option>
                   <option value="SMP">SMP</option>
-                  <option value="SMA">SMA</option></NativeSelect
-                >
+                  <option value="SMA">SMA</option>
+                </NativeSelect>
               </div>
               <div class="grid min-w-0 content-start gap-2.5">
                 <Label for="ds-npsn">NPSN tersimpan</Label
@@ -448,38 +450,37 @@ onMounted(() => {
           </div>
           <div class="mb-9">
             <h3>Kartu</h3>
-            <Card class="mt-4"
-              ><CardHeader
-                ><CardTitle>Menu bergizi, layanan terencana</CardTitle
-                ><CardDescription
-                  >Contoh kartu informasi program sekolah.</CardDescription
-                ></CardHeader
-              ><CardContent
-                ><p>
-                  Gabungkan makanan pokok, lauk, sayur, dan buah dalam penyajian yang beragam.
-                </p></CardContent
-              ><CardFooter
+            <Card class="mt-4">
+              <CardHeader>
+                <CardTitle>Menu bergizi, layanan terencana</CardTitle>
+                <CardDescription>Contoh kartu informasi program sekolah.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p>Gabungkan makanan pokok, lauk, sayur, dan buah dalam penyajian yang beragam.</p>
+              </CardContent>
+              <CardFooter
                 ><Button variant="outline" @click="feedback = true"
                   >Lihat informasi</Button
                 ></CardFooter
-              ></Card
-            >
+              >
+            </Card>
           </div>
           <div class="mb-9">
             <h3>Pesan dan progres</h3>
             <div class="grid gap-4 mt-4">
-              <Alert
-                ><Check aria-hidden="true" /><AlertTitle>Data siap ditinjau</AlertTitle
-                ><AlertDescription
+              <Alert>
+                <Check aria-hidden="true" />
+                <AlertTitle>Data siap ditinjau</AlertTitle>
+                <AlertDescription
                   >Informasi sekolah telah dilengkapi untuk demonstrasi.</AlertDescription
-                ></Alert
-              >
-              <Alert variant="destructive"
-                ><AlertTitle>Contoh pesan galat</AlertTitle
-                ><AlertDescription
+                >
+              </Alert>
+              <Alert variant="destructive">
+                <AlertTitle>Contoh pesan galat</AlertTitle>
+                <AlertDescription
                   >Periksa kembali field yang ditandai sebelum melanjutkan.</AlertDescription
-                ></Alert
-              >
+                >
+              </Alert>
               <div class="grid min-w-0 content-start gap-2.5">
                 <Label for="ds-progress">Kuota terpakai: {{ progress }}%</Label
                 ><Progress :model-value="progress" aria-label="Contoh kuota terpakai" /><input
@@ -498,45 +499,49 @@ onMounted(() => {
             <p class="text-[0.8125rem] leading-[1.6] text-muted-foreground mt-2!">
               Data contoh sekolah mitra.
             </p>
-            <Table class="mt-4"
-              ><TableHeader
-                ><TableRow
-                  ><TableHead>Sekolah</TableHead><TableHead>Jenjang</TableHead
-                  ><TableHead class="text-right">Rombel</TableHead
-                  ><TableHead>Status</TableHead></TableRow
-                ></TableHeader
-              ><TableBody
-                ><TableRow v-for="row in contohSekolah" :key="row.nama"
-                  ><TableCell class="font-medium">{{ row.nama }}</TableCell
-                  ><TableCell>{{ row.jenjang }}</TableCell
-                  ><TableCell class="text-right">{{ row.rombel }}</TableCell
-                  ><TableCell
-                    ><StatusBadge
-                      jenis="mitra"
-                      :nilai="row.status" /></TableCell></TableRow></TableBody
-            ></Table>
+            <Table class="mt-4">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Sekolah</TableHead>
+                  <TableHead>Jenjang</TableHead>
+                  <TableHead class="text-right">Rombel</TableHead>
+                  <TableHead>Status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-for="row in contohSekolah" :key="row.nama">
+                  <TableCell class="font-medium">{{ row.nama }}</TableCell>
+                  <TableCell>{{ row.jenjang }}</TableCell>
+                  <TableCell class="text-right">{{ row.rombel }}</TableCell>
+                  <TableCell>
+                    <StatusBadge jenis="mitra" :nilai="row.status" />
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </div>
           <div class="mb-9">
             <h3>Dialog</h3>
             <p class="text-[0.8125rem] leading-[1.6] text-muted-foreground mt-2!">
               Coba buka, pindah fokus dengan Tab, lalu tutup dengan Escape.
             </p>
-            <Dialog
-              ><DialogTrigger as-child
+            <Dialog>
+              <DialogTrigger as-child
                 ><Button class="mt-4" variant="outline">Buka dialog</Button></DialogTrigger
-              ><DialogContent
-                ><DialogHeader
-                  ><DialogTitle>Informasi menu</DialogTitle
-                  ><DialogDescription
+              >
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Informasi menu</DialogTitle>
+                  <DialogDescription
                     >Contoh dialog untuk informasi singkat di dalam aplikasi.</DialogDescription
-                  ></DialogHeader
-                >
+                  >
+                </DialogHeader>
                 <p>Menu dan informasi pada halaman ini hanya untuk demonstrasi design system.</p>
-                <DialogFooter
-                  ><DialogClose as-child><Button>Tutup dialog</Button></DialogClose></DialogFooter
-                ></DialogContent
-              ></Dialog
-            >
+                <DialogFooter>
+                  <DialogClose as-child><Button>Tutup dialog</Button></DialogClose>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
         </section>
 
@@ -554,8 +559,8 @@ onMounted(() => {
           <div class="mb-9">
             <h3>Status</h3>
             <div class="mt-5 flex flex-wrap items-center gap-2.5">
-              <span>Sekolah</span
-              ><StatusBadge
+              <span>Sekolah</span>
+              <StatusBadge
                 v-for="status in ['AKTIF', 'NONAKTIF']"
                 :key="status"
                 jenis="mitra"
@@ -563,8 +568,8 @@ onMounted(() => {
               />
             </div>
             <div class="mt-5 flex flex-wrap items-center gap-2.5">
-              <span>Rombel</span
-              ><StatusBadge
+              <span>Rombel</span>
+              <StatusBadge
                 v-for="status in ['AKTIF', 'DITUTUP']"
                 :key="status"
                 jenis="rombel"
@@ -572,8 +577,8 @@ onMounted(() => {
               />
             </div>
             <div class="mt-5 flex flex-wrap items-center gap-2.5">
-              <span>Penerima</span
-              ><StatusBadge
+              <span>Penerima</span>
+              <StatusBadge
                 v-for="status in ['DIAJUKAN', 'TERVERIFIKASI', 'AKTIF', 'NONAKTIF', 'DITOLAK']"
                 :key="status"
                 jenis="penerima"
@@ -602,10 +607,12 @@ onMounted(() => {
             </div>
           </div>
           <div class="grid gap-4">
-            <KeadaanLayar jenis="memuat" /><KeadaanLayar
+            <KeadaanLayar jenis="memuat" />
+            <KeadaanLayar
               jenis="kosong"
               pesan="Belum ada sekolah yang ditambahkan dalam contoh ini."
-            /><KeadaanLayar
+            />
+            <KeadaanLayar
               jenis="galat"
               judul="Contoh keadaan gagal"
               pesan="Data contoh belum tersedia. Silakan coba kembali."
@@ -632,102 +639,6 @@ onMounted(() => {
           />
         </section>
 
-        <section
-          id="aset"
-          class="scroll-mt-[130px] border-b border-border pt-7 pb-14 min-[701px]:scroll-mt-25 min-[701px]:pt-10"
-          aria-labelledby="judul-aset"
-        >
-          <div class="mb-8">
-            <h2 id="judul-aset" class="mb-3! text-[2rem]!">Aset visual</h2>
-            <p class="max-w-[65ch] text-muted-foreground">
-              Bekal, bahan segar, dan ikon yang membawa konteks makanan bergizi ke dalam aplikasi.
-            </p>
-          </div>
-          <KeadaanLayar v-if="memuatAset" jenis="memuat" />
-          <KeadaanLayar
-            v-else-if="galatAset"
-            jenis="galat"
-            judul="Galeri belum dapat dimuat"
-            pesan="Metadata aset tidak tersedia. Coba muat kembali."
-            ><Button variant="outline" @click="muatAset">Muat ulang aset</Button></KeadaanLayar
-          >
-          <template v-else>
-            <h3>Fotografi</h3>
-            <p class="text-[0.8125rem] leading-[1.6] text-muted-foreground mt-2!">
-              Foto stok sebagai ilustrasi makanan sehat, bukan dokumentasi resmi MBG.
-            </p>
-            <div class="mt-6 grid gap-x-6 gap-y-8 min-[701px]:grid-cols-2">
-              <figure v-for="asset in photos" :key="asset.file" class="m-0 min-w-0">
-                <div class="h-[280px] rounded-lg bg-muted p-3 min-[701px]:h-[260px]">
-                  <img
-                    class="size-full object-contain"
-                    :src="asset.url"
-                    :alt="asset.alt"
-                    :width="asset.width"
-                    :height="asset.height"
-                    loading="lazy"
-                  />
-                </div>
-                <figcaption class="grid gap-2 pt-4">
-                  <h4 class="text-sm font-semibold wrap-anywhere">{{ asset.file }}</h4>
-                  <code class="text-xs wrap-anywhere text-muted-foreground">{{ asset.url }}</code>
-                  <p class="text-sm">{{ asset.suggestedUse }}</p>
-                  <span class="text-[0.8125rem] leading-[1.6] text-muted-foreground"
-                    >{{ asset.width }} × {{ asset.height }} px ·
-                    {{ Math.round(asset.bytes / 1024) }} KB</span
-                  >
-                  <p class="flex flex-wrap justify-between gap-2 text-sm">
-                    <a :href="asset.source" target="_blank" rel="noopener noreferrer">{{
-                      asset.creator
-                    }}</a
-                    ><a :href="asset.licenseUrl" target="_blank" rel="noopener noreferrer">{{
-                      asset.license
-                    }}</a>
-                  </p>
-                </figcaption>
-              </figure>
-            </div>
-            <h3 class="mt-10!">Ikon</h3>
-            <p class="text-[0.8125rem] leading-[1.6] text-muted-foreground mt-2!">
-              Garis hijau primary, latar transparan, dan ukuran dasar 24 × 24 px.
-            </p>
-            <div class="mt-6 grid grid-cols-2 gap-4 min-[701px]:grid-cols-3">
-              <figure
-                v-for="asset in icons"
-                :key="asset.file"
-                class="m-0 min-w-0 rounded-lg border border-border bg-card px-4 py-6"
-              >
-                <img
-                  class="mb-5"
-                  :src="asset.url"
-                  :alt="asset.alt"
-                  width="64"
-                  height="64"
-                  loading="lazy"
-                />
-                <figcaption class="grid gap-2 text-xs">
-                  <h4 class="text-sm font-semibold wrap-anywhere">{{ asset.file }}</h4>
-                  <code class="text-xs wrap-anywhere text-muted-foreground">{{ asset.url }}</code>
-                  <p class="text-muted-foreground">{{ asset.width }} × {{ asset.height }} px</p>
-                  <a :href="asset.source" target="_blank" rel="noopener noreferrer">Lucide Icons</a
-                  ><a :href="asset.licenseUrl" target="_blank" rel="noopener noreferrer"
-                    >Lisensi {{ asset.license }}</a
-                  >
-                </figcaption>
-              </figure>
-            </div>
-            <p class="text-[0.8125rem] leading-[1.6] text-muted-foreground mt-5!">
-              Sumber, deskripsi, dan lisensi lengkap tersedia di
-              <a href="/assets/credits.json" target="_blank" rel="noopener noreferrer"
-                >metadata aset</a
-              >
-              dan
-              <a href="/assets/README.md" target="_blank" rel="noopener noreferrer"
-                >panduan penggunaan</a
-              >.
-            </p>
-          </template>
-        </section>
         <footer class="pt-6 text-[0.8125rem] text-muted-foreground">
           SIMBG · Referensi visual untuk antarmuka yang konsisten.
         </footer>
