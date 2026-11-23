@@ -2,7 +2,7 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import { getErrorMessage } from '@/lib/errorHandler'
-import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
+import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
 import { fetchList } from '../api/api'
 import Mbg4Item from '../components/Mbg4Item.vue'
 import type { Mbg4List } from '../interface'

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
+import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
 import { MODULE_NAME } from './const'
 import Mbg4ListSection from './sections/Mbg4ListSection.vue'
 

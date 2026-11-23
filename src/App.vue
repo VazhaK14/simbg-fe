@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
 import { getPageKey } from '@/router'
-import AppNavbar from '@/components/AppNavbar.vue'
-import AppFooter from '@/components/AppFooter.vue'
-import ToastHost from '@/shared/components/ToastHost.vue'
+import { AppFooter, AppNavbar, ToastHost } from '@/components/elements'
 </script>
 
 <template>

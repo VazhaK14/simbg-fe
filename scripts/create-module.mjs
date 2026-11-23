@@ -51,7 +51,7 @@ export function fetchList(signal?: AbortSignal) {
 }
 `,
       'index.vue': `<script setup lang="ts">
-import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
+import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
 import { MODULE_NAME } from './const'
 import ${componentName}ListSection from './sections/${componentName}ListSection.vue'
 
@@ -79,7 +79,7 @@ defineProps<{ item: ${componentName}Item }>()
 import { onMounted, onUnmounted, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import { getErrorMessage } from '@/lib/errorHandler'
-import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
+import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
 import { fetchList } from '../api/api'
 import ${componentName}Item from '../components/${componentName}Item.vue'
 import type { ${componentName}List } from '../interface'

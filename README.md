@@ -18,7 +18,7 @@ Dibuat untuk Tugas Individu APAP (CSIM603026), Fasilkom UI, NPM 2406496422. Back
 
 ## Teknologi
 
-- Vue 3 (Composition API, `<script setup>`), TypeScript, Vue Router, Pinia
+- Vue 3 (Composition API, `<script setup>`), TypeScript, Vue Router, vue-sonner
 - DataTables (`datatables.net-dt` dengan jQuery) untuk tabel Rombel dan Penerima
 - Chart.js untuk grafik statistik, jsPDF untuk kartu penerima
 - Vitest dan Vue Test Utils untuk tes unit, Playwright untuk tes end to end
@@ -56,7 +56,7 @@ Perintah lain:
 
 ## Arsitektur
 
-Daftar rute ada di `src/router/index.ts`. Halaman MBG2 berada di `src/modules/mbg2/views/`. Modul baru hasil generator memakai `src/modules/<nama>/index.vue` sebagai halaman masuk. Navbar dan footer memakai daftar menu yang sama di `src/shared/navigation/index.ts`.
+Daftar rute ada di `src/router/index.ts`. Halaman MBG2 berada di `src/modules/mbg2/views/`. Modul baru hasil generator memakai `src/modules/<nama>/index.vue` sebagai halaman masuk. Navbar dan footer memakai daftar menu yang sama di `src/components/elements/navigation.ts`.
 
 Halaman MBG2 memanggil fungsi API di `src/modules/mbg2/api/`. Fungsi tersebut memakai klien `fetch` bersama dan schema Zod untuk membaca respons. Konfigurasi, pesan galat, dan format tanggal Jakarta berada di `src/lib/`.
 

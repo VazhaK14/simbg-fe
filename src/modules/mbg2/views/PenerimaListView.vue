@@ -7,9 +7,9 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ambilDaftarPenerima } from '@/modules/mbg2/api/penerima'
 import { getErrorMessage } from '@/lib/errorHandler'
-import DataTabel, { type KolomTabel } from '@/shared/components/DataTabel.vue'
-import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
-import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
+import DataTabel, { type KolomTabel } from '@/components/elements/DataTabel.vue'
+import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
+import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
 import { formatDate } from '@/lib/format'
 import {
   escapeHtml,

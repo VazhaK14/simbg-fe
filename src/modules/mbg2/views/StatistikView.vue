@@ -27,8 +27,8 @@ import {
 } from 'chart.js'
 import { ambilStatistik } from '@/modules/mbg2/api/penerima'
 import { getErrorMessage } from '@/lib/errorHandler'
-import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
-import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
+import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
+import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
 import type { PeriodeStatistik, Statistik } from '@/modules/mbg2/types/api'
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Legend, Tooltip)

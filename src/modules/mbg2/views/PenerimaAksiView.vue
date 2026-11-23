@@ -16,9 +16,9 @@ import {
   verifikasiPenerima,
 } from '@/modules/mbg2/api/penerima'
 import { ApiError, getErrorMessage } from '@/lib/errorHandler'
-import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
-import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
-import ModalFeedback from '@/shared/components/ModalFeedback.vue'
+import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
+import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import ModalFeedback from '@/components/elements/ModalFeedback.vue'
 import StatusBadge from '@/modules/mbg2/components/StatusBadge.vue'
 import type { PenerimaDetail, Petugas } from '@/modules/mbg2/types/api'
 

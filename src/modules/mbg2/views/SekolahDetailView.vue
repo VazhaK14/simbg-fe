@@ -14,18 +14,17 @@ import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { ambilDetailSekolah, nonaktifkanSekolah } from '@/modules/mbg2/api/sekolah'
 import { ApiError, getErrorMessage } from '@/lib/errorHandler'
-import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
-import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
-import ModalKonfirmasi from '@/shared/components/ModalKonfirmasi.vue'
+import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
+import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import ModalKonfirmasi from '@/components/elements/ModalKonfirmasi.vue'
 import StatusBadge from '@/modules/mbg2/components/StatusBadge.vue'
-import { useNotifikasiStore } from '@/shared/stores/notifikasi'
+import { toast } from 'vue-sonner'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { labelJenjang } from '@/modules/mbg2/utils/format'
 import type { SekolahDetail } from '@/modules/mbg2/types/api'
 
 const props = defineProps<{ id: string }>()
 const router = useRouter()
-const notifikasi = useNotifikasiStore()
 
 const id = computed(() => props.id)
 const data = ref<SekolahDetail | null>(null)
@@ -57,10 +56,10 @@ async function nonaktifkan() {
   try {
     data.value = await nonaktifkanSekolah(id.value)
     konfirmasi.value = false
-    notifikasi.sukses('Sekolah berhasil dinonaktifkan sebagai mitra.')
+    toast.success('Sekolah berhasil dinonaktifkan sebagai mitra.')
   } catch (e) {
     konfirmasi.value = false
-    notifikasi.galat(getErrorMessage(e))
+    toast.error(getErrorMessage(e), { duration: 7000 })
   } finally {
     memproses.value = false
   }

@@ -1,0 +1,120 @@
+<script setup lang="ts">
+import { ref, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
+import { Menu, X, Utensils } from '@lucide/vue'
+import { useEventListener, useMediaQuery } from '@vueuse/core'
+import { navigationGroups, menuAktif } from './navigation'
+
+const rute = useRoute()
+const terbuka = ref(false)
+const header = ref<HTMLElement | null>(null)
+const tombol = ref<HTMLButtonElement | null>(null)
+const desktop = useMediaQuery('(min-width: 900px)')
+
+watch(
+  () => rute.fullPath,
+  () => {
+    terbuka.value = false
+  },
+)
+watch(desktop, () => {
+  terbuka.value = false
+})
+useEventListener('pointerdown', (event: PointerEvent) => {
+  if (terbuka.value && event.target instanceof Node && !header.value?.contains(event.target)) {
+    terbuka.value = false
+  }
+})
+useEventListener('keydown', (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && terbuka.value) {
+    terbuka.value = false
+    tombol.value?.focus()
+  }
+})
+</script>
+
+<template>
+  <header ref="header" class="sticky top-0 z-30 border-b border-border bg-card">
+    <div
+      class="mx-auto flex min-h-20 w-full max-w-300 items-center justify-between gap-6 px-6 max-[899px]:min-h-18 max-[899px]:gap-3 max-[600px]:px-4"
+    >
+      <RouterLink
+        to="/"
+        class="inline-flex shrink-0 items-center gap-3 rounded-(--radius) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring max-[360px]:gap-2"
+        aria-label="SIMBG — Home"
+      >
+        <span
+          class="grid size-11 place-items-center rounded-2xl bg-primary text-primary-foreground max-[899px]:size-10 max-[899px]:rounded-xl"
+        >
+          <Utensils class="size-6" aria-hidden="true" />
+        </span>
+        <span class="flex flex-col gap-1"
+          ><span class="text-2xl leading-none font-extrabold tracking-[-0.045em] text-foreground"
+            >SIMBG</span
+          ><span class="text-xs text-muted-foreground">Sekolah dan Penerima Manfaat</span></span
+        >
+      </RouterLink>
+      <nav class="flex items-center gap-1.5 max-[899px]:hidden" aria-label="Navigasi utama">
+        <template v-for="group in navigationGroups" :key="group.label">
+          <RouterLink
+            v-for="item in group.items"
+            :key="item.to"
+            :to="item.to"
+            class="flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:transition-none"
+            :class="
+              menuAktif(rute.path, item.to)
+                ? 'bg-accent font-semibold text-primary hover:bg-accent hover:text-primary'
+                : ''
+            "
+            :aria-current="menuAktif(rute.path, item.to) ? 'page' : undefined"
+          >
+            <component :is="item.icon" class="size-4.5 shrink-0" aria-hidden="true" /><span>{{
+              item.label
+            }}</span>
+          </RouterLink>
+        </template>
+      </nav>
+      <button
+        ref="tombol"
+        class="inline-flex size-10.5 shrink-0 items-center justify-center rounded-(--radius) border border-border bg-card text-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring min-[900px]:hidden"
+        :aria-label="terbuka ? 'Tutup menu navigasi' : 'Buka menu navigasi'"
+        :aria-expanded="terbuka"
+        aria-controls="navigasi-mobile"
+        @click="terbuka = !terbuka"
+      >
+        <X v-if="terbuka" class="size-5.5" aria-hidden="true" />
+        <Menu v-else class="size-5.5" aria-hidden="true" />
+      </button>
+    </div>
+    <div
+      v-show="terbuka"
+      id="navigasi-mobile"
+      class="absolute top-full right-0 left-0 border-b border-border bg-card shadow-md min-[900px]:hidden"
+    >
+      <nav
+        class="mx-auto grid w-full max-w-300 gap-1.5 px-6 pt-3 pb-4 max-[600px]:px-4"
+        aria-label="Navigasi utama mobile"
+      >
+        <template v-for="group in navigationGroups" :key="group.label">
+          <RouterLink
+            v-for="item in group.items"
+            :key="item.to"
+            :to="item.to"
+            class="flex min-h-11 items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:transition-none"
+            :class="
+              menuAktif(rute.path, item.to)
+                ? 'bg-accent font-semibold text-primary hover:bg-accent hover:text-primary'
+                : ''
+            "
+            :aria-current="menuAktif(rute.path, item.to) ? 'page' : undefined"
+            @click="terbuka = false"
+          >
+            <component :is="item.icon" class="size-4.5 shrink-0" aria-hidden="true" /><span>{{
+              item.label
+            }}</span>
+          </RouterLink>
+        </template>
+      </nav>
+    </div>
+  </header>
+</template>

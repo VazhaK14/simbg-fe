@@ -8,7 +8,7 @@ import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ambilRingkasanHome } from '@/modules/mbg2/api/home'
 import { getErrorMessage } from '@/lib/errorHandler'
-import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
+import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
 import type { Home } from '@/modules/mbg2/types/api'
 
 const data = ref<Home | null>(null)

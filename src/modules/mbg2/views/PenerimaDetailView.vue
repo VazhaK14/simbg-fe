@@ -5,11 +5,11 @@ import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { aktivasiPenerima, ambilDetailPenerima } from '@/modules/mbg2/api/penerima'
 import { ApiError, getErrorMessage } from '@/lib/errorHandler'
-import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
-import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
-import ModalKonfirmasi from '@/shared/components/ModalKonfirmasi.vue'
+import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
+import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import ModalKonfirmasi from '@/components/elements/ModalKonfirmasi.vue'
 import StatusBadge from '@/modules/mbg2/components/StatusBadge.vue'
-import { useNotifikasiStore } from '@/shared/stores/notifikasi'
+import { toast } from 'vue-sonner'
 import { unduhKartu } from '@/modules/mbg2/utils/kartu'
 import { formatDate, formatDateTime } from '@/lib/format'
 import {
@@ -21,7 +21,6 @@ import type { PenerimaDetail } from '@/modules/mbg2/types/api'
 
 const props = defineProps<{ id: string }>()
 const router = useRouter()
-const notifikasi = useNotifikasiStore()
 
 const id = computed(() => props.id)
 const data = ref<PenerimaDetail | null>(null)
@@ -53,10 +52,10 @@ async function aktifkan() {
   try {
     data.value = await aktivasiPenerima(id.value)
     konfirmasiAktivasi.value = false
-    notifikasi.sukses('Penerima berhasil diaktivasi.')
+    toast.success('Penerima berhasil diaktivasi.')
   } catch (e) {
     konfirmasiAktivasi.value = false
-    notifikasi.galat(getErrorMessage(e))
+    toast.error(getErrorMessage(e), { duration: 7000 })
   } finally {
     memproses.value = false
   }
