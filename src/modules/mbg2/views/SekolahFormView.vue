@@ -6,22 +6,25 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { Button } from '@/components/ui/button'
 
 import { computed, onMounted, reactive, ref } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { ambilDetailSekolah, buatSekolah, ubahSekolah } from '@/modules/mbg2/api/sekolah'
-import { ApiError, pesanGalat } from '@/shared/api/http'
+import { ApiError, getErrorMessage } from '@/lib/errorHandler'
 import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
 import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
 import ModalFeedback from '@/shared/components/ModalFeedback.vue'
 import WilayahSelect from '@/modules/mbg2/components/WilayahSelect.vue'
-import { hariIniJakarta, labelJenjang, opsi } from '@/modules/mbg2/utils/format'
+import { todayJakarta } from '@/lib/format'
+import { labelJenjang, opsi } from '@/modules/mbg2/utils/format'
 import type { SekolahForm } from '@/modules/mbg2/types/api'
 
-const route = useRoute()
+import type { FormRouteProps } from '../types/routes'
+
+const props = defineProps<FormRouteProps>()
 const router = useRouter()
 
-const idUbah = computed(() => (route.params.id ? String(route.params.id) : ''))
-const mode = computed(() => (idUbah.value ? 'ubah' : 'tambah'))
-const hariIni = hariIniJakarta()
+const idUbah = computed(() => props.id ?? '')
+const mode = computed(() => props.mode)
+const hariIni = todayJakarta()
 
 const form = reactive<SekolahForm>({
   npsn: '',
@@ -72,7 +75,7 @@ async function muatAwal() {
     if (e instanceof ApiError && e.status === 404) {
       tidakAda.value = true
     } else {
-      galatMuat.value = pesanGalat(e)
+      galatMuat.value = getErrorMessage(e)
     }
   } finally {
     memuat.value = false
@@ -126,7 +129,7 @@ async function kirim() {
     idHasil.value = hasil.id
     berhasil.value = true
   } catch (e) {
-    galatKirim.value = pesanGalat(e)
+    galatKirim.value = getErrorMessage(e)
   } finally {
     mengirim.value = false
   }

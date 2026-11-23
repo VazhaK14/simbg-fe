@@ -7,7 +7,7 @@ import { buttonVariants, Button } from '@/components/ui/button'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ambilDaftarRombel } from '@/modules/mbg2/api/rombel'
-import { pesanGalat } from '@/shared/api/http'
+import { getErrorMessage } from '@/lib/errorHandler'
 import DataTabel, { type KolomTabel } from '@/shared/components/DataTabel.vue'
 import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
 import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
@@ -75,7 +75,7 @@ async function muat() {
   try {
     semua.value = await ambilDaftarRombel()
   } catch (e) {
-    galat.value = pesanGalat(e)
+    galat.value = getErrorMessage(e)
   } finally {
     memuat.value = false
   }

@@ -7,34 +7,30 @@ import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 
 import { computed, onMounted, reactive, ref } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { ambilDetailPenerima, buatPenerima, ubahPenerima } from '@/modules/mbg2/api/penerima'
 import { ambilRombelTersedia } from '@/modules/mbg2/api/rombel'
-import { ApiError, pesanGalat } from '@/shared/api/http'
+import { ApiError, getErrorMessage } from '@/lib/errorHandler'
 import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
 import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
 import ModalFeedback from '@/shared/components/ModalFeedback.vue'
 import ModalKonfirmasi from '@/shared/components/ModalKonfirmasi.vue'
-import {
-  hariIniJakarta,
-  labelJenisKelamin,
-  labelKondisiKhusus,
-  opsi,
-} from '@/modules/mbg2/utils/format'
+import { todayJakarta } from '@/lib/format'
+import { labelJenisKelamin, labelKondisiKhusus, opsi } from '@/modules/mbg2/utils/format'
 import type { PenerimaDetail, PenerimaForm, RombelRingkasan } from '@/modules/mbg2/types/api'
 
-const route = useRoute()
+import type { FormRouteProps } from '../types/routes'
+
+const props = defineProps<FormRouteProps & { rombelIdAwal?: string }>()
 const router = useRouter()
 
-const idUbah = computed(() => (route.params.id ? String(route.params.id) : ''))
-const mode = computed(() => (idUbah.value ? 'ubah' : 'tambah'))
-const rombelTerkunci = computed(
-  () => mode.value === 'tambah' && typeof route.query.rombelId === 'string',
-)
-const hariIni = hariIniJakarta()
+const idUbah = computed(() => props.id ?? '')
+const mode = computed(() => props.mode)
+const rombelTerkunci = computed(() => mode.value === 'tambah' && props.rombelIdAwal !== undefined)
+const hariIni = todayJakarta()
 
 const form = reactive<PenerimaForm>({
-  rombelId: typeof route.query.rombelId === 'string' ? route.query.rombelId : '',
+  rombelId: props.rombelIdAwal ?? '',
   nama: '',
   nisn: '',
   jenisKelamin: '',
@@ -76,7 +72,7 @@ async function muatAwal() {
     if (e instanceof ApiError && e.status === 404) {
       tidakAda.value = true
     } else {
-      galatMuat.value = pesanGalat(e)
+      galatMuat.value = getErrorMessage(e)
     }
   } finally {
     memuat.value = false
@@ -131,7 +127,7 @@ async function kirim() {
     idHasil.value = hasil.id
     berhasil.value = true
   } catch (e) {
-    galatKirim.value = pesanGalat(e)
+    galatKirim.value = getErrorMessage(e)
   } finally {
     mengirim.value = false
   }

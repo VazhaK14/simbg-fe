@@ -27,7 +27,7 @@ Dibuat untuk Tugas Individu APAP (CSIM603026), Fasilkom UI, NPM 2406496422. Back
 ## Prasyarat
 
 - Node.js 22.18 atau lebih baru (atau 24.12+) dan npm
-- Backend SIMBG berjalan di `http://localhost:8080` (lihat README repositori backend)
+- Backend MBG2 berjalan di `http://localhost:8082` (lihat README repositori backend)
 
 ## Cara Menjalankan
 
@@ -39,8 +39,10 @@ npm run dev
 Aplikasi berjalan di `http://localhost:5173`. Alamat backend diatur lewat `.env`:
 
 ```
-VITE_API_BASE_URL=http://localhost:8082/api
+VITE_MBG2_API_URL=http://localhost:8082/api
 ```
+
+Salin `.env.example` ke `.env` untuk mengubah konfigurasi. Jika `VITE_MBG2_API_URL` kosong, alamat default MBG2 adalah `http://localhost:8082/api`.
 
 Perintah lain:
 
@@ -54,27 +56,18 @@ Perintah lain:
 
 ## Arsitektur
 
-```mermaid
-flowchart TD
-    Browser["Browser"] --> Router["Vue Router<br/>src/router"]
-    Router --> Views["Views<br/>src/views<br/>halaman penuh: daftar, detail, form, aksi"]
-    Views --> Components["Components<br/>src/components<br/>DataTabel, WilayahSelect, modal, lencana"]
-    Views --> Api["API client<br/>src/api<br/>satu modul per sumber daya"]
-    Views --> Store["Pinia store<br/>src/stores<br/>notifikasi toast"]
-    Views --> Utils["Utils<br/>src/utils<br/>format tanggal, label, kartu PDF"]
-    Api --> Http["http.ts<br/>fetch dan pembuka BaseResponse"]
-    Http -->|HTTP JSON| Backend["Backend Spring Boot<br/>/api/..."]
-    Types["Types<br/>src/types/api.ts<br/>kontrak sama dengan DTO backend"] -.-> Api
-    Types -.-> Views
+Daftar rute ada di `src/router/index.ts`. Halaman MBG2 berada di `src/modules/mbg2/views/`. Modul baru hasil generator memakai `src/modules/<nama>/index.vue` sebagai halaman masuk. Navbar dan footer memakai daftar menu yang sama di `src/shared/navigation/index.ts`.
+
+Halaman MBG2 memanggil fungsi API di `src/modules/mbg2/api/`. Fungsi tersebut memakai klien `fetch` bersama dan schema Zod untuk membaca respons. Konfigurasi, pesan galat, dan format tanggal Jakarta berada di `src/lib/`.
+
+Untuk memulai modul baru:
+
+```bash
+npm run module:create -- menu-sekolah --dry-run
+npm run module:create -- menu-sekolah
 ```
 
-Prinsip yang dipakai:
-
-- View hanya mengurus tampilan dan alur. Semua pemanggilan HTTP lewat `src/api`, jadi hanya ada satu tempat untuk mengganti URL atau cara penanganan galat.
-- `http.ts` membuka amplop `BaseResponse` backend dan melempar `ApiError` berisi pesan dari server, sehingga form bisa menampilkan pesan validasi asli dari backend.
-- Setiap halaman punya empat keadaan yang jelas: memuat, galat dengan tombol coba lagi, kosong, dan data.
-- Aksi yang mengubah data penting memakai modal konfirmasi, dan hasil sukses memakai modal atau toast.
-- Tipe data di `src/types/api.ts` mengikuti DTO backend, sehingga perubahan kontrak langsung terlihat saat type-check.
+Generator membuat `index.vue`, `components/`, `sections/`, `api/`, `interface.ts`, dan `const.ts` di dalam folder modul. Script juga mencetak contoh pendaftaran rute `/modul/menu-sekolah`. Tambahkan contoh itu ke daftar `routes` di router. Jika modul perlu tampil di navbar dan footer, tambahkan tautannya ke `menuUtama`. Contoh awal mengambil daftar dari `/api/menu-sekolah` pada origin aplikasi, dengan `data` berupa array objek `{ id, nama }`. Sesuaikan alamat API di `api/api.ts`, path di `const.ts`, dan schema sesuai backend modul.
 
 ## Rute Halaman
 

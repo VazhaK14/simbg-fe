@@ -1,70 +1,64 @@
-import type { BaseResponse } from '@/shared/types/base'
-
-
-export class ApiError extends Error {
-  readonly status: number
-
-  constructor(message: string, status: number) {
-    super(message)
-    this.name = 'ApiError'
-    this.status = status
-  }
-}
+import type { output, ZodType } from 'zod'
+import {
+  ApiError,
+  isAbortError,
+  createHttpError,
+  createNetworkError,
+  INVALID_RESPONSE_MESSAGE,
+} from '@/lib/errorHandler'
+import { responseEnvelopeSchema } from '@/lib/schema'
 
 type Method = 'GET' | 'POST' | 'PUT' | 'DELETE'
 type Params = Record<string, string | number | null | undefined>
 
-export function buatQuery(params?: Params): string {
-  if (!params) {
-    return ''
-  }
-  const query = new URLSearchParams()
-  for (const [kunci, nilai] of Object.entries(params)) {
-    if (nilai !== null && nilai !== undefined && String(nilai).trim() !== '') {
-      query.set(kunci, String(nilai).trim())
-    }
-  }
-  const hasil = query.toString()
-  return hasil ? `?${hasil}` : ''
+interface RequestOptions<T extends ZodType> {
+  path: string
+  schema: T
+  method?: Method
+  query?: Params
+  body?: unknown
+  signal?: AbortSignal
 }
 
-async function kirim<T>(baseUrl: string, method: Method, path: string, body?: unknown): Promise<T> {
-  let respons: Response
-  try {
-    respons = await fetch(`${baseUrl}${path}`, {
-      method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    })
-  } catch {
-    throw new ApiError('Server tidak dapat dihubungi. Periksa koneksi lalu coba lagi.', 0)
+export function buatQuery(params?: Params): string {
+  const query = new URLSearchParams()
+  for (const [key, value] of Object.entries(params ?? {})) {
+    if (value === null || value === undefined) continue
+    const text = String(value).trim()
+    if (text !== '') query.set(key, text)
   }
-  let isi: BaseResponse<T> | null = null
-  try {
-    isi = (await respons.json()) as BaseResponse<T>
-  } catch {
-    isi = null
-  }
-  if (!respons.ok || isi === null) {
-    throw new ApiError(isi?.message ?? 'Terjadi kesalahan pada server.', respons.status)
-  }
-  return isi.data
+  const result = query.toString()
+  return result ? `?${result}` : ''
 }
 
 export function buatHttp(baseUrl: string) {
-  return {
-    get: <T>(path: string, params?: Params) => kirim<T>(baseUrl, 'GET', `${path}${buatQuery(params)}`),
-    post: <T>(path: string, body: unknown) => kirim<T>(baseUrl, 'POST', path, body),
-    put: <T>(path: string, body?: unknown) => kirim<T>(baseUrl, 'PUT', path, body ?? {}),
-    delete: <T>(path: string) => kirim<T>(baseUrl, 'DELETE', path),
-  }
-}
+  const base = baseUrl.replace(/\/+$/, '')
 
-export const http = buatHttp(import.meta.env.VITE_MBG2_API_URL ?? 'http://localhost:8082/api')
+  return async function request<T extends ZodType>(options: RequestOptions<T>): Promise<output<T>> {
+    const { path, schema, method = 'GET', query, body, signal } = options
+    const url = `${base}/${path.replace(/^\/+/, '')}${buatQuery(query)}`
+    const headers = new Headers({ Accept: 'application/json' })
+    const serialized = body === undefined ? undefined : JSON.stringify(body)
+    if (serialized !== undefined) headers.set('Content-Type', 'application/json')
 
-export function pesanGalat(galat: unknown): string {
-  if (galat instanceof ApiError) {
-    return galat.message
+    let response: Response
+    try {
+      response = await fetch(url, { method, headers, body: serialized, signal })
+    } catch (error) {
+      if (signal?.aborted || isAbortError(error)) throw error
+      throw createNetworkError()
+    }
+
+    let payload: unknown
+    try {
+      payload = await response.json()
+    } catch (error) {
+      if (signal?.aborted || isAbortError(error)) throw error
+      if (!response.ok) throw createHttpError(response.status, undefined)
+      throw new ApiError(INVALID_RESPONSE_MESSAGE, response.status)
+    }
+
+    if (!response.ok) throw createHttpError(response.status, payload)
+    return schema.parse(responseEnvelopeSchema.parse(payload).data)
   }
-  return 'Terjadi kesalahan yang tidak terduga.'
 }

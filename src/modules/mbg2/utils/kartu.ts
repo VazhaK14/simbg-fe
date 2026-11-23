@@ -1,5 +1,6 @@
 import { jsPDF } from 'jspdf'
-import { formatTanggal, labelJenisKelamin, labelKondisiKhusus } from '@/modules/mbg2/utils/format'
+import { formatDate } from '@/lib/format'
+import { labelJenisKelamin, labelKondisiKhusus } from '@/modules/mbg2/utils/format'
 import type { PenerimaDetail } from '@/modules/mbg2/types/api'
 
 const LEBAR = 120
@@ -33,7 +34,7 @@ export function buatKartuPdf(penerima: PenerimaDetail): jsPDF {
     ['Rombel', penerima.namaRombel],
     ['Jenis kelamin', labelJenisKelamin[penerima.jenisKelamin]],
     ['Kondisi khusus', labelKondisiKhusus[penerima.kondisiKhusus]],
-    ['Aktif sejak', formatTanggal(penerima.tanggalAktivasi)],
+    ['Aktif sejak', formatDate(penerima.tanggalAktivasi)],
   ]
 
   dokumen.setFontSize(8.5)

@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 
 import { computed, onMounted, ref } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import {
   ambilDaftarPetugas,
   ambilDetailPenerima,
@@ -15,17 +15,17 @@ import {
   tolakPenerima,
   verifikasiPenerima,
 } from '@/modules/mbg2/api/penerima'
-import { ApiError, pesanGalat } from '@/shared/api/http'
+import { ApiError, getErrorMessage } from '@/lib/errorHandler'
 import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
 import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
 import ModalFeedback from '@/shared/components/ModalFeedback.vue'
 import StatusBadge from '@/modules/mbg2/components/StatusBadge.vue'
 import type { PenerimaDetail, Petugas } from '@/modules/mbg2/types/api'
 
-type Aksi = 'verifikasi' | 'tolak' | 'nonaktifkan' | 'tinjau-ulang'
+import type { AksiPenerima } from '../types/routes'
 
 const konfigurasi: Record<
-  Aksi,
+  AksiPenerima,
   { judul: string; label: string; tombol: string; bahaya: boolean; sukses: string }
 > = {
   verifikasi: {
@@ -58,11 +58,11 @@ const konfigurasi: Record<
   },
 }
 
-const route = useRoute()
+const props = defineProps<{ id: string; aksi: AksiPenerima }>()
 const router = useRouter()
 
-const id = computed(() => String(route.params.id))
-const aksi = computed(() => route.meta.aksi as Aksi)
+const id = computed(() => props.id)
+const aksi = computed(() => props.aksi)
 const tampilan = computed(() => konfigurasi[aksi.value])
 
 const data = ref<PenerimaDetail | null>(null)
@@ -88,7 +88,7 @@ async function muatAwal() {
     if (e instanceof ApiError && e.status === 404) {
       tidakAda.value = true
     } else {
-      galatMuat.value = pesanGalat(e)
+      galatMuat.value = getErrorMessage(e)
     }
   } finally {
     memuat.value = false
@@ -124,7 +124,7 @@ async function kirim() {
     }
     berhasil.value = true
   } catch (e) {
-    galatKirim.value = pesanGalat(e)
+    galatKirim.value = getErrorMessage(e)
   } finally {
     mengirim.value = false
   }

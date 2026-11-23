@@ -1,21 +1,10 @@
-import type { Component } from 'vue'
-import { House, School, Users, ContactRound, LayoutGrid } from '@lucide/vue'
-import { modul } from '@/modules'
-
-const ikonModul: Record<string, Component> = {
-  '/sekolah': School,
-  '/rombel': Users,
-  '/penerima': ContactRound,
-}
+import { House, School, Users, ContactRound } from '@lucide/vue'
 
 export const menuUtama = [
   { label: 'Home', ke: '/', awalan: '', ikon: House },
-  ...modul
-    .flatMap((m) => m.menu)
-    .map((item) => ({
-      ...item,
-      ikon: ikonModul[item.awalan] ?? LayoutGrid,
-    })),
+  { label: 'Sekolah', ke: '/sekolah', awalan: '/sekolah', ikon: School },
+  { label: 'Rombel', ke: '/rombel', awalan: '/rombel', ikon: Users },
+  { label: 'Penerima Manfaat', ke: '/penerima', awalan: '/penerima', ikon: ContactRound },
 ]
 
 export function menuAktif(path: string, awalan: string): boolean {

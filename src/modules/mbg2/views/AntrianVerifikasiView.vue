@@ -14,10 +14,10 @@ import { Button } from '@/components/ui/button'
 import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ambilAntrianVerifikasi } from '@/modules/mbg2/api/penerima'
-import { pesanGalat } from '@/shared/api/http'
+import { getErrorMessage } from '@/lib/errorHandler'
 import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
 import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
-import { formatWaktu } from '@/modules/mbg2/utils/format'
+import { formatDateTime } from '@/lib/format'
 import type { AntrianVerifikasi } from '@/modules/mbg2/types/api'
 
 const daftar = ref<AntrianVerifikasi[]>([])
@@ -30,7 +30,7 @@ async function muat() {
   try {
     daftar.value = await ambilAntrianVerifikasi()
   } catch (e) {
-    galat.value = pesanGalat(e)
+    galat.value = getErrorMessage(e)
   } finally {
     memuat.value = false
   }
@@ -90,7 +90,7 @@ onMounted(muat)
             <TableCell>{{ a.nama }}</TableCell>
             <TableCell>{{ a.namaSekolah }}</TableCell>
             <TableCell>{{ a.namaRombel }}</TableCell>
-            <TableCell>{{ formatWaktu(a.tanggalPengajuan) }}</TableCell>
+            <TableCell>{{ formatDateTime(a.tanggalPengajuan) }}</TableCell>
             <TableCell>
               <Badge class="lencana" :class="kelasLencana[tingkat(a)]">
                 {{ a.hariMenunggu }} dari {{ a.batasHari }} hari

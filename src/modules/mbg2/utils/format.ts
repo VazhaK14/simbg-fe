@@ -7,51 +7,6 @@ import type {
   StatusRombel,
 } from '@/modules/mbg2/types/api'
 
-const ZONA = 'Asia/Jakarta'
-
-const formatTanggalPanjang = new Intl.DateTimeFormat('id-ID', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: ZONA,
-})
-
-const formatWaktuPanjang = new Intl.DateTimeFormat('id-ID', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-  timeZone: ZONA,
-})
-
-export function formatTanggal(nilai: string | null | undefined): string {
-  if (!nilai) {
-    return '-'
-  }
-  const tanggal = /^\d{4}-\d{2}-\d{2}$/.test(nilai) ? new Date(`${nilai}T00:00:00+07:00`) : new Date(nilai)
-  if (Number.isNaN(tanggal.getTime())) {
-    return '-'
-  }
-  return formatTanggalPanjang.format(tanggal)
-}
-
-export function formatWaktu(nilai: string | null | undefined): string {
-  if (!nilai) {
-    return '-'
-  }
-  const waktu = new Date(nilai)
-  if (Number.isNaN(waktu.getTime())) {
-    return '-'
-  }
-  return formatWaktuPanjang.format(waktu).replace(' pukul ', ', ').replace('.', ':')
-}
-
-export function hariIniJakarta(): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: ZONA }).format(new Date())
-}
-
 export const labelJenjang: Record<Jenjang, string> = {
   SD: 'SD',
   SMP: 'SMP',

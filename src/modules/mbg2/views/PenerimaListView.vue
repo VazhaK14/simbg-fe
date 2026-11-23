@@ -6,13 +6,13 @@ import { buttonVariants, Button } from '@/components/ui/button'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ambilDaftarPenerima } from '@/modules/mbg2/api/penerima'
-import { pesanGalat } from '@/shared/api/http'
+import { getErrorMessage } from '@/lib/errorHandler'
 import DataTabel, { type KolomTabel } from '@/shared/components/DataTabel.vue'
 import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
 import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
+import { formatDate } from '@/lib/format'
 import {
   escapeHtml,
-  formatTanggal,
   labelKondisiKhusus,
   labelStatusPenerima,
   opsi,
@@ -56,7 +56,7 @@ const kolom: KolomTabel<PenerimaRingkasan>[] = [
   {
     judul: 'Pengajuan',
     data: (p) => `${p.tanggalPengajuan}${p.id}`,
-    tampil: (p) => formatTanggal(p.tanggalPengajuan),
+    tampil: (p) => formatDate(p.tanggalPengajuan),
   },
   {
     judul: 'Status',
@@ -89,7 +89,7 @@ async function muat() {
   try {
     daftar.value = await ambilDaftarPenerima({ status: '', kondisiKhusus: '', q: '' })
   } catch (e) {
-    galat.value = pesanGalat(e)
+    galat.value = getErrorMessage(e)
   } finally {
     memuat.value = false
   }

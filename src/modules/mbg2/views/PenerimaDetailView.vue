@@ -2,29 +2,28 @@
 import { Button } from '@/components/ui/button'
 
 import { computed, onMounted, ref } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { aktivasiPenerima, ambilDetailPenerima } from '@/modules/mbg2/api/penerima'
-import { ApiError, pesanGalat } from '@/shared/api/http'
+import { ApiError, getErrorMessage } from '@/lib/errorHandler'
 import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
 import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
 import ModalKonfirmasi from '@/shared/components/ModalKonfirmasi.vue'
 import StatusBadge from '@/modules/mbg2/components/StatusBadge.vue'
 import { useNotifikasiStore } from '@/shared/stores/notifikasi'
 import { unduhKartu } from '@/modules/mbg2/utils/kartu'
+import { formatDate, formatDateTime } from '@/lib/format'
 import {
-  formatTanggal,
-  formatWaktu,
   labelJenisKelamin,
   labelKondisiKhusus,
   labelStatusPenerima,
 } from '@/modules/mbg2/utils/format'
 import type { PenerimaDetail } from '@/modules/mbg2/types/api'
 
-const route = useRoute()
+const props = defineProps<{ id: string }>()
 const router = useRouter()
 const notifikasi = useNotifikasiStore()
 
-const id = computed(() => String(route.params.id))
+const id = computed(() => props.id)
 const data = ref<PenerimaDetail | null>(null)
 const memuat = ref(true)
 const galat = ref('')
@@ -42,7 +41,7 @@ async function muat() {
     if (e instanceof ApiError && e.status === 404) {
       tidakAda.value = true
     } else {
-      galat.value = pesanGalat(e)
+      galat.value = getErrorMessage(e)
     }
   } finally {
     memuat.value = false
@@ -57,7 +56,7 @@ async function aktifkan() {
     notifikasi.sukses('Penerima berhasil diaktivasi.')
   } catch (e) {
     konfirmasiAktivasi.value = false
-    notifikasi.galat(pesanGalat(e))
+    notifikasi.galat(getErrorMessage(e))
   } finally {
     memproses.value = false
   }
@@ -142,7 +141,7 @@ onMounted(muat)
         </div>
         <div class="pasangan__item">
           <dt>Tanggal Lahir</dt>
-          <dd>{{ formatTanggal(data.tanggalLahir) }}</dd>
+          <dd>{{ formatDate(data.tanggalLahir) }}</dd>
         </div>
         <div class="pasangan__item">
           <dt>Kondisi Khusus</dt>
@@ -166,15 +165,15 @@ onMounted(muat)
         </div>
         <div class="pasangan__item">
           <dt>Tanggal Pengajuan</dt>
-          <dd>{{ formatWaktu(data.tanggalPengajuan) }}</dd>
+          <dd>{{ formatDateTime(data.tanggalPengajuan) }}</dd>
         </div>
         <div class="pasangan__item">
           <dt>Tanggal Verifikasi</dt>
-          <dd>{{ formatWaktu(data.tanggalVerifikasi) }}</dd>
+          <dd>{{ formatDateTime(data.tanggalVerifikasi) }}</dd>
         </div>
         <div class="pasangan__item">
           <dt>Tanggal Aktivasi</dt>
-          <dd>{{ formatWaktu(data.tanggalAktivasi) }}</dd>
+          <dd>{{ formatDateTime(data.tanggalAktivasi) }}</dd>
         </div>
         <div class="pasangan__item">
           <dt>Petugas Verifikasi</dt>
@@ -187,7 +186,7 @@ onMounted(muat)
         </div>
         <div class="pasangan__item">
           <dt>Diperbarui</dt>
-          <dd>{{ formatWaktu(data.updatedAt) }}</dd>
+          <dd>{{ formatDateTime(data.updatedAt) }}</dd>
         </div>
       </dl>
 
@@ -199,7 +198,7 @@ onMounted(muat)
             {{ r.statusSebelumnya ? `${labelStatusPenerima[r.statusSebelumnya]} → ` : ''
             }}{{ labelStatusPenerima[r.statusBaru] }}
           </span>
-          <span class="garis-waktu__waktu">{{ formatWaktu(r.tanggalPerubahan) }}</span>
+          <span class="garis-waktu__waktu">{{ formatDateTime(r.tanggalPerubahan) }}</span>
           <p>{{ r.keterangan }}</p>
         </li>
       </ol>

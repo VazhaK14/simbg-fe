@@ -26,7 +26,7 @@ import {
   Tooltip,
 } from 'chart.js'
 import { ambilStatistik } from '@/modules/mbg2/api/penerima'
-import { pesanGalat } from '@/shared/api/http'
+import { getErrorMessage } from '@/lib/errorHandler'
 import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
 import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
 import type { PeriodeStatistik, Statistik } from '@/modules/mbg2/types/api'
@@ -92,7 +92,7 @@ async function muat() {
   try {
     data.value = await ambilStatistik(periode.value, tahun.value)
   } catch (e) {
-    galat.value = pesanGalat(e)
+    galat.value = getErrorMessage(e)
     data.value = null
   } finally {
     memuat.value = false

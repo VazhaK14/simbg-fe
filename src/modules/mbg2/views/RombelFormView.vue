@@ -6,10 +6,10 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 
 import { computed, onMounted, reactive, ref } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { ambilDaftarSekolah } from '@/modules/mbg2/api/sekolah'
 import { ambilDetailRombel, buatRombel, ubahRombel } from '@/modules/mbg2/api/rombel'
-import { ApiError, pesanGalat } from '@/shared/api/http'
+import { ApiError, getErrorMessage } from '@/lib/errorHandler'
 import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
 import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
 import ModalFeedback from '@/shared/components/ModalFeedback.vue'
@@ -22,17 +22,17 @@ import type {
   StatusRombel,
 } from '@/modules/mbg2/types/api'
 
-const route = useRoute()
+import type { FormRouteProps } from '../types/routes'
+
+const props = defineProps<FormRouteProps & { sekolahIdAwal?: string }>()
 const router = useRouter()
 
-const idUbah = computed(() => (route.params.id ? String(route.params.id) : ''))
-const mode = computed(() => (idUbah.value ? 'ubah' : 'tambah'))
-const sekolahTerkunci = computed(
-  () => mode.value === 'tambah' && typeof route.query.sekolahId === 'string',
-)
+const idUbah = computed(() => props.id ?? '')
+const mode = computed(() => props.mode)
+const sekolahTerkunci = computed(() => mode.value === 'tambah' && props.sekolahIdAwal !== undefined)
 
 const form = reactive<RombelForm>({
-  sekolahId: typeof route.query.sekolahId === 'string' ? route.query.sekolahId : '',
+  sekolahId: props.sekolahIdAwal ?? '',
   namaRombel: '',
   tingkat: null,
   tahunAjaran: '',
@@ -70,7 +70,7 @@ async function muatAwal() {
     if (e instanceof ApiError && e.status === 404) {
       tidakAda.value = true
     } else {
-      galatMuat.value = pesanGalat(e)
+      galatMuat.value = getErrorMessage(e)
     }
   } finally {
     memuat.value = false
@@ -132,7 +132,7 @@ async function kirim() {
     idHasil.value = hasil.id
     berhasil.value = true
   } catch (e) {
-    galatKirim.value = pesanGalat(e)
+    galatKirim.value = getErrorMessage(e)
   } finally {
     mengirim.value = false
   }

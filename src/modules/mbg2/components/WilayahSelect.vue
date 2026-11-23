@@ -5,7 +5,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 
 import { onMounted, reactive } from 'vue'
 import { ambilDesa, ambilKecamatan, ambilKota, ambilProvinsi } from '@/modules/mbg2/api/wilayah'
-import { pesanGalat } from '@/shared/api/http'
+import { getErrorMessage } from '@/lib/errorHandler'
 import type { Wilayah } from '@/modules/mbg2/types/api'
 
 type Tingkat = 'provinsi' | 'kota' | 'kecamatan' | 'desa'
@@ -69,7 +69,7 @@ async function isiDaftar(indeks: number, kodeInduk: string): Promise<Wilayah[]> 
     return hasil
   } catch (e) {
     daftar[kunci] = []
-    emit('galat', pesanGalat(e))
+    emit('galat', getErrorMessage(e))
     return []
   } finally {
     memuat[kunci] = false

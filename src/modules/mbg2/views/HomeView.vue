@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ambilRingkasanHome } from '@/modules/mbg2/api/home'
-import { pesanGalat } from '@/shared/api/http'
+import { getErrorMessage } from '@/lib/errorHandler'
 import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
 import type { Home } from '@/modules/mbg2/types/api'
 
@@ -21,7 +21,7 @@ async function muat() {
   try {
     data.value = await ambilRingkasanHome()
   } catch (e) {
-    galat.value = pesanGalat(e)
+    galat.value = getErrorMessage(e)
   } finally {
     memuat.value = false
   }

@@ -11,18 +11,19 @@ import {
 import { Button } from '@/components/ui/button'
 
 import { computed, onMounted, ref } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { ambilDetailRombel } from '@/modules/mbg2/api/rombel'
-import { ApiError, pesanGalat } from '@/shared/api/http'
+import { ApiError, getErrorMessage } from '@/lib/errorHandler'
 import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
 import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
 import StatusBadge from '@/modules/mbg2/components/StatusBadge.vue'
-import { formatTanggal, formatWaktu, labelKondisiKhusus } from '@/modules/mbg2/utils/format'
+import { formatDate, formatDateTime } from '@/lib/format'
+import { labelKondisiKhusus } from '@/modules/mbg2/utils/format'
 import type { RombelDetail } from '@/modules/mbg2/types/api'
 
-const route = useRoute()
+const props = defineProps<{ id: string }>()
 const router = useRouter()
-const id = computed(() => String(route.params.id))
+const id = computed(() => props.id)
 const data = ref<RombelDetail | null>(null)
 const memuat = ref(true)
 const galat = ref('')
@@ -38,7 +39,7 @@ async function muat() {
     if (e instanceof ApiError && e.status === 404) {
       tidakAda.value = true
     } else {
-      galat.value = pesanGalat(e)
+      galat.value = getErrorMessage(e)
     }
   } finally {
     memuat.value = false
@@ -104,7 +105,7 @@ onMounted(muat)
         </div>
         <div class="pasangan__item">
           <dt>Diperbarui</dt>
-          <dd>{{ formatWaktu(data.updatedAt) }}</dd>
+          <dd>{{ formatDateTime(data.updatedAt) }}</dd>
         </div>
       </dl>
 
@@ -134,7 +135,7 @@ onMounted(muat)
               <TableCell>{{ p.nama }}</TableCell>
               <TableCell class="kode">{{ p.nisn }}</TableCell>
               <TableCell>{{ labelKondisiKhusus[p.kondisiKhusus] }}</TableCell>
-              <TableCell>{{ formatTanggal(p.tanggalPengajuan) }}</TableCell>
+              <TableCell>{{ formatDate(p.tanggalPengajuan) }}</TableCell>
               <TableCell><StatusBadge jenis="penerima" :nilai="p.status" /></TableCell>
               <TableCell>
                 <Button as-child variant="outline"

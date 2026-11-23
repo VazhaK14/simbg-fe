@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button'
 import { onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ambilDaftarSekolah, type FilterSekolah } from '@/modules/mbg2/api/sekolah'
-import { pesanGalat } from '@/shared/api/http'
+import { getErrorMessage } from '@/lib/errorHandler'
 import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
 import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
 import StatusBadge from '@/modules/mbg2/components/StatusBadge.vue'
@@ -35,7 +35,7 @@ async function muat() {
   try {
     daftar.value = await ambilDaftarSekolah(filter)
   } catch (e) {
-    galat.value = pesanGalat(e)
+    galat.value = getErrorMessage(e)
   } finally {
     memuat.value = false
   }

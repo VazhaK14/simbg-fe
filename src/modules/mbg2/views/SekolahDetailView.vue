@@ -11,22 +11,23 @@ import {
 import { Button } from '@/components/ui/button'
 
 import { computed, onMounted, ref } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { ambilDetailSekolah, nonaktifkanSekolah } from '@/modules/mbg2/api/sekolah'
-import { ApiError, pesanGalat } from '@/shared/api/http'
+import { ApiError, getErrorMessage } from '@/lib/errorHandler'
 import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
 import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
 import ModalKonfirmasi from '@/shared/components/ModalKonfirmasi.vue'
 import StatusBadge from '@/modules/mbg2/components/StatusBadge.vue'
 import { useNotifikasiStore } from '@/shared/stores/notifikasi'
-import { formatTanggal, formatWaktu, labelJenjang } from '@/modules/mbg2/utils/format'
+import { formatDate, formatDateTime } from '@/lib/format'
+import { labelJenjang } from '@/modules/mbg2/utils/format'
 import type { SekolahDetail } from '@/modules/mbg2/types/api'
 
-const route = useRoute()
+const props = defineProps<{ id: string }>()
 const router = useRouter()
 const notifikasi = useNotifikasiStore()
 
-const id = computed(() => String(route.params.id))
+const id = computed(() => props.id)
 const data = ref<SekolahDetail | null>(null)
 const memuat = ref(true)
 const galat = ref('')
@@ -44,7 +45,7 @@ async function muat() {
     if (e instanceof ApiError && e.status === 404) {
       tidakAda.value = true
     } else {
-      galat.value = pesanGalat(e)
+      galat.value = getErrorMessage(e)
     }
   } finally {
     memuat.value = false
@@ -59,7 +60,7 @@ async function nonaktifkan() {
     notifikasi.sukses('Sekolah berhasil dinonaktifkan sebagai mitra.')
   } catch (e) {
     konfirmasi.value = false
-    notifikasi.galat(pesanGalat(e))
+    notifikasi.galat(getErrorMessage(e))
   } finally {
     memproses.value = false
   }
@@ -135,15 +136,15 @@ onMounted(muat)
         </div>
         <div class="pasangan__item">
           <dt>Tanggal Bergabung</dt>
-          <dd>{{ formatTanggal(data.tanggalBergabung) }}</dd>
+          <dd>{{ formatDate(data.tanggalBergabung) }}</dd>
         </div>
         <div class="pasangan__item">
           <dt>Dibuat</dt>
-          <dd>{{ formatWaktu(data.createdAt) }}</dd>
+          <dd>{{ formatDateTime(data.createdAt) }}</dd>
         </div>
         <div class="pasangan__item">
           <dt>Diperbarui</dt>
-          <dd>{{ formatWaktu(data.updatedAt) }}</dd>
+          <dd>{{ formatDateTime(data.updatedAt) }}</dd>
         </div>
       </dl>
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
+import { getPageKey } from '@/router'
 import AppNavbar from '@/components/AppNavbar.vue'
 import AppFooter from '@/components/AppFooter.vue'
 import ToastHost from '@/shared/components/ToastHost.vue'
@@ -9,7 +10,9 @@ import ToastHost from '@/shared/components/ToastHost.vue'
   <div class="app-shell">
     <AppNavbar />
     <main id="konten-utama" class="kontainer halaman app-main">
-      <RouterView />
+      <RouterView v-slot="{ Component, route }">
+        <component :is="Component" :key="getPageKey(route)" />
+      </RouterView>
     </main>
     <AppFooter />
     <ToastHost />
