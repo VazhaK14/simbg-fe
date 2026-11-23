@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Spinner } from '@/components/ui/spinner'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -243,7 +244,8 @@ onMounted(muatAwal)
             >Batal</RouterLink
           ></Button
         >
-        <Button type="submit" :disabled="mengirim" variant="default">
+        <Button type="submit" :disabled="mengirim" :aria-busy="mengirim" variant="default">
+          <Spinner v-if="mengirim" />
           {{ mengirim ? 'Menyimpan...' : 'Simpan' }}
         </Button>
       </div>

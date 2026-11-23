@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Spinner } from '@/components/ui/spinner'
 import { computed, onMounted, ref } from 'vue'
 import { ArrowDown, Check, Plus } from '@lucide/vue'
 import { Button, type ButtonVariants } from '@/components/ui/button'
@@ -274,6 +275,19 @@ onMounted(() => {
           <div class="ds-section__heading">
             <h2 id="judul-komponen">Komponen</h2>
             <p>Komponen yang sama dengan aplikasi, siap dicoba di sini.</p>
+          </div>
+          <div class="ds-demo">
+            <h3>Loading</h3>
+            <p class="ds-caption mt-2">
+              Spinner menandai proses yang sedang berjalan. Tetap sertakan label yang menjelaskan
+              prosesnya.
+            </p>
+            <div class="ds-demo__row" role="status" aria-label="Contoh ukuran spinner">
+              <Spinner class="size-4 text-primary" /><Spinner class="size-6 text-primary" /><Spinner
+                class="size-8 text-primary"
+              />
+            </div>
+            <Button disabled aria-busy="true"><Spinner />Menyimpan...</Button>
           </div>
           <div class="ds-demo">
             <h3>Tombol</h3>

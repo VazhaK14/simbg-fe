@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Spinner } from '@/components/ui/spinner'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 
@@ -160,11 +161,14 @@ function nonaktif(indeks: number): boolean {
 
 <template>
   <div v-for="(item, indeks) in tingkat" :key="item.kunci" class="bidang kolom-6">
-    <Label :for="`wilayah-${item.kunci}`">{{ item.label }}</Label>
+    <Label :for="`wilayah-${item.kunci}`"
+      >{{ item.label }}<Spinner v-if="memuat[item.kunci]" class="text-primary"
+    /></Label>
     <NativeSelect
       :id="`wilayah-${item.kunci}`"
       :model-value="kode[item.kunci]"
-      :disabled="nonaktif(indeks)"
+      :disabled="nonaktif(indeks) || memuat[item.kunci]"
+      :aria-busy="memuat[item.kunci]"
       @change="pilih(indeks, ($event.target as HTMLSelectElement).value)"
     >
       <option value="">{{ labelKosong(indeks) }}</option>

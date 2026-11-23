@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Spinner } from '@/components/ui/spinner'
 import {
   Dialog,
   DialogContent,
@@ -73,8 +74,9 @@ function pulihkanFokus(event: Event) {
           type="button"
           :variant="bahaya ? 'destructive' : 'default'"
           :disabled="memproses"
+          :aria-busy="memproses"
           @click="$emit('konfirmasi')"
-          >{{ memproses ? 'Memproses...' : labelYa }}</Button
+          ><Spinner v-if="memproses" />{{ memproses ? 'Memproses...' : labelYa }}</Button
         >
       </DialogFooter>
     </DialogContent>

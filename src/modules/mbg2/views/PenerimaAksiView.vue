@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Spinner } from '@/components/ui/spinner'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
@@ -181,7 +182,9 @@ onMounted(muatAwal)
           type="submit"
           :variant="tampilan.bahaya ? 'destructive' : 'default'"
           :disabled="mengirim"
+          :aria-busy="mengirim"
         >
+          <Spinner v-if="mengirim" />
           {{ mengirim ? 'Memproses...' : tampilan.tombol }}
         </Button>
       </div>
