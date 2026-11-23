@@ -15,7 +15,8 @@ import { Button } from '@/components/ui/button'
 
 <style scoped>
 .halaman-404 {
-  min-height: calc(100svh - 208px);
+  flex: 1;
+  min-height: 360px;
   display: flex;
   flex-direction: column;
   align-items: center;

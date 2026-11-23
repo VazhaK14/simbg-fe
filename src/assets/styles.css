@@ -108,69 +108,6 @@ p {
   }
 }
 
-.navbar {
-  border-bottom: 1px solid var(--border);
-  background: var(--putih);
-  position: sticky;
-  top: 0;
-  z-index: 20;
-}
-
-.navbar__isi {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  min-height: 64px;
-  flex-wrap: wrap;
-}
-
-.navbar__merek {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  text-decoration: none;
-}
-
-.navbar__logo {
-  font-weight: 800;
-  font-size: 1.5rem;
-  letter-spacing: -0.04em;
-}
-
-.navbar__sub {
-  color: var(--abu-teks);
-  font-size: 0.8125rem;
-}
-
-.navbar__menu {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.navbar__tautan {
-  text-decoration: none;
-  font-weight: 500;
-  font-size: 0.9375rem;
-  padding: 8px 14px;
-  border-radius: var(--radius);
-  border: 1px solid transparent;
-}
-
-.navbar__tautan:hover {
-  background: var(--abu-muda);
-}
-
-.navbar__tautan--aktif {
-  background: var(--hitam);
-  color: var(--putih);
-}
-
-.navbar__tautan--aktif:hover {
-  background: var(--hitam);
-}
-
 .kepala-halaman {
   display: flex;
   justify-content: space-between;
@@ -620,11 +557,6 @@ table.dataTable td.dt-empty {
 }
 
 /* Shared layouts and the DataTables-generated DOM use the same theme tokens. */
-.navbar {
-  background: var(--card);
-}
-.navbar__tautan--aktif,
-.navbar__tautan--aktif:hover,
 .kartu-angka--sorot {
   background: var(--primary);
   color: var(--primary-foreground);
@@ -691,20 +623,6 @@ table.dataTable td.dt-empty {
   }
   .halaman {
     padding-top: 28px;
-  }
-  .navbar__isi {
-    padding-block: 12px;
-    gap: 12px;
-  }
-  .navbar__sub {
-    display: none;
-  }
-  .navbar__menu {
-    gap: 4px;
-  }
-  .navbar__tautan {
-    padding: 8px 10px;
-    font-size: 0.8125rem;
   }
   .toast-tumpukan {
     left: 16px;
