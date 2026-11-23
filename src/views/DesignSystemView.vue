@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Spinner } from '@/components/ui/spinner'
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { ArrowDown, Check, Plus } from '@lucide/vue'
 import { Button, type ButtonVariants } from '@/components/ui/button'
 import { Badge, type BadgeVariants } from '@/components/ui/badge'
@@ -118,8 +118,6 @@ const feedback = ref(false)
 const assets = ref<Asset[]>([])
 const memuatAset = ref(true)
 const galatAset = ref(false)
-const photos = computed(() => assets.value.filter((a) => a.kind === 'photo'))
-const icons = computed(() => assets.value.filter((a) => a.kind === 'icon'))
 const contohSekolah = [
   { nama: 'SD Harapan Bangsa', jenjang: 'SD', rombel: 12, status: 'AKTIF' },
   { nama: 'SMP Tunas Indonesia', jenjang: 'SMP', rombel: 8, status: 'AKTIF' },
