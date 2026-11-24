@@ -4,6 +4,7 @@ export interface ItemMenu {
   label: string
   ke: string
   awalan: string
+  roles?: string[]
 }
 
 export interface ModulAplikasi {

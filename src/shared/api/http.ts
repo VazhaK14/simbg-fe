@@ -31,9 +31,14 @@ export function buatQuery(params?: Params): string {
 async function kirim<T>(baseUrl: string, method: Method, path: string, body?: unknown): Promise<T> {
   let respons: Response
   try {
+    const token = typeof window !== 'undefined' ? window.sessionStorage.getItem('simbg_token') : null
     respons = await fetch(`${baseUrl}${path}`, {
       method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      headers: {
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
@@ -46,7 +51,23 @@ async function kirim<T>(baseUrl: string, method: Method, path: string, body?: un
     isi = null
   }
   if (!respons.ok || isi === null) {
-    throw new ApiError(isi?.message ?? 'Terjadi kesalahan pada server.', respons.status)
+    const message = isi?.message ?? 'Terjadi kesalahan pada server.'
+    if (typeof window !== 'undefined') {
+      const port = new URL(baseUrl, window.location.origin).port
+      const requestMbg3 = port === '8083'
+      if ((requestMbg3 || port === '8086') && respons.status === 401 && !path.endsWith('/auth/login')) {
+        window.sessionStorage.removeItem('simbg_token')
+        window.sessionStorage.removeItem('simbg_user')
+        window.dispatchEvent(new CustomEvent('simbg:unauthorized'))
+      } else if (requestMbg3 && respons.status === 403) {
+        window.dispatchEvent(new CustomEvent('simbg:forbidden', { detail: { message } }))
+      } else if (requestMbg3 && respons.status === 503) {
+        const namedService = message.match(/MBG[124]|Profile/i)?.[0]
+        const service = namedService ?? (/(sekolah|penerima)/i.test(message) ? 'MBG2' : /(menu|resep)/i.test(message) ? 'MBG1' : 'MBG3')
+        window.dispatchEvent(new CustomEvent('simbg:service-unavailable', { detail: { service, message } }))
+      }
+    }
+    throw new ApiError(message, respons.status)
   }
   return isi.data
 }

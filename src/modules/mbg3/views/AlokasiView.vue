@@ -1,0 +1,18 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import { ambilAlokasi, ambilDetailJadwal, ambilSekolah, batalkanAlokasi, buatAlokasi, ubahAlokasi, type Pengiriman, type Sekolah } from '../api'
+import { pesanGalat } from '@/shared/api/http'
+const route = useRoute(); const id = String(route.params.id); const jadwal = ref<Awaited<ReturnType<typeof ambilDetailJadwal>> | null>(null); const sekolah = ref<Sekolah[]>([]); const alokasi = ref<Pengiriman[]>([]); const sekolahId = ref(''); const porsi = ref(0); const galat = ref(''); const info = ref('')
+const isPetugas = JSON.parse(sessionStorage.getItem('simbg_user') ?? '{}').role === 'PETUGAS_SPPG'
+async function muat() { try { [jadwal.value, sekolah.value, alokasi.value] = await Promise.all([ambilDetailJadwal(id), ambilSekolah({ status: 'AKTIF', penugasan: 'SUDAH_DITUGASKAN' }), ambilAlokasi(id)]) } catch (e) { galat.value = pesanGalat(e) } }
+async function simpan() { galat.value = ''; try { await buatAlokasi(id, sekolahId.value, porsi.value); info.value = 'Alokasi pengiriman dibuat.'; sekolahId.value = ''; porsi.value = 0; await muat() } catch (e) { galat.value = pesanGalat(e) } }
+async function ubah(item: Pengiriman) { const next = Number(window.prompt(`Jumlah porsi untuk ${item.sekolah.namaSekolah}`, String(item.jumlahPorsiDikirim))); if (!Number.isInteger(next) || next < 1) return; try { await ubahAlokasi(id, item.id, next); await muat() } catch (e) { galat.value = pesanGalat(e) } }
+async function batal(item: Pengiriman) { const reason = window.prompt(`Alasan pembatalan ${item.id}`); if (!reason?.trim()) return; try { await batalkanAlokasi(id, item.id, reason.trim()); await muat() } catch (e) { galat.value = pesanGalat(e) } }
+onMounted(muat)
+</script>
+<template><section><header class="kepala-halaman"><div><p class="label">MBG3 / Alokasi</p><h1>Alokasi ke sekolah</h1><p class="kepala-halaman__sub">Jadwal {{ jadwal?.id }} · {{ jadwal?.dapur?.namaDapur }} · {{ jadwal?.tanggalDistribusi }}</p></div></header><p v-if="galat" class="pesan-galat" role="alert">{{ galat }}</p><p v-if="info" class="pesan-info" role="status">{{ info }}</p>
+  <form v-if="isPetugas" class="kartu kartu--putih formulir jarak-atas" @submit.prevent="simpan"><h2>Tambah alokasi</h2><div class="grid"><div class="kolom-6 bidang"><label for="sekolah">Sekolah</label><select id="sekolah" v-model="sekolahId" class="masukan" required><option value="" disabled>Pilih sekolah</option><option v-for="s in sekolah" :key="s.id" :value="s.id">{{ s.namaSekolah }} · {{ s.dapur?.namaDapur }}</option></select></div><div class="kolom-3 bidang"><label for="jumlah">Porsi</label><input id="jumlah" v-model.number="porsi" class="masukan" type="number" min="1" required></div><div class="kolom-3"><button class="tombol tombol--utama" type="submit">Alokasikan</button></div></div></form>
+  <div class="tabel-bungkus jarak-atas"><table class="tabel"><thead><tr><th>Sekolah</th><th>Kebutuhan</th><th>Dikirim</th><th>Status</th><th>Aksi</th></tr></thead><tbody><tr v-for="item in alokasi" :key="item.id"><td>{{ item.sekolah.namaSekolah }}<small>{{ item.id }}</small></td><td>{{ item.sekolah.kebutuhanPorsiHarian }}</td><td>{{ item.jumlahPorsiDikirim }}</td><td>{{ item.status }}</td><td class="aksi"><button v-if="isPetugas && item.status === 'DIJADWALKAN'" class="tombol tombol--kecil" @click="ubah(item)">Ubah</button><button v-if="isPetugas && item.status === 'DIJADWALKAN'" class="tombol tombol--kecil" @click="batal(item)">Batalkan</button></td></tr><tr v-if="!alokasi.length"><td colspan="5">Belum ada alokasi.</td></tr></tbody></table></div>
+</section></template>
+<style scoped>.jarak-atas{margin-top:24px}.aksi{display:flex;gap:8px}</style>
