@@ -1,11 +1,18 @@
 import type { Component } from 'vue'
 import { ContactRound, House, School, TriangleAlert, UserCog, Users } from '@lucide/vue'
-import { boleh, ROLE_LIHAT_INSIDEN } from '@/modules/mbg2/utils/akses'
+import {
+  boleh,
+  ROLE_LIHAT_INSIDEN,
+  ROLE_LIHAT_PENERIMA,
+  ROLE_LIHAT_ROMBEL,
+  ROLE_LIHAT_SEKOLAH,
+} from '@/modules/mbg2/utils/akses'
 
 export interface NavigationItem {
   label: string
   to: string
   icon: Component
+  roles?: readonly string[]
 }
 
 export interface NavigationGroup {
@@ -21,9 +28,14 @@ export const navigationGroups: NavigationGroup[] = [
   {
     label: 'Data',
     items: [
-      { label: 'Sekolah', to: '/sekolah', icon: School },
-      { label: 'Rombel', to: '/rombel', icon: Users },
-      { label: 'Penerima Manfaat', to: '/penerima', icon: ContactRound },
+      { label: 'Sekolah', to: '/sekolah', icon: School, roles: ROLE_LIHAT_SEKOLAH },
+      { label: 'Rombel', to: '/rombel', icon: Users, roles: ROLE_LIHAT_ROMBEL },
+      {
+        label: 'Penerima Manfaat',
+        to: '/penerima',
+        icon: ContactRound,
+        roles: ROLE_LIHAT_PENERIMA,
+      },
     ],
   },
 ]
@@ -39,12 +51,17 @@ const grupAdministrasi: NavigationGroup = {
 
 const menuInsiden: NavigationItem = { label: 'Insiden', to: '/insiden', icon: TriangleAlert }
 
-/** Menu dasar untuk semua pengguna; Insiden dan Administrasi hanya untuk peran yang berhak. */
+/** Menu yang tampil mengikuti peran; Administrasi hanya untuk ADMIN. */
 export function grupNavigasiUntuk(role: string | null | undefined): NavigationGroup[] {
-  const dasar = boleh(role, ROLE_LIHAT_INSIDEN)
-    ? navigationGroups.map((g) =>
-        g.label === 'Data' ? { ...g, items: [...g.items, menuInsiden] } : g,
-      )
-    : navigationGroups
-  return role === 'ADMIN' ? [...dasar, grupAdministrasi] : dasar
+  const dasar = navigationGroups.map((g) => {
+    const items = g.label === 'Data' ? [...g.items, menuInsiden] : g.items
+    return {
+      ...g,
+      items: items.filter((i) =>
+        i.to === '/insiden' ? boleh(role, ROLE_LIHAT_INSIDEN) : !i.roles || boleh(role, i.roles),
+      ),
+    }
+  })
+  const terisi = dasar.filter((g) => g.items.length > 0)
+  return role === 'ADMIN' ? [...terisi, grupAdministrasi] : terisi
 }
