@@ -82,13 +82,9 @@ export const rombelDetailSchema = rombelRingkasanSchema.extend({
   penerima: penerimaRingkasanSchema.array(),
 })
 
-export const petugasSchema = z.object({
+export const verifikatorSchema = z.object({
   id: z.string(),
-  nip: z.string(),
   nama: z.string(),
-  wilayahTugas: z.string(),
-  email: z.string(),
-  telepon: z.string(),
 })
 
 export const riwayatSchema = z.object({
@@ -97,6 +93,7 @@ export const riwayatSchema = z.object({
   statusBaru: statusPenerimaSchema,
   tanggalPerubahan: z.string(),
   keterangan: z.string(),
+  namaPelaku: z.string().nullable(),
 })
 
 export const penerimaDetailSchema = penerimaRingkasanSchema.extend({
@@ -105,7 +102,7 @@ export const penerimaDetailSchema = penerimaRingkasanSchema.extend({
   keterangan: z.string().nullable(),
   tanggalVerifikasi: z.string().nullable(),
   tanggalAktivasi: z.string().nullable(),
-  petugasVerifikasi: petugasSchema.nullable(),
+  petugasVerifikasi: verifikatorSchema.nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
   riwayat: riwayatSchema.array(),

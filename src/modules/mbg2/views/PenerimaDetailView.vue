@@ -178,7 +178,7 @@ onMounted(muat)
           <dt>Petugas Verifikasi</dt>
           <dd>
             <template v-if="data.petugasVerifikasi">
-              {{ data.petugasVerifikasi.nama }} ({{ data.petugasVerifikasi.nip }})
+              {{ data.petugasVerifikasi.nama }}
             </template>
             <template v-else>-</template>
           </dd>
@@ -199,6 +199,7 @@ onMounted(muat)
           </span>
           <span class="garis-waktu__waktu">{{ formatDateTime(r.tanggalPerubahan) }}</span>
           <p>{{ r.keterangan }}</p>
+          <p v-if="r.namaPelaku" class="garis-waktu__pelaku">Oleh {{ r.namaPelaku }}</p>
         </li>
       </ol>
 
