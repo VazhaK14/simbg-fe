@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { Spinner } from '@/components/ui/spinner'
 import { Label } from '@/components/ui/label'
-import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import {
-  ambilDaftarPetugas,
   ambilDetailPenerima,
   nonaktifkanPenerima,
   tinjauUlangPenerima,
@@ -20,7 +18,7 @@ import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
 import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
 import ModalFeedback from '@/components/elements/ModalFeedback.vue'
 import StatusBadge from '@/modules/mbg2/components/StatusBadge.vue'
-import type { PenerimaDetail, Petugas } from '@/modules/mbg2/types/api'
+import type { PenerimaDetail } from '@/modules/mbg2/types/api'
 
 import type { AksiPenerima } from '../types/routes'
 
@@ -66,8 +64,6 @@ const aksi = computed(() => props.aksi)
 const tampilan = computed(() => konfigurasi[aksi.value])
 
 const data = ref<PenerimaDetail | null>(null)
-const daftarPetugas = ref<Petugas[]>([])
-const petugasId = ref('')
 const teks = ref('')
 
 const memuat = ref(true)
@@ -81,9 +77,6 @@ const berhasil = ref(false)
 async function muatAwal() {
   try {
     data.value = await ambilDetailPenerima(id.value)
-    if (aksi.value === 'verifikasi') {
-      daftarPetugas.value = await ambilDaftarPetugas()
-    }
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) {
       tidakAda.value = true
@@ -98,9 +91,6 @@ async function muatAwal() {
 async function kirim() {
   galatKirim.value = ''
   kesalahan.value = {}
-  if (aksi.value === 'verifikasi' && !petugasId.value) {
-    kesalahan.value.petugas = 'Petugas verifikasi wajib dipilih.'
-  }
   if (!teks.value.trim()) {
     kesalahan.value.teks = `${tampilan.value.label} wajib diisi.`
   }
@@ -111,7 +101,7 @@ async function kirim() {
   try {
     switch (aksi.value) {
       case 'verifikasi':
-        await verifikasiPenerima(id.value, petugasId.value, teks.value.trim())
+        await verifikasiPenerima(id.value, teks.value.trim())
         break
       case 'tolak':
         await tolakPenerima(id.value, teks.value.trim())
@@ -156,17 +146,6 @@ onMounted(muatAwal)
       <p v-if="galatKirim" class="pesan-galat" role="alert" data-uji="galat-form">
         {{ galatKirim }}
       </p>
-
-      <div v-if="aksi === 'verifikasi'" class="bidang">
-        <Label for="petugas">Petugas verifikasi</Label>
-        <NativeSelect id="petugas" v-model="petugasId">
-          <option value="">Pilih petugas</option>
-          <option v-for="p in daftarPetugas" :key="p.id" :value="p.id">
-            {{ p.nama }} · {{ p.nip }} · {{ p.wilayahTugas }}
-          </option>
-        </NativeSelect>
-        <span v-if="kesalahan.petugas" class="pesan-galat">{{ kesalahan.petugas }}</span>
-      </div>
 
       <div class="bidang">
         <Label for="teks">{{ tampilan.label }}</Label>

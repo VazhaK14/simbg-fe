@@ -4,7 +4,6 @@ import {
   penerimaDetailSchema,
   antrianVerifikasiSchema,
   statistikSchema,
-  petugasSchema,
 } from './schema'
 import type { KondisiKhusus, PenerimaForm, StatusPenerima } from '../types/api'
 
@@ -51,12 +50,12 @@ export const ubahPenerima = (id: string, form: Omit<PenerimaForm, 'rombelId' | '
     },
   })
 
-export const verifikasiPenerima = (id: string, petugasVerifikasiId: string, catatan: string) =>
+export const verifikasiPenerima = (id: string, catatan: string) =>
   requestMbg2({
     path: '/penerima/verifikasi',
     schema: penerimaDetailSchema,
     method: 'PUT',
-    body: { id, petugasVerifikasiId, catatan },
+    body: { id, catatan },
   })
 
 export const aktivasiPenerima = (id: string) =>
@@ -96,6 +95,3 @@ export const ambilAntrianVerifikasi = () =>
 
 export const ambilStatistik = (period: string, year: number) =>
   requestMbg2({ path: '/penerima/statistik', schema: statistikSchema, query: { period, year } })
-
-export const ambilDaftarPetugas = () =>
-  requestMbg2({ path: '/petugas', schema: petugasSchema.array() })

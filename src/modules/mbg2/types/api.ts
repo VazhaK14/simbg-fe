@@ -13,7 +13,7 @@ import type {
   sekolahDetailSchema,
   penerimaRingkasanSchema,
   rombelDetailSchema,
-  petugasSchema,
+  verifikatorSchema,
   riwayatSchema,
   penerimaDetailSchema,
   antrianVerifikasiSchema,
@@ -34,7 +34,7 @@ export type RombelRingkasan = z.infer<typeof rombelRingkasanSchema>
 export type SekolahDetail = z.infer<typeof sekolahDetailSchema>
 export type PenerimaRingkasan = z.infer<typeof penerimaRingkasanSchema>
 export type RombelDetail = z.infer<typeof rombelDetailSchema>
-export type Petugas = z.infer<typeof petugasSchema>
+export type Verifikator = z.infer<typeof verifikatorSchema>
 export type Riwayat = z.infer<typeof riwayatSchema>
 export type PenerimaDetail = z.infer<typeof penerimaDetailSchema>
 export type AntrianVerifikasi = z.infer<typeof antrianVerifikasiSchema>
