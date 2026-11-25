@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -10,12 +11,12 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Spinner } from '@/components/ui/spinner'
 import { getErrorMessage } from '@/lib/errorHandler'
 import { buatAkun, ubahAkun } from '../api/akun'
 import type { Akun, FormAkun } from '../types'
+import BidangForm from './BidangForm.vue'
 import { opsiRole, roleDapatDipilih } from '../utils'
 
 const props = defineProps<{
@@ -126,43 +127,47 @@ async function kirim() {
         </DialogDescription>
       </DialogHeader>
 
-      <form class="formulir" novalidate @submit.prevent="kirim">
-        <p v-if="galatKirim" class="pesan-galat" role="alert" data-uji="galat-form">
-          {{ galatKirim }}
-        </p>
+      <form class="grid gap-6" novalidate @submit.prevent="kirim">
+        <Alert v-if="galatKirim" variant="destructive" role="alert" data-uji="galat-form">
+          <AlertDescription>{{ galatKirim }}</AlertDescription>
+        </Alert>
 
         <template v-if="mode === 'tambah'">
-          <div class="bidang">
-            <Label for="akun-username">Username</Label>
-            <Input id="akun-username" v-model="form.username" autocomplete="off" maxlength="50" />
-            <span v-if="kesalahan.username" class="pesan-galat">{{ kesalahan.username }}</span>
-          </div>
-          <div class="bidang">
-            <Label for="akun-password">Password</Label>
-            <Input
-              id="akun-password"
-              v-model="form.password"
-              type="password"
-              autocomplete="new-password"
-            />
-            <span class="bidang__catatan">Minimal 6 karakter.</span>
-            <span v-if="kesalahan.password" class="pesan-galat">{{ kesalahan.password }}</span>
-          </div>
+          <BidangForm id="akun-username" label="Username" :galat="kesalahan.username">
+            <template #default="{ atribut }">
+              <Input v-bind="atribut" v-model="form.username" autocomplete="off" maxlength="50" />
+            </template>
+          </BidangForm>
+          <BidangForm
+            id="akun-password"
+            label="Password"
+            catatan="Minimal 6 karakter."
+            :galat="kesalahan.password"
+          >
+            <template #default="{ atribut }">
+              <Input
+                v-bind="atribut"
+                v-model="form.password"
+                type="password"
+                autocomplete="new-password"
+              />
+            </template>
+          </BidangForm>
         </template>
 
-        <div class="bidang">
-          <Label for="akun-nama">Nama</Label>
-          <Input id="akun-nama" v-model="form.nama" maxlength="150" />
-          <span v-if="kesalahan.nama" class="pesan-galat">{{ kesalahan.nama }}</span>
-        </div>
-        <div class="bidang">
-          <Label for="akun-role">Role</Label>
-          <NativeSelect id="akun-role" v-model="form.role">
-            <option value="">Pilih role</option>
-            <option v-for="o in opsiRole" :key="o.nilai" :value="o.nilai">{{ o.label }}</option>
-          </NativeSelect>
-          <span v-if="kesalahan.role" class="pesan-galat">{{ kesalahan.role }}</span>
-        </div>
+        <BidangForm id="akun-nama" label="Nama" :galat="kesalahan.nama">
+          <template #default="{ atribut }">
+            <Input v-bind="atribut" v-model="form.nama" maxlength="150" />
+          </template>
+        </BidangForm>
+        <BidangForm id="akun-role" label="Role" :galat="kesalahan.role">
+          <template #default="{ atribut }">
+            <NativeSelect v-bind="atribut" v-model="form.role">
+              <option value="">Pilih role</option>
+              <option v-for="o in opsiRole" :key="o.nilai" :value="o.nilai">{{ o.label }}</option>
+            </NativeSelect>
+          </template>
+        </BidangForm>
 
         <DialogFooter>
           <Button type="button" variant="outline" :disabled="mengirim" @click="emit('tutup')">

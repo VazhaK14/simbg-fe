@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { toast } from 'vue-sonner'
 import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
 import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
 import ModalKonfirmasi from '@/components/elements/ModalKonfirmasi.vue'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 import { ApiError, getErrorMessage } from '@/lib/errorHandler'
 import { formatDateTime } from '@/lib/format'
 import { ambilDetailAkun, nonaktifkanAkun } from '../api/akun'
@@ -61,6 +62,21 @@ async function nonaktifkan() {
 onMounted(muat)
 
 const tampilNilai = (nilai: string | null | undefined) => nilai || '-'
+
+const barisDetail = computed(() => {
+  const a = akun.value
+  if (!a) return []
+  return [
+    { label: 'Username', nilai: a.username },
+    { label: 'Nama', nilai: a.nama },
+    { label: 'Role', nilai: a.roleLabel },
+    { label: 'Status', status: a.status },
+    { label: 'Email', nilai: tampilNilai(a.email) },
+    { label: 'Telepon', nilai: tampilNilai(a.telepon) },
+    { label: 'Dibuat', nilai: formatDateTime(a.createdAt) },
+    { label: 'Terakhir diubah', nilai: formatDateTime(a.updatedAt) },
+  ] as { label: string; nilai?: string; status?: Akun['status'] }[]
+})
 </script>
 
 <template>
@@ -86,40 +102,23 @@ const tampilNilai = (nilai: string | null | undefined) => nilai || '-'
     <KeadaanLayar v-else-if="galat" jenis="galat" judul="Detail akun gagal dimuat" :pesan="galat">
       <Button type="button" variant="outline" @click="muat">Coba lagi</Button>
     </KeadaanLayar>
-    <dl v-else-if="akun" class="tata-grid" data-uji="detail-akun">
-      <div class="bidang kolom-6">
-        <dt class="label">Username</dt>
-        <dd>{{ akun.username }}</dd>
-      </div>
-      <div class="bidang kolom-6">
-        <dt class="label">Nama</dt>
-        <dd>{{ akun.nama }}</dd>
-      </div>
-      <div class="bidang kolom-6">
-        <dt class="label">Role</dt>
-        <dd>{{ akun.roleLabel }}</dd>
-      </div>
-      <div class="bidang kolom-6">
-        <dt class="label">Status</dt>
-        <dd><StatusAkunBadge :nilai="akun.status" /></dd>
-      </div>
-      <div class="bidang kolom-6">
-        <dt class="label">Email</dt>
-        <dd>{{ tampilNilai(akun.email) }}</dd>
-      </div>
-      <div class="bidang kolom-6">
-        <dt class="label">Telepon</dt>
-        <dd>{{ tampilNilai(akun.telepon) }}</dd>
-      </div>
-      <div class="bidang kolom-6">
-        <dt class="label">Dibuat</dt>
-        <dd>{{ formatDateTime(akun.createdAt) }}</dd>
-      </div>
-      <div class="bidang kolom-6">
-        <dt class="label">Terakhir diubah</dt>
-        <dd>{{ formatDateTime(akun.updatedAt) }}</dd>
-      </div>
-    </dl>
+    <Card v-else-if="akun">
+      <CardContent>
+        <dl class="grid gap-6 min-[701px]:grid-cols-2" data-uji="detail-akun">
+          <div v-for="baris in barisDetail" :key="baris.label" class="grid content-start gap-1.5">
+            <dt
+              class="text-[0.8125rem] font-semibold tracking-wide text-muted-foreground uppercase"
+            >
+              {{ baris.label }}
+            </dt>
+            <dd>
+              <StatusAkunBadge v-if="baris.status" :nilai="baris.status" />
+              <template v-else>{{ baris.nilai }}</template>
+            </dd>
+          </div>
+        </dl>
+      </CardContent>
+    </Card>
 
     <AkunFormModal
       :tampil="modalUbah"

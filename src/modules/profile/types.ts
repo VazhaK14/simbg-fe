@@ -1,10 +1,17 @@
 import type { z } from 'zod'
-import type { akunSchema, loginSchema, roleSchema, statusAkunSchema } from './api/schema'
+import type {
+  akunSchema,
+  loginSchema,
+  penggunaSaatIniSchema,
+  roleSchema,
+  statusAkunSchema,
+} from './api/schema'
 
 export type Role = z.infer<typeof roleSchema>
 export type StatusAkun = z.infer<typeof statusAkunSchema>
 export type Akun = z.infer<typeof akunSchema>
 export type HasilLogin = z.infer<typeof loginSchema>
+export type PenggunaSaatIni = z.infer<typeof penggunaSaatIniSchema>
 
 export interface Pengguna {
   id: string

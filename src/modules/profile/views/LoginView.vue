@@ -2,12 +2,13 @@
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Spinner } from '@/components/ui/spinner'
 import { getErrorMessage } from '@/lib/errorHandler'
 import { masuk } from '../api/auth'
+import BidangForm from '../components/BidangForm.vue'
 import { simpanSesi } from '../session'
 import { tujuanAman } from '../utils'
 
@@ -45,33 +46,31 @@ async function kirim() {
   <section class="mx-auto w-full max-w-md">
     <KepalaHalaman judul="Masuk" sub="Masuk dengan akun SIMBG Anda." />
 
-    <form class="formulir" novalidate @submit.prevent="kirim">
-      <p v-if="galatKirim" class="pesan-galat" role="alert" data-uji="galat-login">
-        {{ galatKirim }}
-      </p>
+    <form class="mt-6 grid gap-6" novalidate @submit.prevent="kirim">
+      <Alert v-if="galatKirim" variant="destructive" role="alert" data-uji="galat-login">
+        <AlertDescription>{{ galatKirim }}</AlertDescription>
+      </Alert>
 
-      <div class="bidang">
-        <Label for="login-username">Username</Label>
-        <Input id="login-username" v-model="form.username" autocomplete="username" />
-        <span v-if="kesalahan.username" class="pesan-galat">{{ kesalahan.username }}</span>
-      </div>
-      <div class="bidang">
-        <Label for="login-password">Password</Label>
-        <Input
-          id="login-password"
-          v-model="form.password"
-          type="password"
-          autocomplete="current-password"
-        />
-        <span v-if="kesalahan.password" class="pesan-galat">{{ kesalahan.password }}</span>
-      </div>
+      <BidangForm id="login-username" label="Username" :galat="kesalahan.username">
+        <template #default="{ atribut }">
+          <Input v-bind="atribut" v-model="form.username" autocomplete="username" />
+        </template>
+      </BidangForm>
+      <BidangForm id="login-password" label="Password" :galat="kesalahan.password">
+        <template #default="{ atribut }">
+          <Input
+            v-bind="atribut"
+            v-model="form.password"
+            type="password"
+            autocomplete="current-password"
+          />
+        </template>
+      </BidangForm>
 
-      <div class="formulir__aksi">
-        <Button type="submit" :disabled="mengirim" :aria-busy="mengirim">
-          <Spinner v-if="mengirim" />
-          {{ mengirim ? 'Memproses...' : 'Masuk' }}
-        </Button>
-      </div>
+      <Button type="submit" :disabled="mengirim" :aria-busy="mengirim">
+        <Spinner v-if="mengirim" />
+        {{ mengirim ? 'Memproses...' : 'Masuk' }}
+      </Button>
     </form>
   </section>
 </template>

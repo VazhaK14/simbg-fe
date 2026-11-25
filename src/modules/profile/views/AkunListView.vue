@@ -7,7 +7,6 @@ import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
 import ModalKonfirmasi from '@/components/elements/ModalKonfirmasi.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import {
   Table,
@@ -20,6 +19,7 @@ import {
 import { getErrorMessage } from '@/lib/errorHandler'
 import { ambilDaftarAkun, nonaktifkanAkun, type FilterAkun } from '../api/akun'
 import AkunFormModal from '../components/AkunFormModal.vue'
+import BidangForm from '../components/BidangForm.vue'
 import StatusAkunBadge from '../components/StatusAkunBadge.vue'
 import type { Akun, Role } from '../types'
 import { akunDapatDiubah, labelRole } from '../utils'
@@ -120,20 +120,27 @@ async function konfirmasiNonaktif() {
       <Button type="button" data-uji="tambah-akun" @click="bukaTambah">Tambah Akun</Button>
     </KepalaHalaman>
 
-    <div class="alat">
-      <div class="bidang">
-        <Label for="filter-q">Cari username atau nama</Label>
-        <Input id="filter-q" v-model="filter.q" type="search" placeholder="Ketik untuk mencari" />
-      </div>
-      <div class="bidang">
-        <Label for="filter-role">Role</Label>
-        <NativeSelect id="filter-role" v-model="filter.role">
-          <option value="">Semua role</option>
-          <option v-for="[nilai, label] in opsiFilterRole" :key="nilai" :value="nilai">
-            {{ label }}
-          </option>
-        </NativeSelect>
-      </div>
+    <div class="mb-6 flex flex-wrap items-end gap-4">
+      <BidangForm id="filter-q" label="Cari username atau nama" class="min-w-45 flex-1">
+        <template #default="{ atribut }">
+          <Input
+            v-bind="atribut"
+            v-model="filter.q"
+            type="search"
+            placeholder="Ketik untuk mencari"
+          />
+        </template>
+      </BidangForm>
+      <BidangForm id="filter-role" label="Role" class="min-w-45 flex-1">
+        <template #default="{ atribut }">
+          <NativeSelect v-bind="atribut" v-model="filter.role">
+            <option value="">Semua role</option>
+            <option v-for="[nilai, label] in opsiFilterRole" :key="nilai" :value="nilai">
+              {{ label }}
+            </option>
+          </NativeSelect>
+        </template>
+      </BidangForm>
       <Button type="button" variant="outline" @click="reset">Reset</Button>
     </div>
 
@@ -147,46 +154,44 @@ async function konfirmasiNonaktif() {
       judul="Data tidak ditemukan"
       pesan="Tidak ada akun yang cocok dengan filter saat ini."
     />
-    <div v-else class="tabel-bungkus">
-      <Table class="tabel" data-uji="tabel-akun">
-        <TableHeader>
-          <TableRow>
-            <TableHead scope="col">Username</TableHead>
-            <TableHead scope="col">Nama</TableHead>
-            <TableHead scope="col">Role</TableHead>
-            <TableHead scope="col">Status</TableHead>
-            <TableHead scope="col">Aksi</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          <TableRow v-for="a in daftar" :key="a.id">
-            <TableCell class="kode">{{ a.username }}</TableCell>
-            <TableCell>{{ a.nama }}</TableCell>
-            <TableCell>{{ a.roleLabel }}</TableCell>
-            <TableCell><StatusAkunBadge :nilai="a.status" /></TableCell>
-            <TableCell>
-              <div class="flex flex-wrap gap-2">
-                <Button as-child variant="outline"
-                  ><RouterLink :to="`/akun/${a.id}`">Detail</RouterLink></Button
+    <Table v-else data-uji="tabel-akun">
+      <TableHeader>
+        <TableRow>
+          <TableHead scope="col">Username</TableHead>
+          <TableHead scope="col">Nama</TableHead>
+          <TableHead scope="col">Role</TableHead>
+          <TableHead scope="col">Status</TableHead>
+          <TableHead scope="col">Aksi</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow v-for="a in daftar" :key="a.id">
+          <TableCell class="font-mono text-sm">{{ a.username }}</TableCell>
+          <TableCell>{{ a.nama }}</TableCell>
+          <TableCell>{{ a.roleLabel }}</TableCell>
+          <TableCell><StatusAkunBadge :nilai="a.status" /></TableCell>
+          <TableCell>
+            <div class="flex flex-wrap gap-2">
+              <Button as-child variant="outline"
+                ><RouterLink :to="`/akun/${a.id}`">Detail</RouterLink></Button
+              >
+              <template v-if="akunDapatDiubah(a)">
+                <Button type="button" variant="outline" data-uji="ubah-akun" @click="bukaUbah(a)"
+                  >Ubah</Button
                 >
-                <template v-if="akunDapatDiubah(a)">
-                  <Button type="button" variant="outline" data-uji="ubah-akun" @click="bukaUbah(a)"
-                    >Ubah</Button
-                  >
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    data-uji="nonaktifkan-akun"
-                    @click="sasaranNonaktif = a"
-                    >Nonaktifkan</Button
-                  >
-                </template>
-              </div>
-            </TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>
-    </div>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  data-uji="nonaktifkan-akun"
+                  @click="sasaranNonaktif = a"
+                  >Nonaktifkan</Button
+                >
+              </template>
+            </div>
+          </TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
 
     <AkunFormModal
       :tampil="modalForm.tampil"
