@@ -16,8 +16,16 @@ function refreshAuth() {
 refreshAuth()
 watch(() => rute.fullPath, refreshAuth)
 
-const menu = computed(() => [{ label: 'Home', ke: '/', awalan: '' }, ...modul.flatMap((m) => m.menu)]
-  .filter((item) => !item.roles || !rute.path.startsWith('/mbg3') || item.roles.includes(userRole.value)))
+const menu = computed(() => {
+  if (!masuk.value) return [{ label: 'Beranda', ke: '/', awalan: '' }]
+  if (userRole.value === 'OPERATOR_SEKOLAH') return [
+    { label: 'Beranda', ke: '/mbg3', awalan: '/mbg3' },
+    { label: 'Pengiriman Saya', ke: '/mbg3/pengiriman', awalan: '/mbg3/pengiriman' },
+    { label: 'Konfirmasi Penerimaan', ke: '/mbg3/pengiriman?view=konfirmasi', awalan: '/mbg3/pengiriman' },
+  ]
+  return [{ label: 'Home', ke: '/', awalan: '' }, ...modul.flatMap((m) => m.menu)]
+    .filter((item) => !item.roles || item.roles.includes(userRole.value))
+})
 
 function aktif(awalan: string): boolean {
   if (awalan === '') {
@@ -31,7 +39,7 @@ function keluar() { sessionStorage.removeItem('simbg_token'); sessionStorage.rem
 <template>
   <header class="navbar">
     <div class="kontainer navbar__isi">
-      <RouterLink to="/" class="navbar__merek">
+      <RouterLink :to="userRole === 'OPERATOR_SEKOLAH' ? '/mbg3' : '/'" class="navbar__merek">
         <span class="navbar__logo">SIMBG</span>
         <span class="navbar__sub">Layanan Makan Bergizi Gratis</span>
       </RouterLink>

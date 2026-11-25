@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { ambilDetailPengiriman, ambilKurir, ambilPengiriman, berangkatkan, cekKonfirmasi, konfirmasiPenerimaan, tandaiGagal, type Pengiriman, type PengirimanDetail } from '../api'
+import { ambilAntrianKonfirmasi, ambilDapur, ambilDetailPengiriman, ambilKurir, ambilPengiriman, berangkatkan, cekKonfirmasi, konfirmasiPenerimaan, tandaiGagal, type Pengiriman, type PengirimanDetail } from '../api'
 import { pesanGalat } from '@/shared/api/http'
 import { jsPDF } from 'jspdf'
+import { useRoute } from 'vue-router'
+const route = useRoute()
 
 const daftar = ref<Pengiriman[]>([])
 const kurirList = ref<{ id: string; nama: string }[]>([])
@@ -23,11 +25,15 @@ const user = JSON.parse(sessionStorage.getItem('simbg_user') ?? '{}') as { role?
 const userRole = user.role ?? ''
 const operator = userRole === 'OPERATOR_SEKOLAH'
 const canDispatch = userRole === 'PETUGAS_SPPG'
-const canPrintWaybill = ['ADMIN', 'KEPALA_SPPG', 'PETUGAS_SPPG'].includes(userRole)
+const canPrintWaybill = ['KEPALA_SPPG', 'PETUGAS_SPPG'].includes(userRole)
 const detail = ref<PengirimanDetail | null>(null)
 const cari = ref('')
 const statusFilter = ref('')
+const dapurFilter = ref('')
+const dapurList = ref<{ id: string; namaDapur: string }[]>([])
 const verifikasi = ref<{ id: string; namaSekolah: string; namaDapur: string; namaKurir: string; jumlahPorsiDikirim: number; waktuBerangkat: string; batasWaktuTiba: string } | null>(null)
+const gagalPilihan = ref<Pengiriman | null>(null)
+const alasanGagal = ref('')
 
 function waktuLokalSekarang() {
   const date = new Date()
@@ -57,7 +63,8 @@ const filtered = computed(() => daftar.value.filter((item) => {
   const cocokFilter = !statusFilter.value || item.status === statusFilter.value
   const cocokCari = !cari.value || `${item.id} ${item.sekolah?.namaSekolah} ${item.jadwalId}`.toLowerCase().includes(cari.value.toLowerCase())
   const cocokTab = !operator || (tabOperator.value === 'menunggu' ? item.status === 'DALAM_PERJALANAN' : item.status !== 'DALAM_PERJALANAN')
-  return cocokFilter && cocokCari && cocokTab
+  const cocokDapur = !dapurFilter.value || item.dapurId === dapurFilter.value
+  return cocokFilter && cocokCari && cocokTab && cocokDapur
 }))
 
 function hitungSisaWaktu(item: Pengiriman) {
@@ -69,8 +76,12 @@ function hitungSisaWaktu(item: Pengiriman) {
 async function muat() {
   galat.value = ''
   try {
-    daftar.value = await ambilPengiriman()
-    if (!operator) kurirList.value = await ambilKurir()
+    daftar.value = route.path.endsWith('/antrian') ? await ambilAntrianKonfirmasi() : await ambilPengiriman()
+    if (!operator) {
+      const [kurir, dapurs] = await Promise.all([ambilKurir(), ambilDapur()])
+      kurirList.value = kurir
+      dapurList.value = dapurs.map(d => ({ id: d.id, namaDapur: d.namaDapur }))
+    }
   } catch (error) { galat.value = pesanGalat(error) }
 }
 
@@ -84,9 +95,14 @@ async function berangkat(item: Pengiriman) {
 }
 
 async function gagal(item: Pengiriman) {
-  const alasan = window.prompt('Alasan kegagalan pengiriman')
-  if (!alasan?.trim()) return
-  try { await tandaiGagal(item.id, alasan.trim()); info.value = 'Kegagalan pengiriman dicatat.'; await muat() }
+  gagalPilihan.value = item
+  alasanGagal.value = ''
+  galat.value = ''
+}
+
+async function simpanGagal() {
+  if (!gagalPilihan.value || !alasanGagal.value.trim()) return
+  try { await tandaiGagal(gagalPilihan.value.id, alasanGagal.value.trim()); info.value = 'Kegagalan pengiriman dicatat.'; gagalPilihan.value = null; await muat() }
   catch (error) { galat.value = pesanGalat(error) }
 }
 
@@ -141,6 +157,7 @@ async function lihat(item: Pengiriman) {
 }
 
 function cetakSurat(item: Pengiriman) {
+  if (['DIJADWALKAN', 'DIBATALKAN'].includes(item.status)) return
   void lihat(item).then(() => {
     if (!detail.value) return
     const d = detail.value
@@ -150,19 +167,19 @@ function cetakSurat(item: Pengiriman) {
     pdf.setFontSize(11)
     const lines = [`ID Pengiriman: ${d.id}`, `Jadwal: ${d.jadwalId}`, `Dapur: ${d.dapur?.namaDapur ?? '—'}`, `Sekolah: ${d.sekolah.namaSekolah} (${d.sekolah.npsn})`, `Alamat: ${d.sekolah.alamat}`, `Porsi dikirim: ${d.jumlahPorsiDikirim}`, `Kurir: ${d.kurir?.nama ?? '—'} · ${d.kurir?.platNomor ?? '—'}`, `Berangkat: ${d.waktuBerangkat ?? '—'}`, `Batas tiba: ${d.batasWaktuTiba ?? '—'}`, `Kode konfirmasi: ${d.kodeKonfirmasi ?? '—'}`]
     pdf.text(lines, 14, 34)
-    pdf.save(`Surat-Jalan-${d.id}.pdf`)
+    pdf.save(`SuratJalan-${d.id}.pdf`)
   })
 }
 
 let timer: ReturnType<typeof setInterval> | undefined
-onMounted(() => { void muat(); timer = setInterval(() => { sekarang.value = Date.now() }, 30_000) })
+onMounted(() => { if (route.query.status) statusFilter.value = String(route.query.status); if (route.query.view === 'konfirmasi') tabOperator.value = 'menunggu'; void muat(); timer = setInterval(() => { sekarang.value = Date.now() }, 30_000) })
 onUnmounted(() => { if (timer) clearInterval(timer) })
 </script>
 
 <template>
   <section>
     <header class="kepala-halaman">
-      <div><p class="label">MBG3 / Operasional</p><h1>{{ operator ? 'Pengiriman Saya' : 'Pengiriman' }}</h1><p class="kepala-halaman__sub">Perbarui perjalanan atau catat penerimaan untuk sekolah Anda.</p></div>
+      <div><p class="label">MBG3 / Operasional</p><h1>{{ route.path.endsWith('/antrian') ? 'Antrian Menunggu Konfirmasi' : operator ? 'Pengiriman Saya' : 'Pengiriman' }}</h1><p class="kepala-halaman__sub">Perbarui perjalanan atau catat penerimaan untuk sekolah Anda.</p></div>
       <button class="tombol" @click="muat">Muat ulang</button>
     </header>
     <p v-if="galat" class="pesan-galat" role="alert">{{ galat }}</p>
@@ -173,16 +190,18 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
     </div>
     <div class="baris jarak-atas">
       <input v-model="cari" class="masukan" placeholder="Cari ID atau sekolah">
+      <select v-if="!operator" v-model="dapurFilter" class="masukan"><option value="">Semua dapur</option><option v-for="dapur in dapurList" :key="dapur.id" :value="dapur.id">{{ dapur.namaDapur }}</option></select>
       <select v-model="statusFilter" class="masukan"><option value="">Semua status</option><option v-for="status in ['DIJADWALKAN', 'DALAM_PERJALANAN', 'DITERIMA', 'DITERIMA_SEBAGIAN', 'DITOLAK', 'GAGAL', 'KEDALUWARSA', 'DIBATALKAN']" :key="status">{{ status }}</option></select>
     </div>
     <div class="tabel-bungkus jarak-atas"><table class="tabel"><thead><tr><th>Pengiriman</th><th>Sekolah</th><th>Dikirim</th><th>Diterima</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
       <tr v-for="item in filtered" :key="item.id">
-        <td>{{ item.id }}<small>{{ item.jadwalId }} · {{ item.namaDapur }}</small><small v-if="operator && item.status === 'DALAM_PERJALANAN'">{{ hitungSisaWaktu(item) }}</small></td>
+        <td>{{ item.id }}<small>{{ item.jadwalId }} · {{ item.namaDapur }}</small><small v-if="operator && item.status === 'DALAM_PERJALANAN'" :class="{ 'tenggat--lewat': item.batasWaktuTiba && new Date(item.batasWaktuTiba).getTime() <= sekarang, 'tenggat--dekat': item.batasWaktuTiba && new Date(item.batasWaktuTiba).getTime() > sekarang && new Date(item.batasWaktuTiba).getTime() - sekarang < 30 * 60_000 }">{{ hitungSisaWaktu(item) }}<template v-if="item.batasWaktuTiba && new Date(item.batasWaktuTiba).getTime() <= sekarang"> · segera tandai gagal/kedaluwarsa</template></small></td>
         <td>{{ item.sekolah?.namaSekolah }}</td><td>{{ item.jumlahPorsiDikirim }}</td><td>{{ item.jumlahPorsiDiterima ?? '—' }}</td><td>{{ item.status }}</td>
         <td><div class="aksi">
           <button class="tombol tombol--kecil" @click="lihat(item)">Detail</button>
-          <button v-if="canPrintWaybill" class="tombol tombol--kecil" @click="cetakSurat(item)">Surat jalan</button>
-          <template v-if="canDispatch && item.status === 'DIJADWALKAN'"><select v-model="kurirId[item.id]" class="masukan masukan--kecil" :aria-label="`Kurir untuk ${item.id}`"><option value="">Pilih kurir</option><option v-for="kurir in kurirList" :key="kurir.id" :value="kurir.id">{{ kurir.nama }}</option></select><button class="tombol tombol--kecil" @click="berangkat(item)">Berangkat</button><button class="tombol tombol--kecil" @click="gagal(item)">Gagal</button></template>
+          <button v-if="canPrintWaybill && !['DIJADWALKAN', 'DIBATALKAN'].includes(item.status)" class="tombol tombol--kecil" @click="cetakSurat(item)">Surat jalan</button>
+          <template v-if="canDispatch && item.status === 'DIJADWALKAN'"><select v-model="kurirId[item.id]" class="masukan masukan--kecil" :aria-label="`Kurir untuk ${item.id}`"><option value="">Pilih kurir</option><option v-for="kurir in kurirList" :key="kurir.id" :value="kurir.id">{{ kurir.nama }}</option></select><button class="tombol tombol--kecil" @click="berangkat(item)">Berangkat</button></template>
+          <button v-if="canDispatch && item.status === 'DALAM_PERJALANAN'" class="tombol tombol--kecil" @click="gagal(item)">Tandai gagal</button>
           <button v-if="operator && item.status === 'DALAM_PERJALANAN'" class="tombol tombol--kecil" @click="mulaiKonfirmasi(item)">Konfirmasi</button>
         </div></td>
       </tr>
@@ -208,5 +227,8 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
       </template>
       <div class="formulir__aksi"><button type="button" class="tombol" @click="pilihan = null">Batal</button><button class="tombol tombol--utama" type="submit" :disabled="!verifikasi || !waktuDiterima">Simpan konfirmasi</button></div>
     </form></div>
+    <div v-if="gagalPilihan" class="latar-modal" role="dialog" aria-modal="true"><form class="modal formulir" @submit.prevent="simpanGagal"><h2>Tandai pengiriman gagal</h2><p>{{ gagalPilihan.id }} · {{ gagalPilihan.sekolah.namaSekolah }}</p><div class="bidang"><label for="alasan-gagal">Alasan kegagalan</label><textarea id="alasan-gagal" v-model="alasanGagal" class="masukan" rows="3" required maxlength="500"></textarea></div><div class="formulir__aksi"><button type="button" class="tombol" @click="gagalPilihan = null">Batal</button><button type="submit" class="tombol tombol--utama">Simpan kegagalan</button></div></form></div>
   </section>
 </template>
+
+<style scoped>.tenggat--dekat{color:#946200;font-weight:700}.tenggat--lewat{color:#a12622;font-weight:700}</style>

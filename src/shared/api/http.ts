@@ -55,15 +55,15 @@ async function kirim<T>(baseUrl: string, method: Method, path: string, body?: un
     if (typeof window !== 'undefined') {
       const port = new URL(baseUrl, window.location.origin).port
       const requestMbg3 = port === '8083'
-      if ((requestMbg3 || port === '8086') && respons.status === 401 && !path.endsWith('/auth/login')) {
+      if (respons.status === 401 && !path.endsWith('/auth/login')) {
         window.sessionStorage.removeItem('simbg_token')
         window.sessionStorage.removeItem('simbg_user')
         window.dispatchEvent(new CustomEvent('simbg:unauthorized'))
-      } else if (requestMbg3 && respons.status === 403) {
+      } else if (respons.status === 403) {
         window.dispatchEvent(new CustomEvent('simbg:forbidden', { detail: { message } }))
-      } else if (requestMbg3 && respons.status === 503) {
+      } else if (respons.status === 503) {
         const namedService = message.match(/MBG[124]|Profile/i)?.[0]
-        const service = namedService ?? (/(sekolah|penerima)/i.test(message) ? 'MBG2' : /(menu|resep)/i.test(message) ? 'MBG1' : 'MBG3')
+        const service = namedService ?? (port === '8082' ? 'MBG2' : port === '8083' ? 'MBG3' : ['8080', '8086'].includes(port) ? 'Profile' : /(sekolah|penerima)/i.test(message) ? 'MBG2' : /(menu|resep)/i.test(message) ? 'MBG1' : requestMbg3 ? 'MBG3' : 'Service')
         window.dispatchEvent(new CustomEvent('simbg:service-unavailable', { detail: { service, message } }))
       }
     }

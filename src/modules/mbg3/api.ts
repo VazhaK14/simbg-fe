@@ -7,7 +7,7 @@ export interface Dapur { id: string; namaDapur: string; alamat?: string; wilayah
 export interface Sekolah { id: string; npsn: string; namaSekolah: string; jenjang: string; alamat: string; status: string; dapur: Dapur | null; kebutuhanPorsiHarian: number | null; namaKontak: string | null; teleponKontak: string | null }
 export interface SekolahDetail extends Sekolah { riwayatPengiriman: { pengirimanId: string; tanggalDistribusi: string; status: string; jumlahPorsiDikirim: number; jumlahPorsiDiterima: number | null }[]; penerimaAktifMbg2: number | null; penerimaAktifTersedia: number | null; selisihKebutuhan: number | null; rekapPenerimaTersedia: boolean; peringatanKebutuhanNegatif: boolean; sekolahNonaktif: boolean }
 export interface Jadwal { id: string; dapurId: string; namaDapur: string; tanggalDistribusi: string; totalPorsiTersedia: number; totalPorsiDialokasikan: number; sisaPorsi: number; jumlahSekolahTeralokasi: number; status: string }
-export interface Pengiriman { id: string; jadwalId: string; sekolah: Sekolah; status: string; jumlahPorsiDikirim: number; jumlahPorsiDiterima: number | null; kodeKonfirmasi?: string; waktuBerangkat?: string; batasWaktuTiba?: string; namaDapur?: string; namaKurir?: string }
+export interface Pengiriman { id: string; jadwalId: string; sekolah: Sekolah; status: string; jumlahPorsiDikirim: number; jumlahPorsiDiterima: number | null; kodeKonfirmasi?: string; waktuBerangkat?: string; batasWaktuTiba?: string; dapurId?: string; namaDapur?: string; namaKurir?: string }
 export interface PengirimanDetail extends Pengiriman { dapur: Dapur; kurir: { id: string; nama: string; jenisKendaraan: string; platNomor: string } | null; waktuDiterima: string | null; kondisiPenerimaan: string | null; namaPenerimaSekolah: string | null; catatanPenerimaan: string | null; riwayat: { statusSebelumnya: string | null; statusBaru: string; tanggalPerubahan: string; keterangan: string; namaPelaku: string; rolePengubah: string; sumber: string }[] }
 export interface StatistikItem { label: string; diterima: number; diterimaSebagian: number; ditolak: number; kedaluwarsa: number; gagal: number; porsiTerbuang: number }
 export interface Realisasi { dari: string; sampai: string; totalPengiriman: number; porsiDikirim: number; porsiDiterima: number; porsiTerbuang: number; items: { sekolahId: string; namaSekolah: string; jumlahPengiriman: number; porsiDikirim: number; porsiDiterima: number; porsiTerbuang: number }[] }
@@ -16,7 +16,7 @@ export interface HalamanRiwayat { items: Riwayat[]; page: number; size: number; 
 
 export const ambilSekolah = (query: Record<string, string | number | null | undefined> = {}) => api.get<Sekolah[]>('/sekolah', query)
 export const ambilDetailSekolah = (id: string) => api.get<SekolahDetail>(`/sekolah/${id}`)
-export const sinkronSekolah = () => api.post<{ jumlahDitambahkan: number; jumlahDiperbarui: number }>('/sekolah/sinkron', {})
+export const sinkronSekolah = () => api.post<{ jumlahDitambahkan: number; jumlahDiperbarui: number; waktuSinkron?: string }>('/sekolah/sinkron', {})
 export const ubahSekolah = (body: { id: string; dapurId: string; kebutuhanPorsiHarian: number; namaKontak: string; teleponKontak: string }) => api.put<Sekolah>('/sekolah/update', body)
 export const ambilDapur = () => api.get<Dapur[]>('/dapur')
 export const buatDapur = (body: Omit<Dapur, 'id' | 'status'>) => api.post<Dapur>('/dapur/create', body)

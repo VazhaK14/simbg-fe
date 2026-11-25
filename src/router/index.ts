@@ -26,8 +26,11 @@ const router = createRouter({
 router.beforeEach((to) => {
   const token = sessionStorage.getItem('simbg_token')
   if (to.path === '/login' && token) {
-    const requested = typeof to.query.redirect === 'string' ? to.query.redirect : '/'
-    return requested.startsWith('/') && !requested.startsWith('//') ? requested : '/'
+    const requested = typeof to.query.redirect === 'string' ? to.query.redirect : null
+    let role = ''
+    try { role = (JSON.parse(sessionStorage.getItem('simbg_user') ?? '{}') as { role?: string }).role ?? '' } catch { role = '' }
+    const home = ['ADMIN', 'KOORDINATOR_BGN', 'KEPALA_SPPG', 'PETUGAS_SPPG', 'OPERATOR_SEKOLAH'].includes(role) ? '/mbg3' : '/'
+    return requested && requested.startsWith('/') && !requested.startsWith('//') ? requested : home
   }
   if (to.path.startsWith('/mbg3') && !token) {
     return { path: '/login', query: { redirect: to.fullPath } }
