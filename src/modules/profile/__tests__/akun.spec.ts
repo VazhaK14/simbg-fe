@@ -1,0 +1,246 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { ApiError } from '@/lib/errorHandler'
+import AkunFormModal from '../components/AkunFormModal.vue'
+import { hapusSesi, simpanSesi } from '../session'
+import type { Akun } from '../types'
+
+const akunContoh: Akun = {
+  id: 'USR0002',
+  username: 'gizi01',
+  nama: 'Ahli Gizi Satu',
+  email: 'gizi01@simbg.local',
+  role: 'AHLI_GIZI',
+  roleLabel: 'Ahli Gizi',
+  dapurId: null,
+  sekolahId: null,
+  telepon: null,
+  status: 'ACTIVE',
+  createdAt: '2026-11-20T08:00:00',
+  updatedAt: '2026-11-20T08:00:00',
+}
+
+type FetchPalsu = (url: string, init?: RequestInit) => Promise<Partial<Response>>
+
+function amplop(data: unknown, status = 200) {
+  return {
+    ok: status < 400,
+    status,
+    json: async () => ({ status, message: 'ok', timestamp: '2026-11-25 10:00:00', data }),
+  }
+}
+
+const stubs = {
+  Dialog: { props: ['open'], template: '<div v-if="open"><slot /></div>' },
+  DialogContent: { template: '<div role="dialog"><slot /></div>' },
+  DialogHeader: { template: '<div><slot /></div>' },
+  DialogTitle: { template: '<h2><slot /></h2>' },
+  DialogDescription: { template: '<p><slot /></p>' },
+  DialogFooter: { template: '<div><slot /></div>' },
+}
+
+function pasang(props: { mode: 'tambah' | 'ubah'; akun?: Akun | null }) {
+  return mount(AkunFormModal, { props: { tampil: true, ...props }, global: { stubs } })
+}
+
+describe('klien API akun', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    hapusSesi()
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    hapusSesi()
+  })
+
+  it('mengirim token bearer pada permintaan akun', async () => {
+    const payload = btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 600 }))
+    simpanSesi({
+      token: `a.${payload}.c`,
+      tokenType: 'Bearer',
+      id: 'USR0001',
+      username: 'admin',
+      nama: 'Administrator',
+      role: 'ADMIN',
+      roleLabel: 'Administrator',
+    })
+    const fetchPalsu = vi.fn<FetchPalsu>().mockResolvedValue(amplop([akunContoh]))
+    vi.stubGlobal('fetch', fetchPalsu)
+
+    const { ambilDaftarAkun } = await import('../api/akun')
+    const hasil = await ambilDaftarAkun({ role: 'AHLI_GIZI', q: ' gizi ' })
+
+    expect(hasil).toHaveLength(1)
+    const [url, init] = fetchPalsu.mock.calls[0]!
+    expect(url).toContain('/akun?role=AHLI_GIZI&q=gizi')
+    expect((init!.headers as Headers).get('Authorization')).toMatch(/^Bearer a\./)
+  })
+
+  it('menghapus sesi saat server menjawab 401 untuk token yang dikirim', async () => {
+    const payload = btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 600 }))
+    simpanSesi({
+      token: `a.${payload}.c`,
+      tokenType: 'Bearer',
+      id: 'USR0001',
+      username: 'admin',
+      nama: 'Administrator',
+      role: 'ADMIN',
+      roleLabel: 'Administrator',
+    })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<FetchPalsu>().mockResolvedValue({
+        ok: false,
+        status: 401,
+        json: async () => ({
+          status: 401,
+          message: 'Sesi berakhir, silakan login kembali',
+          timestamp: 'x',
+          data: null,
+        }),
+      }),
+    )
+
+    const { ambilDaftarAkun } = await import('../api/akun')
+    const { sudahLogin } = await import('../session')
+
+    await expect(ambilDaftarAkun({ role: '', q: '' })).rejects.toMatchObject({ status: 401 })
+    expect(sudahLogin()).toBe(false)
+  })
+})
+
+describe('AkunFormModal', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('tidak dirender saat tidak tampil', () => {
+    const wrapper = mount(AkunFormModal, {
+      props: { tampil: false, mode: 'tambah' },
+      global: { stubs },
+    })
+    expect(wrapper.find('[role=dialog]').exists()).toBe(false)
+  })
+
+  it('mode tambah menampilkan username dan password serta hanya role non-ADMIN', () => {
+    const wrapper = pasang({ mode: 'tambah' })
+
+    expect(wrapper.find('#akun-username').exists()).toBe(true)
+    expect(wrapper.find('#akun-password').exists()).toBe(true)
+    const nilaiRole = wrapper.findAll('#akun-role option').map((o) => o.attributes('value'))
+    expect(nilaiRole).toEqual([
+      '',
+      'KOORDINATOR_BGN',
+      'KEPALA_SPPG',
+      'AHLI_GIZI',
+      'PETUGAS_SPPG',
+      'OPERATOR_SEKOLAH',
+    ])
+  })
+
+  it('mode ubah hanya menampilkan nama dan role dengan nilai awal akun', () => {
+    const wrapper = pasang({ mode: 'ubah', akun: akunContoh })
+
+    expect(wrapper.find('#akun-username').exists()).toBe(false)
+    expect(wrapper.find('#akun-password').exists()).toBe(false)
+    expect((wrapper.find('#akun-nama').element as HTMLInputElement).value).toBe('Ahli Gizi Satu')
+    expect((wrapper.find('#akun-role').element as HTMLSelectElement).value).toBe('AHLI_GIZI')
+  })
+
+  it('menolak form kosong tanpa memanggil server', async () => {
+    const fetchPalsu = vi.fn<FetchPalsu>()
+    vi.stubGlobal('fetch', fetchPalsu)
+    const wrapper = pasang({ mode: 'tambah' })
+
+    await wrapper.find('form').trigger('submit')
+
+    expect(fetchPalsu).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('Username wajib diisi.')
+    expect(wrapper.text()).toContain('Password wajib diisi.')
+    expect(wrapper.text()).toContain('Nama wajib diisi.')
+    expect(wrapper.text()).toContain('Role wajib dipilih.')
+  })
+
+  it('menolak password kurang dari 6 karakter', async () => {
+    const wrapper = pasang({ mode: 'tambah' })
+    await wrapper.find('#akun-username').setValue('gizi02')
+    await wrapper.find('#akun-password').setValue('12345')
+    await wrapper.find('#akun-nama').setValue('Ahli Gizi Dua')
+    await wrapper.find('#akun-role').setValue('AHLI_GIZI')
+
+    await wrapper.find('form').trigger('submit')
+
+    expect(wrapper.text()).toContain('Password minimal 6 karakter.')
+  })
+
+  it('mengirim POST akun dan memancarkan tersimpan saat berhasil', async () => {
+    const fetchPalsu = vi.fn<FetchPalsu>().mockResolvedValue(amplop(akunContoh, 201))
+    vi.stubGlobal('fetch', fetchPalsu)
+    const wrapper = pasang({ mode: 'tambah' })
+    await wrapper.find('#akun-username').setValue(' gizi01 ')
+    await wrapper.find('#akun-password').setValue('rahasia123')
+    await wrapper.find('#akun-nama').setValue('Ahli Gizi Satu')
+    await wrapper.find('#akun-role').setValue('AHLI_GIZI')
+
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    const [url, init] = fetchPalsu.mock.calls[0]!
+    expect(url).toMatch(/\/akun$/)
+    expect(init!.method).toBe('POST')
+    expect(JSON.parse(init!.body as string)).toEqual({
+      username: 'gizi01',
+      password: 'rahasia123',
+      nama: 'Ahli Gizi Satu',
+      role: 'AHLI_GIZI',
+    })
+    expect(wrapper.emitted('tersimpan')?.[0]).toEqual([akunContoh])
+  })
+
+  it('menampilkan pesan 409 dari backend saat username sudah dipakai', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<FetchPalsu>().mockResolvedValue({
+        ok: false,
+        status: 409,
+        json: async () => ({
+          status: 409,
+          message: 'Username sudah digunakan',
+          timestamp: 'x',
+          data: null,
+        }),
+      }),
+    )
+    const wrapper = pasang({ mode: 'tambah' })
+    await wrapper.find('#akun-username').setValue('gizi01')
+    await wrapper.find('#akun-password').setValue('rahasia123')
+    await wrapper.find('#akun-nama').setValue('Ahli Gizi Satu')
+    await wrapper.find('#akun-role').setValue('AHLI_GIZI')
+
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.find('[data-uji=galat-form]').text()).toBe('Username sudah digunakan')
+    expect(wrapper.emitted('tersimpan')).toBeUndefined()
+    expect(new ApiError('x', 409).status).toBe(409)
+  })
+
+  it('mode ubah mengirim PUT hanya dengan nama dan role', async () => {
+    const fetchPalsu = vi
+      .fn<FetchPalsu>()
+      .mockResolvedValue(amplop({ ...akunContoh, nama: 'Baru' }))
+    vi.stubGlobal('fetch', fetchPalsu)
+    const wrapper = pasang({ mode: 'ubah', akun: akunContoh })
+    await wrapper.find('#akun-nama').setValue('Baru')
+    await wrapper.find('#akun-role').setValue('PETUGAS_SPPG')
+
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    const [url, init] = fetchPalsu.mock.calls[0]!
+    expect(url).toMatch(/\/akun\/USR0002$/)
+    expect(init!.method).toBe('PUT')
+    expect(JSON.parse(init!.body as string)).toEqual({ nama: 'Baru', role: 'PETUGAS_SPPG' })
+    expect(wrapper.emitted('tersimpan')).toHaveLength(1)
+  })
+})

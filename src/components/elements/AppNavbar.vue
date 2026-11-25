@@ -1,11 +1,22 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
-import { Menu, X, Utensils } from '@lucide/vue'
+import { computed, ref, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { LogIn, LogOut, Menu, X, Utensils } from '@lucide/vue'
 import { useEventListener, useMediaQuery } from '@vueuse/core'
-import { navigationGroups, menuAktif } from './navigation'
+import { Button } from '@/components/ui/button'
+import { useSesi } from '@/modules/profile/session'
+import { grupNavigasiUntuk, menuAktif } from './navigation'
 
 const rute = useRoute()
+const router = useRouter()
+const { pengguna, hapusSesi } = useSesi()
+const navigationGroups = computed(() => grupNavigasiUntuk(pengguna.value?.role))
+
+async function keluar() {
+  hapusSesi()
+  terbuka.value = false
+  await router.replace('/login')
+}
 const terbuka = ref(false)
 const header = ref<HTMLElement | null>(null)
 const tombol = ref<HTMLButtonElement | null>(null)
@@ -74,6 +85,22 @@ useEventListener('keydown', (event: KeyboardEvent) => {
           </RouterLink>
         </template>
       </nav>
+      <div class="flex items-center gap-2 max-[899px]:hidden" data-uji="area-akun">
+        <template v-if="pengguna">
+          <span
+            class="flex flex-col rounded-lg bg-accent px-3 py-1.5 text-xs leading-tight"
+            data-uji="chip-pengguna"
+            ><span class="font-semibold text-foreground">{{ pengguna.nama }}</span
+            ><span class="text-muted-foreground">{{ pengguna.roleLabel }}</span></span
+          >
+          <Button type="button" variant="outline" size="sm" data-uji="keluar" @click="keluar"
+            ><LogOut aria-hidden="true" />Keluar</Button
+          >
+        </template>
+        <Button v-else as-child variant="outline" size="sm"
+          ><RouterLink to="/login"><LogIn aria-hidden="true" />Masuk</RouterLink></Button
+        >
+      </div>
       <button
         ref="tombol"
         class="inline-flex size-10.5 shrink-0 items-center justify-center rounded-(--radius) border border-border bg-card text-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring min-[900px]:hidden"
@@ -114,6 +141,22 @@ useEventListener('keydown', (event: KeyboardEvent) => {
             }}</span>
           </RouterLink>
         </template>
+        <div class="mt-1 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+          <template v-if="pengguna">
+            <span class="text-sm"
+              ><span class="font-semibold">{{ pengguna.nama }}</span> ·
+              <span class="text-muted-foreground">{{ pengguna.roleLabel }}</span></span
+            >
+            <Button type="button" variant="outline" size="sm" @click="keluar"
+              ><LogOut aria-hidden="true" />Keluar</Button
+            >
+          </template>
+          <Button v-else as-child variant="outline" size="sm"
+            ><RouterLink to="/login" @click="terbuka = false"
+              ><LogIn aria-hidden="true" />Masuk</RouterLink
+            ></Button
+          >
+        </div>
       </nav>
     </div>
   </header>

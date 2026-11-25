@@ -54,7 +54,7 @@ Semua URL API harus berupa URL HTTP(S), tanpa query atau hash. Jika variabel URL
 | `VITE_MBG3_API_URL`    | `http://localhost:8083` |
 | `VITE_MBG4_API_URL`    | `http://localhost:8084` |
 | `VITE_MBG5_API_URL`    | `http://localhost:8085` |
-| `VITE_PROFILE_API_URL` | `http://localhost:8080` |
+| `VITE_PROFILE_API_URL` | `http://localhost:8080/api` |
 | `BASE_URL`             | `/`                     |
 
 Contoh `.env` untuk backend lokal:
@@ -189,8 +189,18 @@ Folder yang berawalan `src/components/ui/` berisi komponen dasar; `src/component
 | `/penerima/:id/tinjau-ulang`   | Kembalikan status untuk ditinjau         |
 | `/penerima/antrian-verifikasi` | Antrian verifikasi                       |
 | `/penerima/statistik`          | Statistik penerima                       |
+| `/login`                       | Halaman masuk (khusus yang belum login)  |
+| `/akun`                        | Daftar akun, tambah, ubah, nonaktifkan (ADMIN) |
+| `/akun/:id`                    | Detail akun (ADMIN)                      |
+| `/403`                         | Halaman akses ditolak                    |
 | `/ds`                          | Galeri Design System                     |
 | Route lain                     | Halaman tidak ditemukan                  |
+
+## Autentikasi dan Akun (Profile)
+
+Modul `src/modules/profile/` memuat login dan manajemen akun. Login memanggil `POST /auth/login` pada layanan Profile, lalu token dan data pengguna disimpan di `localStorage` (kunci `simbg.sesi`). Klien HTTP mengirim token sebagai header `Authorization: Bearer`. Token yang sudah kedaluwarsa atau ditolak server (401) menghapus sesi.
+
+Route dapat dibatasi lewat `meta` pada `src/router/index.ts`: `roles` (hanya role tertentu, selain itu diarahkan ke `/403`), `requiresAuth`, dan `guestOnly`. Halaman MBG2 yang sudah ada belum mewajibkan login. Menu **Akun** hanya muncul di navbar untuk role ADMIN.
 
 ## Endpoint MBG2
 

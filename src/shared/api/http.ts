@@ -31,7 +31,14 @@ export function buatQuery(params?: Params): string {
   return result ? `?${result}` : ''
 }
 
-export function buatHttp(baseUrl: string) {
+export interface OpsiHttp {
+  /** Mengambil token bearer yang akan dikirim pada header Authorization. */
+  token?: () => string | null
+  /** Dipanggil saat server menolak token yang dikirim (401), misalnya untuk menghapus sesi. */
+  saatTidakSah?: () => void
+}
+
+export function buatHttp(baseUrl: string, opsi: OpsiHttp = {}) {
   const base = baseUrl.replace(/\/+$/, '')
 
   return async function request<T extends ZodType>(options: RequestOptions<T>): Promise<output<T>> {
@@ -40,6 +47,8 @@ export function buatHttp(baseUrl: string) {
     const headers = new Headers({ Accept: 'application/json' })
     const serialized = body === undefined ? undefined : JSON.stringify(body)
     if (serialized !== undefined) headers.set('Content-Type', 'application/json')
+    const token = opsi.token?.() ?? null
+    if (token) headers.set('Authorization', `Bearer ${token}`)
 
     let response: Response
     try {
@@ -54,11 +63,17 @@ export function buatHttp(baseUrl: string) {
       payload = await response.json()
     } catch (error) {
       if (signal?.aborted || isAbortError(error)) throw error
-      if (!response.ok) throw createHttpError(response.status, undefined)
+      if (!response.ok) {
+        if (response.status === 401 && token) opsi.saatTidakSah?.()
+        throw createHttpError(response.status, undefined)
+      }
       throw new ApiError(INVALID_RESPONSE_MESSAGE, response.status)
     }
 
-    if (!response.ok) throw createHttpError(response.status, payload)
+    if (!response.ok) {
+      if (response.status === 401 && token) opsi.saatTidakSah?.()
+      throw createHttpError(response.status, payload)
+    }
     return schema.parse(responseEnvelopeSchema.parse(payload).data)
   }
 }
