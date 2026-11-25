@@ -3,6 +3,13 @@ import { Progress } from '@/components/ui/progress'
 import { Card } from '@/components/ui/card'
 
 import { Button } from '@/components/ui/button'
+import {
+  useAkses,
+  ROLE_ANTRIAN_PENERIMA,
+  ROLE_LIHAT_PENERIMA,
+  ROLE_LIHAT_ROMBEL,
+  ROLE_LIHAT_SEKOLAH,
+} from '@/modules/mbg2/utils/akses'
 
 import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -11,6 +18,7 @@ import { getErrorMessage } from '@/lib/errorHandler'
 import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
 import type { Home } from '@/modules/mbg2/types/api'
 
+const { bisa } = useAkses()
 const data = ref<Home | null>(null)
 const galat = ref('')
 const memuat = ref(true)
@@ -85,21 +93,27 @@ function persen(nilai: number): string {
           aria-label="Kuota terpakai"
         />
       </Card>
-      <RouterLink to="/penerima/antrian-verifikasi" class="kartu-angka kartu-angka--sorot">
+      <component
+        :is="bisa(ROLE_ANTRIAN_PENERIMA) ? RouterLink : 'div'"
+        :to="bisa(ROLE_ANTRIAN_PENERIMA) ? '/penerima/antrian-verifikasi' : undefined"
+        class="kartu-angka kartu-angka--sorot"
+      >
         <span class="kartu-angka__label">Menunggu Verifikasi</span>
         <span class="kartu-angka__nilai" data-uji="menunggu-verifikasi">{{
           data.jumlahMenungguVerifikasi
         }}</span>
-        <span>Buka antrian verifikasi</span>
-      </RouterLink>
+        <span v-if="bisa(ROLE_ANTRIAN_PENERIMA)">Buka antrian verifikasi</span>
+      </component>
     </div>
 
     <div class="baris jarak-atas">
-      <Button as-child variant="default"
+      <Button v-if="bisa(ROLE_LIHAT_SEKOLAH)" as-child variant="default"
         ><RouterLink to="/sekolah">Lihat Sekolah</RouterLink></Button
       >
-      <Button as-child variant="outline"><RouterLink to="/rombel">Lihat Rombel</RouterLink></Button>
-      <Button as-child variant="outline"
+      <Button v-if="bisa(ROLE_LIHAT_ROMBEL)" as-child variant="outline"
+        ><RouterLink to="/rombel">Lihat Rombel</RouterLink></Button
+      >
+      <Button v-if="bisa(ROLE_LIHAT_PENERIMA)" as-child variant="outline"
         ><RouterLink to="/penerima">Lihat Penerima</RouterLink></Button
       >
     </div>

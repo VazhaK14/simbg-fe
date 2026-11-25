@@ -2,6 +2,7 @@
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { buttonVariants, Button } from '@/components/ui/button'
+import { useAkses, ROLE_ANTRIAN_PENERIMA, ROLE_KELOLA_PENERIMA } from '@/modules/mbg2/utils/akses'
 
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -19,6 +20,7 @@ import {
 } from '@/modules/mbg2/utils/format'
 import type { KondisiKhusus, PenerimaRingkasan, StatusPenerima } from '@/modules/mbg2/types/api'
 
+const { bisa } = useAkses()
 const filter = reactive<{ status: StatusPenerima | ''; kondisiKhusus: KondisiKhusus | '' }>({
   status: '',
   kondisiKhusus: '',
@@ -106,13 +108,13 @@ onMounted(muat)
 <template>
   <section>
     <KepalaHalaman judul="Penerima Manfaat" sub="Pengajuan dan data penerima program MBG.">
-      <Button as-child variant="outline"
+      <Button v-if="bisa(ROLE_ANTRIAN_PENERIMA)" as-child variant="outline"
         ><RouterLink to="/penerima/statistik">Statistik</RouterLink></Button
       >
-      <Button as-child variant="outline"
+      <Button v-if="bisa(ROLE_KELOLA_PENERIMA)" as-child variant="outline"
         ><RouterLink to="/penerima/create">Tambah Penerima</RouterLink></Button
       >
-      <Button as-child variant="outline"
+      <Button v-if="bisa(ROLE_ANTRIAN_PENERIMA)" as-child variant="outline"
         ><RouterLink to="/penerima/antrian-verifikasi">Antrian Verifikasi</RouterLink></Button
       >
     </KepalaHalaman>

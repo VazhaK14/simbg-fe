@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Button } from '@/components/ui/button'
+import { useAkses, ROLE_KELOLA_SEKOLAH } from '@/modules/mbg2/utils/akses'
 
 import { onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -23,6 +24,7 @@ import StatusBadge from '@/modules/mbg2/components/StatusBadge.vue'
 import { labelJenjang, labelStatusMitra, opsi } from '@/modules/mbg2/utils/format'
 import type { SekolahRingkasan } from '@/modules/mbg2/types/api'
 
+const { bisa } = useAkses()
 const filter = reactive<FilterSekolah>({ statusMitra: '', jenjang: '', q: '' })
 const daftar = ref<SekolahRingkasan[]>([])
 const memuat = ref(true)
@@ -66,7 +68,7 @@ watch(
 <template>
   <section>
     <KepalaHalaman judul="Sekolah Mitra" sub="Daftar sekolah yang menjadi mitra program MBG.">
-      <Button as-child variant="default"
+      <Button v-if="bisa(ROLE_KELOLA_SEKOLAH)" as-child variant="default"
         ><RouterLink to="/sekolah/create">Tambah Sekolah</RouterLink></Button
       >
     </KepalaHalaman>

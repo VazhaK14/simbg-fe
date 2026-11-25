@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/table'
 
 import { Button } from '@/components/ui/button'
+import { useAkses, ROLE_KELOLA_ROMBEL, ROLE_KELOLA_PENERIMA } from '@/modules/mbg2/utils/akses'
 
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
@@ -21,6 +22,7 @@ import { formatDate, formatDateTime } from '@/lib/format'
 import { labelKondisiKhusus } from '@/modules/mbg2/utils/format'
 import type { RombelDetail } from '@/modules/mbg2/types/api'
 
+const { bisa } = useAkses()
 const props = defineProps<{ id: string }>()
 const router = useRouter()
 const id = computed(() => props.id)
@@ -67,10 +69,15 @@ onMounted(muat)
     <template v-else-if="data">
       <KepalaHalaman :judul="data.namaRombel" :sub="`${data.id} · ${data.namaSekolah}`">
         <Button as-child variant="outline"><RouterLink to="/rombel">Kembali</RouterLink></Button>
-        <Button as-child variant="outline"
+        <Button
+          as-child
+          variant="outline"
+          v-if="bisa(ROLE_KELOLA_ROMBEL) && data.status === 'AKTIF'"
           ><RouterLink :to="`/rombel/${data.id}/update`">Ubah Rombel</RouterLink></Button
         >
-        <Button as-child v-if="data.status === 'AKTIF' && data.sisaKuota > 0"
+        <Button
+          as-child
+          v-if="bisa(ROLE_KELOLA_PENERIMA) && data.status === 'AKTIF' && data.sisaKuota > 0"
           ><RouterLink :to="{ path: '/penerima/create', query: { rombelId: data.id } }">
             Tambah Penerima
           </RouterLink></Button

@@ -1,5 +1,11 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button'
+import {
+  useAkses,
+  ROLE_AKTIVASI_PENERIMA,
+  ROLE_KELOLA_PENERIMA,
+  ROLE_VERIFIKASI_PENERIMA,
+} from '@/modules/mbg2/utils/akses'
 
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
@@ -19,6 +25,7 @@ import {
 } from '@/modules/mbg2/utils/format'
 import type { PenerimaDetail } from '@/modules/mbg2/types/api'
 
+const { bisa } = useAkses()
 const props = defineProps<{ id: string }>()
 const router = useRouter()
 
@@ -97,35 +104,50 @@ onMounted(muat)
           as-child
           variant="outline"
           v-if="
-            data.status === 'DIAJUKAN' || data.status === 'TERVERIFIKASI' || data.status === 'AKTIF'
+            bisa(ROLE_KELOLA_PENERIMA) &&
+            (data.status === 'DIAJUKAN' ||
+              data.status === 'TERVERIFIKASI' ||
+              data.status === 'AKTIF')
           "
-          ><RouterLink :to="`/penerima/${data.id}/update`"> Ubah </RouterLink></Button
+          ><RouterLink :to="`/penerima/${data.id}/update`"> Ubah Data </RouterLink></Button
         >
-        <Button as-child variant="default" v-if="data.status === 'DIAJUKAN'"
+        <Button
+          as-child
+          variant="default"
+          v-if="bisa(ROLE_VERIFIKASI_PENERIMA) && data.status === 'DIAJUKAN'"
           ><RouterLink :to="`/penerima/${data.id}/verifikasi`"> Verifikasi </RouterLink></Button
         >
         <Button
-          v-if="data.status === 'TERVERIFIKASI'"
+          v-if="bisa(ROLE_AKTIVASI_PENERIMA) && data.status === 'TERVERIFIKASI'"
           type="button"
           @click="konfirmasiAktivasi = true"
           variant="default"
         >
           Aktivasi
         </Button>
-        <Button as-child variant="outline" v-if="data.status === 'TERVERIFIKASI'"
+        <Button
+          as-child
+          variant="outline"
+          v-if="bisa(ROLE_KELOLA_PENERIMA) && data.status === 'TERVERIFIKASI'"
           ><RouterLink :to="`/penerima/${data.id}/tinjau-ulang`"> Tinjau Ulang </RouterLink></Button
         >
         <Button
           as-child
           variant="outline"
-          v-if="data.status === 'DIAJUKAN' || data.status === 'TERVERIFIKASI'"
+          v-if="
+            bisa(ROLE_KELOLA_PENERIMA) &&
+            (data.status === 'DIAJUKAN' || data.status === 'TERVERIFIKASI')
+          "
           ><RouterLink :to="`/penerima/${data.id}/tolak`"> Tolak </RouterLink></Button
         >
-        <Button as-child variant="outline" v-if="data.status === 'AKTIF'"
+        <Button
+          as-child
+          variant="outline"
+          v-if="bisa(ROLE_KELOLA_PENERIMA) && data.status === 'AKTIF'"
           ><RouterLink :to="`/penerima/${data.id}/nonaktifkan`"> Nonaktifkan </RouterLink></Button
         >
         <Button v-if="data.status === 'AKTIF'" type="button" @click="cetak" variant="default">
-          Cetak Kartu
+          Unduh Kartu
         </Button>
       </KepalaHalaman>
 

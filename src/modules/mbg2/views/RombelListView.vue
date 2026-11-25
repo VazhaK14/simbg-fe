@@ -3,6 +3,7 @@ import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Input } from '@/components/ui/input'
 import { buttonVariants, Button } from '@/components/ui/button'
+import { useAkses, ROLE_KELOLA_ROMBEL } from '@/modules/mbg2/utils/akses'
 
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -14,6 +15,7 @@ import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
 import { escapeHtml, labelStatusRombel, opsi } from '@/modules/mbg2/utils/format'
 import type { RombelRingkasan, StatusRombel } from '@/modules/mbg2/types/api'
 
+const { bisa } = useAkses()
 const semua = ref<RombelRingkasan[]>([])
 const memuat = ref(true)
 const galat = ref('')
@@ -96,7 +98,7 @@ onMounted(muat)
       judul="Rombongan Belajar"
       sub="Kelas atau kelompok belajar penerima manfaat di sekolah mitra."
     >
-      <Button as-child variant="default"
+      <Button v-if="bisa(ROLE_KELOLA_ROMBEL)" as-child variant="default"
         ><RouterLink to="/rombel/create">Tambah Rombel</RouterLink></Button
       >
     </KepalaHalaman>
