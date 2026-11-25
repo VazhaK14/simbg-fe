@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import { hapusSesi, simpanSesi } from '@/modules/profile/session'
 import { grupNavigasiUntuk } from '@/components/elements/navigation'
 
@@ -86,5 +87,47 @@ describe('guard halaman MBG2 per peran', () => {
     masuk('KEPALA_SPPG')
     await router.push('/sekolah')
     expect(router.currentRoute.value.name).toBe('sekolah')
+  })
+})
+
+describe('tombol aksi per peran', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    hapusSesi()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          status: 200,
+          message: 'Success',
+          timestamp: '2026-11-25 10:00:00',
+          data: [],
+        }),
+      }),
+    )
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    hapusSesi()
+  })
+
+  async function pasang(role: string) {
+    masuk(role)
+    const { default: SekolahListView } = await import('../views/SekolahListView.vue')
+    const wrapper = mount(SekolahListView, { global: { stubs: { RouterLink: RouterLinkStub } } })
+    await flushPromises()
+    return wrapper
+  }
+
+  it('tombol Tambah Sekolah tampil untuk koordinator BGN', async () => {
+    const wrapper = await pasang('KOORDINATOR_BGN')
+    expect(wrapper.text()).toContain('Tambah Sekolah')
+  })
+
+  it('tombol Tambah Sekolah disembunyikan untuk operator sekolah dan kepala SPPG', async () => {
+    expect((await pasang('OPERATOR_SEKOLAH')).text()).not.toContain('Tambah Sekolah')
+    expect((await pasang('KEPALA_SPPG')).text()).not.toContain('Tambah Sekolah')
   })
 })
