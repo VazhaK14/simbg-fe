@@ -6,6 +6,11 @@ import {
 } from 'vue-router'
 import { env } from '@/lib/env'
 import { perannyaSalahSatu, sudahLogin } from '@/modules/profile/session'
+import {
+  ROLE_LAPOR_INSIDEN,
+  ROLE_LIHAT_INSIDEN,
+  ROLE_STATISTIK_INSIDEN,
+} from '@/modules/mbg2/utils/akses'
 import type { FormRouteProps } from '@/modules/mbg2/types/routes'
 
 const getEditFormProps = (route: RouteLocationNormalized): FormRouteProps => ({
@@ -152,6 +157,31 @@ const router = createRouter({
       component: () => import('@/modules/mbg2/views/PenerimaDetailView.vue'),
       props: true,
       meta: { pageTitle: 'Detail Penerima' },
+    },
+    {
+      path: '/insiden',
+      name: 'insiden',
+      component: () => import('@/modules/mbg2/views/InsidenListView.vue'),
+      meta: { pageTitle: 'Laporan Insiden', roles: ROLE_LIHAT_INSIDEN },
+    },
+    {
+      path: '/insiden/create',
+      name: 'insiden-lapor',
+      component: () => import('@/modules/mbg2/views/InsidenFormView.vue'),
+      meta: { pageTitle: 'Lapor Insiden', roles: ROLE_LAPOR_INSIDEN },
+    },
+    {
+      path: '/insiden/statistik',
+      name: 'insiden-statistik',
+      component: () => import('@/modules/mbg2/views/InsidenStatistikView.vue'),
+      meta: { pageTitle: 'Statistik Insiden', roles: ROLE_STATISTIK_INSIDEN },
+    },
+    {
+      path: '/insiden/:id',
+      name: 'insiden-detail',
+      component: () => import('@/modules/mbg2/views/InsidenDetailView.vue'),
+      props: true,
+      meta: { pageTitle: 'Detail Insiden', roles: ROLE_LIHAT_INSIDEN },
     },
     {
       path: '/login',
