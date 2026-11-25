@@ -15,7 +15,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { Spinner } from '@/components/ui/spinner'
 import { getErrorMessage } from '@/lib/errorHandler'
 import { buatAkun, ubahAkun } from '../api/akun'
-import type { Akun, FormAkun } from '../types'
+import type { Akun, AkunDiubah, FormAkun } from '../types'
 import BidangForm from './BidangForm.vue'
 import { opsiRole, roleDapatDipilih } from '../utils'
 
@@ -27,7 +27,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   tutup: []
-  tersimpan: [akun: Akun]
+  tersimpan: [akun: Akun | AkunDiubah]
 }>()
 
 const form = reactive<FormAkun>({ username: '', password: '', nama: '', role: '' })

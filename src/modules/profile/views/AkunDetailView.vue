@@ -12,7 +12,7 @@ import { formatDateTime } from '@/lib/format'
 import { ambilDetailAkun, nonaktifkanAkun } from '../api/akun'
 import AkunFormModal from '../components/AkunFormModal.vue'
 import StatusAkunBadge from '../components/StatusAkunBadge.vue'
-import type { Akun } from '../types'
+import type { Akun, AkunDiubah } from '../types'
 import { akunDapatDiubah } from '../utils'
 
 const props = defineProps<{ id: string }>()
@@ -40,8 +40,9 @@ async function muat() {
   }
 }
 
-function setelahDiubah(hasil: Akun) {
-  akun.value = hasil
+function setelahDiubah(hasil: AkunDiubah) {
+  // Respons PUT tidak memuat status, email, dan telepon, jadi digabung dengan data yang sudah ada.
+  if (akun.value) akun.value = { ...akun.value, ...hasil }
   modalUbah.value = false
   toast.success(`Akun ${hasil.username} berhasil diperbarui.`)
 }
@@ -49,8 +50,10 @@ function setelahDiubah(hasil: Akun) {
 async function nonaktifkan() {
   memproses.value = true
   try {
-    akun.value = await nonaktifkanAkun(props.id)
-    toast.success(`Akun ${akun.value.username} berhasil dinonaktifkan.`)
+    await nonaktifkanAkun(props.id)
+    toast.success(`Akun ${akun.value?.username ?? ''} berhasil dinonaktifkan.`)
+    // Respons DELETE kosong, jadi status pada tampilan diubah sendiri.
+    if (akun.value) akun.value = { ...akun.value, status: 'INACTIVE' }
   } catch (e) {
     toast.error(getErrorMessage(e), { duration: 7000 })
   } finally {

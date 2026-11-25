@@ -1,5 +1,6 @@
 import type { z } from 'zod'
 import type {
+  akunDiubahSchema,
   akunSchema,
   loginSchema,
   penggunaSaatIniSchema,
@@ -10,6 +11,7 @@ import type {
 export type Role = z.infer<typeof roleSchema>
 export type StatusAkun = z.infer<typeof statusAkunSchema>
 export type Akun = z.infer<typeof akunSchema>
+export type AkunDiubah = z.infer<typeof akunDiubahSchema>
 export type HasilLogin = z.infer<typeof loginSchema>
 export type PenggunaSaatIni = z.infer<typeof penggunaSaatIniSchema>
 

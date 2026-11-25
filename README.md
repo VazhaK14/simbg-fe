@@ -199,7 +199,7 @@ Folder yang berawalan `src/components/ui/` berisi komponen dasar; `src/component
 
 ## Autentikasi dan Akun (Profile)
 
-Modul `src/modules/profile/` memuat login dan manajemen akun. Login memanggil `POST /auth/login` pada layanan Profile, lalu token dan data pengguna disimpan di `localStorage` (kunci `simbg.sesi`). Klien HTTP mengirim token sebagai header `Authorization: Bearer`. Token yang sudah kedaluwarsa atau ditolak server (401) menghapus sesi.
+Modul `src/modules/profile/` memuat login dan manajemen akun. Login memanggil `POST /auth/login` pada layanan Profile, lalu token dan data pengguna disimpan di `localStorage` (kunci `simbg.sesi`). Klien HTTP mengirim token sebagai header `Authorization: Bearer`. Token yang sudah kedaluwarsa atau ditolak server (401) menghapus sesi. Respons `PUT /akun/{id}` berupa daftar berisi satu akun tanpa `status`, `email`, dan `telepon`, sedangkan `DELETE /akun/{id}` berupa daftar kosong. Klien di `api/akun.ts` menyesuaikan keduanya. Mengubah role ke Kepala SPPG, Ahli Gizi, atau Petugas SPPG ditolak backend jika akun belum punya dapur (Operator Sekolah butuh sekolah), dan pesannya ditampilkan pada form.
 
 Route dapat dibatasi lewat `meta` pada `src/router/index.ts`: `roles` (hanya role tertentu, selain itu diarahkan ke `/403`), `requiresAuth`, dan `guestOnly`. Halaman MBG2 yang sudah ada belum mewajibkan login. Menu **Akun** hanya muncul di navbar untuk role ADMIN. Halaman `/profil` dapat dibuka semua pengguna yang sudah login, dan navbar menampilkan chip nama dan role, tombol Profil, serta tombol Keluar. Titik pindah navbar ke menu hamburger berada di lebar 1100px.
 

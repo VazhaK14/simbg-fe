@@ -26,6 +26,21 @@ export const akunSchema = z.object({
   updatedAt: z.string(),
 })
 
+/** Respons PUT /akun/{id}: daftar berisi satu akun, tanpa status, email, atau telepon. */
+export const akunDiubahSchema = z.object({
+  id: z.string(),
+  username: z.string(),
+  nama: z.string(),
+  role: roleSchema,
+  roleLabel: z.string(),
+  dapurId: z.string().nullish(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+})
+
+/** Respons DELETE /akun/{id}: daftar kosong, isinya tidak dipakai. */
+export const hasilKosongSchema = z.array(z.unknown())
+
 export const loginSchema = z.object({
   token: z.string(),
   tokenType: z.string(),

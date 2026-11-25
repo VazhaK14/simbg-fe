@@ -1,6 +1,6 @@
 import { requestProfile } from './client'
-import { akunSchema } from './schema'
-import type { Role } from '../types'
+import { akunDiubahSchema, akunSchema, hasilKosongSchema } from './schema'
+import type { AkunDiubah, Role } from '../types'
 
 export interface FilterAkun {
   role: Role | ''
@@ -28,17 +28,22 @@ export const ambilDetailAkun = (id: string, signal?: AbortSignal) =>
 export const buatAkun = (body: BodyBuatAkun) =>
   requestProfile({ path: '/akun', schema: akunSchema, method: 'POST', body })
 
-export const ubahAkun = (id: string, body: BodyUbahAkun) =>
-  requestProfile({
+/** Backend mengembalikan daftar berisi satu akun, jadi elemen pertama yang dipakai. */
+export const ubahAkun = async (id: string, body: BodyUbahAkun): Promise<AkunDiubah> => {
+  const hasil = await requestProfile({
     path: `/akun/${encodeURIComponent(id)}`,
-    schema: akunSchema,
+    schema: akunDiubahSchema.array().min(1),
     method: 'PUT',
     body,
   })
+  return hasil[0]!
+}
 
-export const nonaktifkanAkun = (id: string) =>
-  requestProfile({
+/** Backend mengembalikan daftar kosong, jadi tidak ada data akun yang diterima. */
+export const nonaktifkanAkun = async (id: string): Promise<void> => {
+  await requestProfile({
     path: `/akun/${encodeURIComponent(id)}`,
-    schema: akunSchema,
+    schema: hasilKosongSchema,
     method: 'DELETE',
   })
+}
