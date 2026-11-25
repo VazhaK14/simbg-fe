@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import { ContactRound, House, School, Users } from '@lucide/vue'
+import { ContactRound, House, School, UserCog, Users } from '@lucide/vue'
 
 export interface NavigationItem {
   label: string
@@ -29,4 +29,14 @@ export const navigationGroups: NavigationGroup[] = [
 
 export function menuAktif(path: string, to: string): boolean {
   return to === '/' ? path === '/' : path === to || path.startsWith(`${to}/`)
+}
+
+const grupAdministrasi: NavigationGroup = {
+  label: 'Administrasi',
+  items: [{ label: 'Akun', to: '/akun', icon: UserCog }],
+}
+
+/** Menu dasar untuk semua pengguna; menu administrasi hanya muncul untuk ADMIN. */
+export function grupNavigasiUntuk(role: string | null | undefined): NavigationGroup[] {
+  return role === 'ADMIN' ? [...navigationGroups, grupAdministrasi] : navigationGroups
 }

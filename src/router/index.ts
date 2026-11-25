@@ -5,6 +5,7 @@ import {
   type RouteLocationNormalizedLoaded,
 } from 'vue-router'
 import { env } from '@/lib/env'
+import { perannyaSalahSatu, sudahLogin } from '@/modules/profile/session'
 import type { FormRouteProps } from '@/modules/mbg2/types/routes'
 
 const getEditFormProps = (route: RouteLocationNormalized): FormRouteProps => ({
@@ -153,6 +154,31 @@ const router = createRouter({
       meta: { pageTitle: 'Detail Penerima' },
     },
     {
+      path: '/login',
+      name: 'login',
+      component: () => import('@/modules/profile/views/LoginView.vue'),
+      meta: { pageTitle: 'Masuk', guestOnly: true },
+    },
+    {
+      path: '/akun',
+      name: 'akun',
+      component: () => import('@/modules/profile/views/AkunListView.vue'),
+      meta: { pageTitle: 'Akun Pengguna', roles: ['ADMIN'] },
+    },
+    {
+      path: '/akun/:id',
+      name: 'akun-detail',
+      component: () => import('@/modules/profile/views/AkunDetailView.vue'),
+      props: true,
+      meta: { pageTitle: 'Detail Akun', roles: ['ADMIN'] },
+    },
+    {
+      path: '/403',
+      name: 'dilarang',
+      component: () => import('@/modules/profile/views/ForbiddenView.vue'),
+      meta: { pageTitle: 'Akses Ditolak' },
+    },
+    {
       path: '/ds',
       name: 'design-system',
       component: () => import('@/views/DesignSystemView.vue'),
@@ -166,6 +192,15 @@ const router = createRouter({
     },
   ],
   scrollBehavior: () => ({ top: 0 }),
+})
+
+router.beforeEach((to) => {
+  if (to.meta.guestOnly && sudahLogin()) return '/'
+  if (to.meta.requiresAuth || to.meta.roles) {
+    if (!sudahLogin()) return { name: 'login', query: { redirect: to.fullPath } }
+    if (to.meta.roles && !perannyaSalahSatu(to.meta.roles)) return '/403'
+  }
+  return true
 })
 
 router.afterEach((route, _from, failure) => {
