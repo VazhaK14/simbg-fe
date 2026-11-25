@@ -83,7 +83,7 @@ function bukaUbah(akun: Akun) {
   Object.assign(modalForm, { tampil: true, mode: 'ubah', akun })
 }
 
-async function setelahTersimpan(akun: Akun) {
+async function setelahTersimpan(akun: { username: string }) {
   modalForm.tampil = false
   toast.success(
     modalForm.mode === 'tambah'

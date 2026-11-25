@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { ApiError } from '@/lib/errorHandler'
 import AkunFormModal from '../components/AkunFormModal.vue'
 import { hapusSesi, simpanSesi } from '../session'
-import type { Akun } from '../types'
+import type { Akun, AkunDiubah } from '../types'
 
 const akunContoh: Akun = {
   id: 'USR0002',
@@ -18,6 +18,17 @@ const akunContoh: Akun = {
   status: 'ACTIVE',
   createdAt: '2026-11-20T08:00:00',
   updatedAt: '2026-11-20T08:00:00',
+}
+
+const akunDiubahContoh: AkunDiubah = {
+  id: 'USR0002',
+  username: 'gizi01',
+  nama: 'Baru',
+  role: 'PETUGAS_SPPG',
+  roleLabel: 'Petugas SPPG',
+  dapurId: 'DPR0001',
+  createdAt: '2026-11-20T08:00:00+07:00',
+  updatedAt: '2026-11-25T10:00:00+07:00',
 }
 
 type FetchPalsu = (url: string, init?: RequestInit) => Promise<Partial<Response>>
@@ -226,9 +237,7 @@ describe('AkunFormModal', () => {
   })
 
   it('mode ubah mengirim PUT hanya dengan nama dan role', async () => {
-    const fetchPalsu = vi
-      .fn<FetchPalsu>()
-      .mockResolvedValue(amplop({ ...akunContoh, nama: 'Baru' }))
+    const fetchPalsu = vi.fn<FetchPalsu>().mockResolvedValue(amplop([akunDiubahContoh]))
     vi.stubGlobal('fetch', fetchPalsu)
     const wrapper = pasang({ mode: 'ubah', akun: akunContoh })
     await wrapper.find('#akun-nama').setValue('Baru')
@@ -241,6 +250,64 @@ describe('AkunFormModal', () => {
     expect(url).toMatch(/\/akun\/USR0002$/)
     expect(init!.method).toBe('PUT')
     expect(JSON.parse(init!.body as string)).toEqual({ nama: 'Baru', role: 'PETUGAS_SPPG' })
-    expect(wrapper.emitted('tersimpan')).toHaveLength(1)
+    expect(wrapper.emitted('tersimpan')?.[0]).toEqual([akunDiubahContoh])
+  })
+
+  it('mode ubah menampilkan pesan aturan dari backend, misalnya akun belum punya dapur', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<FetchPalsu>().mockResolvedValue({
+        ok: false,
+        status: 400,
+        json: async () => ({
+          status: 400,
+          message: 'Akun belum memiliki dapur',
+          timestamp: 'x',
+          data: null,
+        }),
+      }),
+    )
+    const wrapper = pasang({ mode: 'ubah', akun: akunContoh })
+    await wrapper.find('#akun-role').setValue('KEPALA_SPPG')
+
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.find('[data-uji=galat-form]').text()).toBe('Akun belum memiliki dapur')
+    expect(wrapper.emitted('tersimpan')).toBeUndefined()
+  })
+})
+
+describe('ubahAkun dan nonaktifkanAkun', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('ubahAkun mengambil akun pertama dari daftar respons PUT', async () => {
+    vi.stubGlobal('fetch', vi.fn<FetchPalsu>().mockResolvedValue(amplop([akunDiubahContoh])))
+    const { ubahAkun } = await import('../api/akun')
+
+    const hasil = await ubahAkun('USR0002', { nama: 'Baru', role: 'PETUGAS_SPPG' })
+
+    expect(hasil).toEqual(akunDiubahContoh)
+  })
+
+  it('ubahAkun menolak respons PUT berupa daftar kosong', async () => {
+    vi.stubGlobal('fetch', vi.fn<FetchPalsu>().mockResolvedValue(amplop([])))
+    const { ubahAkun } = await import('../api/akun')
+
+    await expect(ubahAkun('USR0002', { nama: 'Baru', role: 'AHLI_GIZI' })).rejects.toBeDefined()
+  })
+
+  it('nonaktifkanAkun mengirim DELETE dan menerima daftar kosong', async () => {
+    const fetchPalsu = vi.fn<FetchPalsu>().mockResolvedValue(amplop([]))
+    vi.stubGlobal('fetch', fetchPalsu)
+    const { nonaktifkanAkun } = await import('../api/akun')
+
+    await expect(nonaktifkanAkun('USR0003')).resolves.toBeUndefined()
+
+    const [url, init] = fetchPalsu.mock.calls[0]!
+    expect(url).toMatch(/\/akun\/USR0003$/)
+    expect(init!.method).toBe('DELETE')
   })
 })
