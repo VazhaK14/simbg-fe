@@ -131,3 +131,36 @@ describe('tombol aksi per peran', () => {
     expect((await pasang('KEPALA_SPPG')).text()).not.toContain('Tambah Sekolah')
   })
 })
+
+describe('halaman awal per peran', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    hapusSesi()
+  })
+  afterEach(() => hapusSesi())
+
+  it('home dapat dibuka peran yang berhak', async () => {
+    const { default: router } = await import('@/router')
+    masuk('AHLI_GIZI')
+    await router.push('/403')
+    await router.push('/')
+    expect(router.currentRoute.value.name).toBe('home')
+  })
+
+  it('kepala SPPG dialihkan dari home ke daftar sekolah', async () => {
+    const { default: router } = await import('@/router')
+    masuk('KEPALA_SPPG')
+    await router.push('/403')
+    await router.push('/')
+    expect(router.currentRoute.value.path).toBe('/sekolah')
+  })
+
+  it('petugas SPPG dialihkan dari home ke profil dan menu Home tidak tampil', async () => {
+    const { default: router } = await import('@/router')
+    masuk('PETUGAS_SPPG')
+    await router.push('/403')
+    await router.push('/')
+    expect(router.currentRoute.value.path).toBe('/profil')
+    expect(labelUntuk('PETUGAS_SPPG')).not.toContain('Home')
+  })
+})

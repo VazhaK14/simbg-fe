@@ -2,6 +2,7 @@ import type { Component } from 'vue'
 import { ContactRound, House, School, TriangleAlert, UserCog, Users } from '@lucide/vue'
 import {
   boleh,
+  ROLE_HOME,
   ROLE_LIHAT_INSIDEN,
   ROLE_LIHAT_PENERIMA,
   ROLE_LIHAT_ROMBEL,
@@ -23,7 +24,7 @@ export interface NavigationGroup {
 export const navigationGroups: NavigationGroup[] = [
   {
     label: 'Utama',
-    items: [{ label: 'Home', to: '/', icon: House }],
+    items: [{ label: 'Home', to: '/', icon: House, roles: ROLE_HOME }],
   },
   {
     label: 'Data',

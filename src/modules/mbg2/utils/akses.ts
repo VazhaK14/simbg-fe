@@ -1,6 +1,7 @@
 import { computed } from 'vue'
 import { useSesi } from '@/modules/profile/session'
 
+export const ROLE_HOME = ['ADMIN', 'KOORDINATOR_BGN', 'OPERATOR_SEKOLAH', 'AHLI_GIZI'] as const
 export const ROLE_LIHAT_SEKOLAH = [
   'ADMIN',
   'KOORDINATOR_BGN',
@@ -35,6 +36,12 @@ export const ROLE_STATISTIK_INSIDEN = ['ADMIN', 'KOORDINATOR_BGN', 'KEPALA_SPPG'
 
 export function boleh(role: string | null | undefined, daftar: readonly string[]): boolean {
   return role !== null && role !== undefined && daftar.includes(role)
+}
+
+export function halamanAwal(role: string | null | undefined): string {
+  if (boleh(role, ROLE_HOME)) return '/'
+  if (boleh(role, ROLE_LIHAT_SEKOLAH)) return '/sekolah'
+  return '/profil'
 }
 
 export function useAkses() {

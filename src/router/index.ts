@@ -5,9 +5,11 @@ import {
   type RouteLocationNormalizedLoaded,
 } from 'vue-router'
 import { env } from '@/lib/env'
-import { perannyaSalahSatu, sudahLogin } from '@/modules/profile/session'
+import { perannyaSalahSatu, sudahLogin, useSesi } from '@/modules/profile/session'
 import {
+  halamanAwal,
   ROLE_ANTRIAN_PENERIMA,
+  ROLE_HOME,
   ROLE_KELOLA_PENERIMA,
   ROLE_KELOLA_ROMBEL,
   ROLE_KELOLA_SEKOLAH,
@@ -37,7 +39,7 @@ const router = createRouter({
       path: '/',
       name: 'home',
       component: () => import('@/modules/mbg2/views/HomeView.vue'),
-      meta: { pageTitle: 'Home', requiresAuth: true },
+      meta: { pageTitle: 'Home', roles: ROLE_HOME },
     },
     {
       path: '/sekolah',
@@ -246,7 +248,9 @@ router.beforeEach((to) => {
   if (to.meta.guestOnly && sudahLogin()) return '/'
   if (to.meta.requiresAuth || to.meta.roles) {
     if (!sudahLogin()) return { name: 'login', query: { redirect: to.fullPath } }
-    if (to.meta.roles && !perannyaSalahSatu(to.meta.roles)) return '/403'
+    if (to.meta.roles && !perannyaSalahSatu(to.meta.roles)) {
+      return to.name === 'home' ? halamanAwal(useSesi().pengguna.value?.role) : '/403'
+    }
   }
   return true
 })
