@@ -109,7 +109,7 @@ onMounted(muat)
               data.status === 'TERVERIFIKASI' ||
               data.status === 'AKTIF')
           "
-          ><RouterLink :to="`/penerima/${data.id}/update`"> Ubah </RouterLink></Button
+          ><RouterLink :to="`/penerima/${data.id}/update`"> Ubah Data </RouterLink></Button
         >
         <Button
           as-child
@@ -147,7 +147,7 @@ onMounted(muat)
           ><RouterLink :to="`/penerima/${data.id}/nonaktifkan`"> Nonaktifkan </RouterLink></Button
         >
         <Button v-if="data.status === 'AKTIF'" type="button" @click="cetak" variant="default">
-          Cetak Kartu
+          Unduh Kartu
         </Button>
       </KepalaHalaman>
 
