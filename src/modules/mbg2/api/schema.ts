@@ -19,6 +19,15 @@ export const statusPenerimaSchema = z.enum([
   'DITOLAK',
 ])
 export const periodeStatistikSchema = z.enum(['BULANAN', 'KUARTAL'])
+export const jenisInsidenSchema = z.enum([
+  'KERACUNAN',
+  'ALERGI',
+  'KONTAMINASI',
+  'BENDA_ASING',
+  'LAINNYA',
+])
+export const tingkatKeparahanSchema = z.enum(['RINGAN', 'SEDANG', 'BERAT'])
+export const statusInsidenSchema = z.enum(['DILAPORKAN', 'DITINJAU', 'SELESAI'])
 
 export const homeSchema = z.object({
   jumlahSekolahAktif: z.number(),
@@ -128,3 +137,69 @@ export const statistikSchema = z.object({
 })
 
 export const wilayahSchema = z.object({ code: z.string(), name: z.string() })
+
+export const insidenRingkasanSchema = z.object({
+  id: z.string(),
+  sekolahId: z.string(),
+  namaSekolah: z.string(),
+  tanggalKejadian: z.string(),
+  jenis: jenisInsidenSchema,
+  tingkatKeparahan: tingkatKeparahanSchema,
+  jumlahTerdampak: z.number(),
+  status: statusInsidenSchema,
+  namaDapur: z.string().nullable(),
+})
+
+export const insidenPelakuSchema = z.object({
+  id: z.string().nullable(),
+  nama: z.string().nullable(),
+  tanggal: z.string().nullable(),
+})
+
+export const insidenRiwayatSchema = z.object({
+  id: z.string(),
+  statusSebelumnya: statusInsidenSchema.nullable(),
+  statusBaru: statusInsidenSchema,
+  tanggalPerubahan: z.string(),
+  keterangan: z.string(),
+  namaPelaku: z.string().nullable(),
+})
+
+export const penerimaAlergiSchema = z.object({
+  id: z.string(),
+  nama: z.string(),
+  namaRombel: z.string(),
+  keterangan: z.string().nullable(),
+})
+
+export const insidenDetailSchema = insidenRingkasanSchema.extend({
+  deskripsi: z.string(),
+  pengirimanId: z.string().nullable(),
+  tanggalPengiriman: z.string().nullable(),
+  dapurId: z.string().nullable(),
+  menuSiklusId: z.string().nullable(),
+  namaMenu: z.string().nullable(),
+  pelapor: insidenPelakuSchema.nullable(),
+  peninjau: insidenPelakuSchema.nullable(),
+  tindakLanjut: z.string().nullable(),
+  riwayat: insidenRiwayatSchema.array(),
+  penerimaAlergi: penerimaAlergiSchema.array(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+})
+
+export const pengirimanTersediaSchema = z.object({
+  id: z.string(),
+  tanggalDistribusi: z.string(),
+  dapurId: z.string().nullable(),
+  namaDapur: z.string().nullable(),
+  status: z.string(),
+})
+
+export const statistikInsidenSchema = z.object({
+  period: periodeStatistikSchema,
+  year: z.number(),
+  labels: z.string().array(),
+  perJenis: z.object({ jenis: jenisInsidenSchema, jumlah: z.number().array() }).array(),
+  totalTerdampak: z.number().array(),
+})
