@@ -35,3 +35,14 @@ export const loginSchema = z.object({
   role: roleSchema,
   roleLabel: z.string(),
 })
+
+export const penggunaSaatIniSchema = z.object({
+  id: z.string(),
+  username: z.string(),
+  nama: z.string(),
+  email: z.string().nullish(),
+  role: roleSchema,
+  dapurId: z.string().nullish(),
+  sekolahId: z.string().nullish(),
+  telepon: z.string().nullish(),
+})

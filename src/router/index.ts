@@ -160,6 +160,12 @@ const router = createRouter({
       meta: { pageTitle: 'Masuk', guestOnly: true },
     },
     {
+      path: '/profil',
+      name: 'profil',
+      component: () => import('@/modules/profile/views/ProfilView.vue'),
+      meta: { pageTitle: 'Profil Saya', requiresAuth: true },
+    },
+    {
       path: '/akun',
       name: 'akun',
       component: () => import('@/modules/profile/views/AkunListView.vue'),

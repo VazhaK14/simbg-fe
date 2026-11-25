@@ -83,6 +83,12 @@ export function simpanSesi(hasil: HasilLogin) {
   tulisTersimpan(sesi)
 }
 
+export function perbaruiNama(nama: string) {
+  if (!state.sesi) return
+  state.sesi = { ...state.sesi, pengguna: { ...state.sesi.pengguna, nama } }
+  tulisTersimpan(state.sesi)
+}
+
 export function hapusSesi() {
   state.sesi = null
   tulisTersimpan(null)
