@@ -49,7 +49,7 @@ const kolom: KolomTabel<RombelRingkasan>[] = [
     data: () => '',
     bisaUrut: false,
     tampil: (r) =>
-      `<a class="${buttonVariants({ variant: 'outline', size: 'sm' })}" href="/rombel/${r.id}" data-rute="/rombel/${r.id}">Detail</a>`,
+      `<a class="${buttonVariants({ variant: 'outline', size: 'sm' })}" href="/mbg2/rombel/${r.id}" data-rute="/mbg2/rombel/${r.id}">Detail</a>`,
   },
 ]
 
@@ -95,7 +95,7 @@ onMounted(muat)
       sub="Kelas atau kelompok belajar penerima manfaat di sekolah mitra."
     >
       <Button v-if="bisa(ROLE_KELOLA_ROMBEL)" as-child variant="default"
-        ><RouterLink to="/rombel/create">Tambah Rombel</RouterLink></Button
+        ><RouterLink to="/mbg2/rombel/create">Tambah Rombel</RouterLink></Button
       >
     </KepalaHalaman>
 

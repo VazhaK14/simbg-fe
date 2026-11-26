@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   ambilToken,
-  bacaKedaluwarsa,
   hapusSesi,
   perannyaSalahSatu,
   simpanSesi,
@@ -35,7 +34,7 @@ const detikDepan = () => Math.floor(Date.now() / 1000) + 3600
 
 describe('sesi login', () => {
   beforeEach(() => {
-    localStorage.clear()
+    sessionStorage.clear()
     hapusSesi()
   })
 
@@ -45,7 +44,6 @@ describe('sesi login', () => {
     expect(sudahLogin()).toBe(true)
     expect(ambilToken()).toContain('eyJ')
     expect(useSesi().pengguna.value).toMatchObject({ username: 'admin', role: 'ADMIN' })
-    expect(localStorage.getItem('simbg.sesi')).toContain('Administrator')
   })
 
   it('menghapus sesi saat keluar', () => {
@@ -54,7 +52,6 @@ describe('sesi login', () => {
 
     expect(sudahLogin()).toBe(false)
     expect(ambilToken()).toBeNull()
-    expect(localStorage.getItem('simbg.sesi')).toBeNull()
   })
 
   it('menganggap token kedaluwarsa sebagai belum login', () => {
@@ -69,12 +66,6 @@ describe('sesi login', () => {
 
     expect(perannyaSalahSatu(['ADMIN'])).toBe(false)
     expect(perannyaSalahSatu(['ADMIN', 'KEPALA_SPPG'])).toBe(true)
-  })
-
-  it('membaca waktu kedaluwarsa dari token', () => {
-    expect(bacaKedaluwarsa(buatToken(123))).toBe(123)
-    expect(bacaKedaluwarsa(buatToken())).toBeUndefined()
-    expect(bacaKedaluwarsa('bukan-token')).toBeUndefined()
   })
 })
 

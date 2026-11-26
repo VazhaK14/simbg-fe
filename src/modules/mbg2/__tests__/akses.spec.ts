@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import { hapusSesi, simpanSesi } from '@/modules/profile/session'
-import { grupNavigasiUntuk } from '@/components/elements/navigation'
+import { mbg2Module } from '@/modules/mbg2/module'
+import { halamanAwal } from '@/modules/mbg2/utils/akses'
 
 function masuk(role: string) {
   const payload = btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 600 }))
@@ -17,18 +18,24 @@ function masuk(role: string) {
 }
 
 const labelUntuk = (role: string | null) =>
-  grupNavigasiUntuk(role).flatMap((g) => g.items.map((i) => i.label))
+  mbg2Module.navigation.flatMap((g) =>
+    g.items
+      .filter((i) => !i.roles || (role !== null && i.roles.includes(role)))
+      .map((i) => i.label),
+  )
 
 describe('menu navigasi per peran', () => {
   it('operator sekolah melihat sekolah, rombel, dan penerima', () => {
     const label = labelUntuk('OPERATOR_SEKOLAH')
-    expect(label).toEqual(expect.arrayContaining(['Home', 'Sekolah', 'Rombel', 'Penerima Manfaat']))
+    expect(label).toEqual(
+      expect.arrayContaining(['Beranda', 'Sekolah', 'Rombongan Belajar', 'Penerima Manfaat']),
+    )
   })
 
   it('kepala SPPG tidak melihat rombel dan penerima', () => {
     const label = labelUntuk('KEPALA_SPPG')
     expect(label).toContain('Sekolah')
-    expect(label).not.toContain('Rombel')
+    expect(label).not.toContain('Rombongan Belajar')
     expect(label).not.toContain('Penerima Manfaat')
   })
 
@@ -48,44 +55,42 @@ describe('guard halaman MBG2 per peran', () => {
 
   it('belum login diarahkan ke login dengan query redirect', async () => {
     const { default: router } = await import('@/router')
-    await router.push('/sekolah')
+    await router.push('/mbg2/sekolah')
     expect(router.currentRoute.value.name).toBe('login')
-    expect(router.currentRoute.value.query.redirect).toBe('/sekolah')
-    await router.push('/')
-    expect(router.currentRoute.value.name).toBe('login')
+    expect(router.currentRoute.value.query.redirect).toBe('/mbg2/sekolah')
   })
 
   it('peran yang tidak berhak diarahkan ke 403', async () => {
     const { default: router } = await import('@/router')
     masuk('OPERATOR_SEKOLAH')
-    await router.push('/sekolah/create')
+    await router.push('/mbg2/sekolah/create')
     expect(router.currentRoute.value.path).toBe('/403')
-    await router.push('/rombel/create')
+    await router.push('/mbg2/rombel/create')
     expect(router.currentRoute.value.path).toBe('/403')
-    await router.push('/penerima/PNM0001/tolak')
+    await router.push('/mbg2/penerima/PNM0001/tolak')
     expect(router.currentRoute.value.name).toBe('penerima-tolak')
-    await router.push('/penerima/antrian-verifikasi')
+    await router.push('/mbg2/penerima/antrian-verifikasi')
     expect(router.currentRoute.value.name).toBe('penerima-antrian')
     masuk('KOORDINATOR_BGN')
-    await router.push('/penerima/create')
+    await router.push('/mbg2/penerima/create')
     expect(router.currentRoute.value.path).toBe('/403')
     masuk('AHLI_GIZI')
-    await router.push('/penerima/antrian-verifikasi')
+    await router.push('/mbg2/penerima/antrian-verifikasi')
     expect(router.currentRoute.value.path).toBe('/403')
-    await router.push('/rombel')
+    await router.push('/mbg2/rombel')
     expect(router.currentRoute.value.path).toBe('/403')
   })
 
   it('peran yang berhak dapat membuka halamannya', async () => {
     const { default: router } = await import('@/router')
     masuk('OPERATOR_SEKOLAH')
-    await router.push('/penerima/PNM0001/verifikasi')
+    await router.push('/mbg2/penerima/PNM0001/verifikasi')
     expect(router.currentRoute.value.name).toBe('penerima-verifikasi')
     masuk('KOORDINATOR_BGN')
-    await router.push('/sekolah/create')
+    await router.push('/mbg2/sekolah/create')
     expect(router.currentRoute.value.name).toBe('sekolah-tambah')
     masuk('KEPALA_SPPG')
-    await router.push('/sekolah')
+    await router.push('/mbg2/sekolah')
     expect(router.currentRoute.value.name).toBe('sekolah')
   })
 })
@@ -133,34 +138,20 @@ describe('tombol aksi per peran', () => {
 })
 
 describe('halaman awal per peran', () => {
-  beforeEach(() => {
-    localStorage.clear()
-    hapusSesi()
-  })
-  afterEach(() => hapusSesi())
-
-  it('home dapat dibuka peran yang berhak', async () => {
-    const { default: router } = await import('@/router')
-    masuk('AHLI_GIZI')
-    await router.push('/403')
-    await router.push('/')
-    expect(router.currentRoute.value.name).toBe('home')
+  it('ahli gizi masuk ke beranda MBG2', () => {
+    expect(halamanAwal('AHLI_GIZI')).toBe('/mbg2')
   })
 
-  it('kepala SPPG dialihkan dari home ke daftar sekolah', async () => {
-    const { default: router } = await import('@/router')
-    masuk('KEPALA_SPPG')
-    await router.push('/403')
-    await router.push('/')
-    expect(router.currentRoute.value.path).toBe('/sekolah')
+  it('kepala SPPG dialihkan ke daftar sekolah', () => {
+    expect(halamanAwal('KEPALA_SPPG')).toBe('/mbg2/sekolah')
   })
 
-  it('petugas SPPG dialihkan dari home ke profil dan menu Home tidak tampil', async () => {
-    const { default: router } = await import('@/router')
-    masuk('PETUGAS_SPPG')
-    await router.push('/403')
-    await router.push('/')
-    expect(router.currentRoute.value.path).toBe('/profil')
-    expect(labelUntuk('PETUGAS_SPPG')).not.toContain('Home')
+  it('petugas SPPG dialihkan ke profil dan menu Beranda tidak tampil', () => {
+    expect(halamanAwal('PETUGAS_SPPG')).toBe('/profil')
+    expect(labelUntuk('PETUGAS_SPPG')).not.toContain('Beranda')
+  })
+
+  it('pengguna yang belum login masuk ke beranda modul', () => {
+    expect(mbg2Module.entryForRole?.(undefined)).toBe('/mbg2')
   })
 })

@@ -73,7 +73,7 @@ const kolom: KolomTabel<InsidenRingkasan>[] = [
     data: () => '',
     bisaUrut: false,
     tampil: (i) =>
-      `<a class="${buttonVariants({ variant: 'outline', size: 'sm' })}" href="/insiden/${i.id}" data-rute="/insiden/${i.id}">Detail</a>`,
+      `<a class="${buttonVariants({ variant: 'outline', size: 'sm' })}" href="/mbg2/insiden/${i.id}" data-rute="/mbg2/insiden/${i.id}">Detail</a>`,
   },
 ]
 
@@ -109,10 +109,10 @@ onMounted(muat)
   <section>
     <KepalaHalaman judul="Laporan Insiden" sub="Insiden keamanan pangan di sekolah mitra.">
       <Button v-if="bisaStatistik" as-child variant="outline"
-        ><RouterLink to="/insiden/statistik">Statistik</RouterLink></Button
+        ><RouterLink to="/mbg2/insiden/statistik">Statistik</RouterLink></Button
       >
       <Button v-if="bisaLapor" as-child variant="default"
-        ><RouterLink to="/insiden/create">Lapor Insiden</RouterLink></Button
+        ><RouterLink to="/mbg2/insiden/create">Lapor Insiden</RouterLink></Button
       >
     </KepalaHalaman>
 

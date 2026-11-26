@@ -39,8 +39,8 @@ export function boleh(role: string | null | undefined, daftar: readonly string[]
 }
 
 export function halamanAwal(role: string | null | undefined): string {
-  if (boleh(role, ROLE_HOME)) return '/'
-  if (boleh(role, ROLE_LIHAT_SEKOLAH)) return '/sekolah'
+  if (boleh(role, ROLE_HOME)) return '/mbg2'
+  if (boleh(role, ROLE_LIHAT_SEKOLAH)) return '/mbg2/sekolah'
   return '/profil'
 }
 

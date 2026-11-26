@@ -132,7 +132,7 @@ onMounted(muatAwal)
 
     <KeadaanLayar v-if="memuat" jenis="memuat" />
     <KeadaanLayar v-else-if="tidakAda" jenis="kosong" judul="Penerima tidak ditemukan">
-      <Button as-child variant="default"><RouterLink to="/penerima">Kembali</RouterLink></Button>
+      <Button as-child variant="default"><RouterLink to="/mbg2/penerima">Kembali</RouterLink></Button>
     </KeadaanLayar>
     <KeadaanLayar
       v-else-if="galatMuat"
@@ -187,7 +187,7 @@ onMounted(muatAwal)
 
       <div class="formulir__aksi">
         <Button as-child variant="outline"
-          ><RouterLink :to="`/penerima/${id}`">Batal</RouterLink></Button
+          ><RouterLink :to="`/mbg2/penerima/${id}`">Batal</RouterLink></Button
         >
         <Button
           type="submit"
@@ -206,7 +206,7 @@ onMounted(muatAwal)
       judul="Berhasil"
       :pesan="tampilan.sukses"
       label-tombol="Lihat detail"
-      @tutup="router.push(`/penerima/${id}`)"
+      @tutup="router.push(`/mbg2/penerima/${id}`)"
     />
   </section>
 </template>

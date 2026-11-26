@@ -95,7 +95,7 @@ function persen(nilai: number): string {
       </Card>
       <component
         :is="bisa(ROLE_ANTRIAN_PENERIMA) ? RouterLink : 'div'"
-        :to="bisa(ROLE_ANTRIAN_PENERIMA) ? '/penerima/antrian-verifikasi' : undefined"
+        :to="bisa(ROLE_ANTRIAN_PENERIMA) ? '/mbg2/penerima/antrian-verifikasi' : undefined"
         class="kartu-angka kartu-angka--sorot"
       >
         <span class="kartu-angka__label">Menunggu Verifikasi</span>
@@ -108,13 +108,13 @@ function persen(nilai: number): string {
 
     <div class="baris jarak-atas">
       <Button v-if="bisa(ROLE_LIHAT_SEKOLAH)" as-child variant="default"
-        ><RouterLink to="/sekolah">Lihat Sekolah</RouterLink></Button
+        ><RouterLink to="/mbg2/sekolah">Lihat Sekolah</RouterLink></Button
       >
       <Button v-if="bisa(ROLE_LIHAT_ROMBEL)" as-child variant="outline"
-        ><RouterLink to="/rombel">Lihat Rombel</RouterLink></Button
+        ><RouterLink to="/mbg2/rombel">Lihat Rombel</RouterLink></Button
       >
       <Button v-if="bisa(ROLE_LIHAT_PENERIMA)" as-child variant="outline"
-        ><RouterLink to="/penerima">Lihat Penerima</RouterLink></Button
+        ><RouterLink to="/mbg2/penerima">Lihat Penerima</RouterLink></Button
       >
     </div>
   </section>

@@ -18,6 +18,7 @@ interface RequestOptions<T extends ZodType> {
   query?: Params
   body?: unknown
   signal?: AbortSignal
+  token?: string
 }
 
 export function buatQuery(params?: Params): string {
@@ -47,7 +48,7 @@ export function buatHttp(baseUrl: string, opsi: OpsiHttp = {}) {
     const headers = new Headers({ Accept: 'application/json' })
     const serialized = body === undefined ? undefined : JSON.stringify(body)
     if (serialized !== undefined) headers.set('Content-Type', 'application/json')
-    const token = opsi.token?.() ?? null
+    const token = options.token ?? opsi.token?.() ?? null
     if (token) headers.set('Authorization', `Bearer ${token}`)
 
     let response: Response

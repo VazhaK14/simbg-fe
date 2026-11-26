@@ -1,12 +1,12 @@
 import { z } from 'zod'
 import { env } from '@/lib/env'
 import { buatHttp } from '@/shared/api/http'
-import { ambilToken, hapusSesi } from '../session'
+import { ambilToken, tolakSesi } from '../session'
 import type { OpsiDapur } from '../types'
 
 const requestMbg3 = buatHttp(env.MBG3_BASE_URL, {
   token: ambilToken,
-  saatTidakSah: hapusSesi,
+  saatTidakSah: tolakSesi,
 })
 
 const dapurSchema = z.object({

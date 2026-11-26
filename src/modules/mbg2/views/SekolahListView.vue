@@ -69,7 +69,7 @@ watch(
   <section>
     <KepalaHalaman judul="Sekolah Mitra" sub="Daftar sekolah yang menjadi mitra program MBG.">
       <Button v-if="bisa(ROLE_KELOLA_SEKOLAH)" as-child variant="default"
-        ><RouterLink to="/sekolah/create">Tambah Sekolah</RouterLink></Button
+        ><RouterLink to="/mbg2/sekolah/create">Tambah Sekolah</RouterLink></Button
       >
     </KepalaHalaman>
 
@@ -137,7 +137,7 @@ watch(
             <TableCell>{{ s.namaOperator || '-' }}</TableCell>
             <TableCell>
               <Button as-child variant="outline"
-                ><RouterLink :to="`/sekolah/${s.id}`">Detail</RouterLink></Button
+                ><RouterLink :to="`/mbg2/sekolah/${s.id}`">Detail</RouterLink></Button
               >
             </TableCell>
           </TableRow>

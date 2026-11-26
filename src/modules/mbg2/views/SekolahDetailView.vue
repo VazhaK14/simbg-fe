@@ -79,7 +79,7 @@ onMounted(muat)
       judul="Sekolah tidak ditemukan"
       :pesan="`Sekolah dengan ID ${id} tidak ada di sistem.`"
     >
-      <Button type="button" @click="router.push('/sekolah')" variant="default">Kembali</Button>
+      <Button type="button" @click="router.push('/mbg2/sekolah')" variant="default">Kembali</Button>
     </KeadaanLayar>
     <KeadaanLayar
       v-else-if="galat"
@@ -92,18 +92,18 @@ onMounted(muat)
 
     <template v-else-if="data">
       <KepalaHalaman :judul="data.namaSekolah" :sub="`${data.id} · NPSN ${data.npsn}`">
-        <Button as-child variant="outline"><RouterLink to="/sekolah">Kembali</RouterLink></Button>
+        <Button as-child variant="outline"><RouterLink to="/mbg2/sekolah">Kembali</RouterLink></Button>
         <Button
           as-child
           variant="outline"
           v-if="bisa(ROLE_KELOLA_SEKOLAH) && data.statusMitra === 'AKTIF'"
-          ><RouterLink :to="`/sekolah/${data.id}/update`">Ubah Sekolah</RouterLink></Button
+          ><RouterLink :to="`/mbg2/sekolah/${data.id}/update`">Ubah Sekolah</RouterLink></Button
         >
         <Button
           as-child
           variant="default"
           v-if="bisa(ROLE_KELOLA_SEKOLAH) && data.statusMitra === 'AKTIF'"
-          ><RouterLink :to="{ path: '/rombel/create', query: { sekolahId: data.id } }">
+          ><RouterLink :to="{ path: '/mbg2/rombel/create', query: { sekolahId: data.id } }">
             Tambah Rombel
           </RouterLink></Button
         >
@@ -189,7 +189,7 @@ onMounted(muat)
               <TableCell><StatusBadge jenis="rombel" :nilai="r.status" /></TableCell>
               <TableCell>
                 <Button as-child variant="outline"
-                  ><RouterLink :to="`/rombel/${r.id}`">Detail</RouterLink></Button
+                  ><RouterLink :to="`/mbg2/rombel/${r.id}`">Detail</RouterLink></Button
                 >
               </TableCell>
             </TableRow>

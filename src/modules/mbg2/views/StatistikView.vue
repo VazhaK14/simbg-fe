@@ -112,7 +112,7 @@ watch(periode, muat)
       judul="Statistik Penerima"
       sub="Jumlah pengajuan, verifikasi, dan penolakan per periode."
     >
-      <Button as-child variant="outline"><RouterLink to="/penerima">Kembali</RouterLink></Button>
+      <Button as-child variant="outline"><RouterLink to="/mbg2/penerima">Kembali</RouterLink></Button>
     </KepalaHalaman>
 
     <form class="alat" novalidate @submit.prevent="muat">

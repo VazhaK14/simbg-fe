@@ -119,7 +119,7 @@ onMounted(muat)
       judul="Laporan tidak ditemukan"
       :pesan="`Laporan insiden dengan ID ${id} tidak ada di sistem.`"
     >
-      <Button type="button" @click="router.push('/insiden')" variant="default">Kembali</Button>
+      <Button type="button" @click="router.push('/mbg2/insiden')" variant="default">Kembali</Button>
     </KeadaanLayar>
     <KeadaanLayar
       v-else-if="galat"
@@ -135,7 +135,7 @@ onMounted(muat)
         :judul="`Insiden ${labelJenisInsiden[data.jenis]}`"
         :sub="`${data.id} · ${data.namaSekolah}`"
       >
-        <Button as-child variant="outline"><RouterLink to="/insiden">Kembali</RouterLink></Button>
+        <Button as-child variant="outline"><RouterLink to="/mbg2/insiden">Kembali</RouterLink></Button>
         <Button
           v-if="bisaAksi && data.status === 'DILAPORKAN'"
           type="button"
@@ -164,7 +164,7 @@ onMounted(muat)
         <div class="pasangan__item">
           <dt>Sekolah</dt>
           <dd>
-            <RouterLink :to="`/sekolah/${data.sekolahId}`">{{ data.namaSekolah }}</RouterLink>
+            <RouterLink :to="`/mbg2/sekolah/${data.sekolahId}`">{{ data.namaSekolah }}</RouterLink>
           </dd>
         </div>
         <div class="pasangan__item">
@@ -251,7 +251,7 @@ onMounted(muat)
             <TableBody>
               <TableRow v-for="p in data.penerimaAlergi" :key="p.id">
                 <TableCell>
-                  <RouterLink :to="`/penerima/${p.id}`">{{ p.id }}</RouterLink>
+                  <RouterLink :to="`/mbg2/penerima/${p.id}`">{{ p.id }}</RouterLink>
                 </TableCell>
                 <TableCell>{{ p.nama }}</TableCell>
                 <TableCell>{{ p.namaRombel }}</TableCell>

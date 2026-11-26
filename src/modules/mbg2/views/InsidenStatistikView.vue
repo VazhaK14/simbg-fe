@@ -120,7 +120,7 @@ watch(periode, muat)
       judul="Statistik Insiden"
       sub="Jumlah laporan per jenis dan total terdampak per periode."
     >
-      <Button as-child variant="outline"><RouterLink to="/insiden">Kembali</RouterLink></Button>
+      <Button as-child variant="outline"><RouterLink to="/mbg2/insiden">Kembali</RouterLink></Button>
     </KepalaHalaman>
 
     <form class="alat" novalidate @submit.prevent="muat">

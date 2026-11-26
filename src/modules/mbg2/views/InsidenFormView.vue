@@ -116,7 +116,7 @@ async function kirim() {
 }
 
 function lanjut() {
-  void router.push(`/insiden/${idHasil.value}`)
+  void router.push(`/mbg2/insiden/${idHasil.value}`)
 }
 
 onMounted(muatAwal)
@@ -217,7 +217,7 @@ onMounted(muatAwal)
       </div>
 
       <div class="formulir__aksi">
-        <Button as-child variant="outline"><RouterLink to="/insiden">Cancel</RouterLink></Button>
+        <Button as-child variant="outline"><RouterLink to="/mbg2/insiden">Cancel</RouterLink></Button>
         <Button type="submit" :disabled="mengirim" :aria-busy="mengirim" variant="default">
           <Spinner v-if="mengirim" />
           {{ mengirim ? 'Menyimpan...' : 'Save' }}

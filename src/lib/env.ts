@@ -40,7 +40,7 @@ export function parseEnv(source: EnvSource) {
     MBG1_BASE_URL: readApiBaseUrl('VITE_MBG1_API_URL', source) ?? 'http://localhost:8081',
     MBG2_BASE_URL: readApiBaseUrl('VITE_MBG2_API_URL', source) ?? 'http://localhost:8082',
     MBG3_BASE_URL: readApiBaseUrl('VITE_MBG3_API_URL', source) ?? 'http://localhost:8083',
-    MBG4_BASE_URL: readApiBaseUrl('VITE_MBG4_API_URL', source) ?? 'http://localhost:8084',
+    MBG4_BASE_URL: readApiBaseUrl('VITE_MBG4_API_URL', source) ?? 'http://localhost:8084/api',
     MBG5_BASE_URL: readApiBaseUrl('VITE_MBG5_API_URL', source) ?? 'http://localhost:8085',
     PROFILE_BASE_URL: readApiBaseUrl('VITE_PROFILE_API_URL', source) ?? 'http://localhost:8080/api',
   })

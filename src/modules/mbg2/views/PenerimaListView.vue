@@ -75,7 +75,7 @@ const kolom: KolomTabel<PenerimaRingkasan>[] = [
     data: () => '',
     bisaUrut: false,
     tampil: (p) =>
-      `<a class="${buttonVariants({ variant: 'outline', size: 'sm' })}" href="/penerima/${p.id}" data-rute="/penerima/${p.id}">Detail</a>`,
+      `<a class="${buttonVariants({ variant: 'outline', size: 'sm' })}" href="/mbg2/penerima/${p.id}" data-rute="/mbg2/penerima/${p.id}">Detail</a>`,
   },
 ]
 
@@ -113,13 +113,13 @@ onMounted(muat)
   <section>
     <KepalaHalaman judul="Penerima Manfaat" sub="Pengajuan dan data penerima program MBG.">
       <Button v-if="bisa(ROLE_ANTRIAN_PENERIMA)" as-child variant="outline"
-        ><RouterLink to="/penerima/statistik">Statistik</RouterLink></Button
+        ><RouterLink to="/mbg2/penerima/statistik">Statistik</RouterLink></Button
       >
       <Button v-if="bisa(ROLE_KELOLA_PENERIMA)" as-child variant="outline"
-        ><RouterLink to="/penerima/create">Tambah Penerima Baru</RouterLink></Button
+        ><RouterLink to="/mbg2/penerima/create">Tambah Penerima Baru</RouterLink></Button
       >
       <Button v-if="bisa(ROLE_ANTRIAN_PENERIMA)" as-child variant="default"
-        ><RouterLink to="/penerima/antrian-verifikasi">Antrian Verifikasi</RouterLink></Button
+        ><RouterLink to="/mbg2/penerima/antrian-verifikasi">Antrian Verifikasi</RouterLink></Button
       >
     </KepalaHalaman>
 

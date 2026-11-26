@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { hapusSesi, simpanSesi } from '@/modules/profile/session'
-import { grupNavigasiUntuk } from '@/components/elements/navigation'
+import { mbg2Module } from '@/modules/mbg2/module'
 import StatusBadge from '@/modules/mbg2/components/StatusBadge.vue'
 import { insidenDetailSchema, statistikInsidenSchema } from '../api/schema'
 import { boleh, ROLE_LAPOR_INSIDEN, ROLE_TINJAU_INSIDEN } from '../utils/akses'
@@ -162,11 +162,15 @@ describe('akses insiden', () => {
 
   it('menu Insiden hanya muncul untuk peran yang berhak', () => {
     const labelUntuk = (role: string | null) =>
-      grupNavigasiUntuk(role).flatMap((g) => g.items.map((i) => i.label))
-    expect(labelUntuk('AHLI_GIZI')).toContain('Insiden')
-    expect(labelUntuk('ADMIN')).toContain('Insiden')
-    expect(labelUntuk('PETUGAS_SPPG')).not.toContain('Insiden')
-    expect(labelUntuk(null)).not.toContain('Insiden')
+      mbg2Module.navigation.flatMap((g) =>
+        g.items
+          .filter((i) => !i.roles || (role !== null && i.roles.includes(role)))
+          .map((i) => i.label),
+      )
+    expect(labelUntuk('AHLI_GIZI')).toContain('Laporan Insiden')
+    expect(labelUntuk('ADMIN')).toContain('Laporan Insiden')
+    expect(labelUntuk('PETUGAS_SPPG')).not.toContain('Laporan Insiden')
+    expect(labelUntuk(null)).not.toContain('Laporan Insiden')
   })
 
   it('lencana insiden memakai label dan gaya yang sesuai', () => {
@@ -188,17 +192,17 @@ describe('router guard insiden', () => {
 
   it('belum login diarahkan ke login dengan query redirect', async () => {
     const { default: router } = await import('@/router')
-    await router.push('/insiden/statistik')
+    await router.push('/mbg2/insiden/statistik')
     expect(router.currentRoute.value.name).toBe('login')
-    expect(router.currentRoute.value.query.redirect).toBe('/insiden/statistik')
+    expect(router.currentRoute.value.query.redirect).toBe('/mbg2/insiden/statistik')
   })
 
   it('peran yang tidak diizinkan diarahkan ke halaman 403', async () => {
     login('OPERATOR_SEKOLAH')
     const { default: router } = await import('@/router')
-    await router.push('/insiden/statistik')
+    await router.push('/mbg2/insiden/statistik')
     expect(router.currentRoute.value.path).toBe('/403')
-    await router.push('/insiden/create')
+    await router.push('/mbg2/insiden/create')
     expect(router.currentRoute.value.name).toBe('insiden-lapor')
   })
 })

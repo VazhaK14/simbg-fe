@@ -139,7 +139,7 @@ async function kirim() {
 }
 
 function lanjut() {
-  router.push(`/rombel/${idHasil.value}`)
+  router.push(`/mbg2/rombel/${idHasil.value}`)
 }
 
 onMounted(muatAwal)
@@ -158,7 +158,7 @@ onMounted(muatAwal)
 
     <KeadaanLayar v-if="memuat" jenis="memuat" />
     <KeadaanLayar v-else-if="tidakAda" jenis="kosong" judul="Rombel tidak ditemukan">
-      <Button as-child variant="default"><RouterLink to="/rombel">Kembali</RouterLink></Button>
+      <Button as-child variant="default"><RouterLink to="/mbg2/rombel">Kembali</RouterLink></Button>
     </KeadaanLayar>
     <KeadaanLayar
       v-else-if="galatMuat"
@@ -232,7 +232,7 @@ onMounted(muatAwal)
 
       <div class="formulir__aksi">
         <Button as-child variant="outline"
-          ><RouterLink :to="mode === 'ubah' ? `/rombel/${idUbah}` : '/rombel'"
+          ><RouterLink :to="mode === 'ubah' ? `/mbg2/rombel/${idUbah}` : '/mbg2/rombel'"
             >Batal</RouterLink
           ></Button
         >

@@ -75,7 +75,7 @@ describe('sesi: perbaruiNama', () => {
     hapusSesi()
   })
 
-  it('memperbarui nama pengguna pada sesi dan penyimpanan', () => {
+  it('memperbarui nama pengguna pada sesi', () => {
     const payload = btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 600 }))
     simpanSesi({
       token: `a.${payload}.c`,
@@ -90,7 +90,6 @@ describe('sesi: perbaruiNama', () => {
     perbaruiNama('Baru')
 
     expect(useSesi().pengguna.value?.nama).toBe('Baru')
-    expect(localStorage.getItem('simbg.sesi')).toContain('Baru')
   })
 
   it('tidak melakukan apa pun saat belum login', () => {

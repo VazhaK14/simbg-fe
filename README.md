@@ -1,6 +1,6 @@
 # SIMBG Frontend
 
-Frontend SIMBG berbasis Vue 3 dan TypeScript. Repository ini memuat halaman beranda, modul Sekolah, Rombongan Belajar (Rombel), Penerima Manfaat, Design System, serta satu contoh modul MBG4. Backend berjalan terpisah.
+Frontend SIMBG berbasis Vue 3 dan TypeScript. Repository ini memuat halaman beranda, modul Sekolah, Rombongan Belajar (Rombel), Penerima Manfaat, Design System, serta beranda operasional MBG4. Backend berjalan terpisah.
 
 Dibuat untuk Tugas Individu APAP (CSIM603026), Fasilkom UI, NPM 2406496422. Backend MBG2 berada di repository terpisah (`simbg-2406496422-be`).
 
@@ -52,7 +52,7 @@ Semua URL API harus berupa URL HTTP(S), tanpa query atau hash. Jika variabel URL
 | `VITE_MBG1_API_URL`    | `http://localhost:8081` |
 | `VITE_MBG2_API_URL`    | `http://localhost:8082` |
 | `VITE_MBG3_API_URL`    | `http://localhost:8083` |
-| `VITE_MBG4_API_URL`    | `http://localhost:8084` |
+| `VITE_MBG4_API_URL`    | `http://localhost:8084/api` |
 | `VITE_MBG5_API_URL`    | `http://localhost:8085` |
 | `VITE_PROFILE_API_URL` | `http://localhost:8080/api` |
 | `BASE_URL`             | `/`                     |
@@ -168,9 +168,16 @@ Folder yang berawalan `src/components/ui/` berisi komponen dasar; `src/component
 
 ## Route dan Fitur
 
+`/` adalah portal publik. Untuk mengakses `/mbg4`, jalankan Profile dan MBG4 lalu masuk dengan akun Profile. Konfigurasi menu tiap modul ada di `module.ts`. Tambahkan rute anak melalui ekspor default `routes.ts` di direktori modul agar router memasangnya di layout modul. Logo BGN berasal dari [aset resmi Badan Gizi Nasional](https://www.bgn.go.id/logo-bgn.png).
+
 | Route                          | Kegunaan                                 |
 | ------------------------------ | ---------------------------------------- |
-| `/`                            | Beranda dan ringkasan                    |
+| `/`                            | Landing page publik dan katalog modul   |
+| `/login`                       | Masuk melalui service Profile            |
+| `/mbg2`                        | Beranda Sekolah dan Penerima Manfaat      |
+| `/mbg4`                        | Ringkasan Pengadaan dan Persediaan       |
+| `/mbg4/persediaan/masa-simpan`  | Daftar prioritas masa simpan              |
+| `/mbg4/pemakaian?status=DRAFT`  | Daftar pemakaian berfilter DRAFT          |
 | `/sekolah`                     | Daftar sekolah                           |
 | `/sekolah/create`              | Tambah sekolah                           |
 | `/sekolah/:id`                 | Detail sekolah dan rombel                |
@@ -197,11 +204,13 @@ Folder yang berawalan `src/components/ui/` berisi komponen dasar; `src/component
 | `/ds`                          | Galeri Design System                     |
 | Route lain                     | Halaman tidak ditemukan                  |
 
+Route MBG2 lama pada tabel diteruskan ke URL dengan awalan `/mbg2`.
+
 ## Autentikasi dan Akun (Profile)
 
-Modul `src/modules/profile/` memuat login dan manajemen akun. Login memanggil `POST /auth/login` pada layanan Profile, lalu token dan data pengguna disimpan di `localStorage` (kunci `simbg.sesi`). Klien HTTP mengirim token sebagai header `Authorization: Bearer`. Token yang sudah kedaluwarsa atau ditolak server (401) menghapus sesi. Respons `PUT /akun/{id}` berupa daftar berisi satu akun tanpa `status`, `email`, dan `telepon`, sedangkan `DELETE /akun/{id}` berupa daftar kosong. Klien di `api/akun.ts` menyesuaikan keduanya. Mengubah role ke Kepala SPPG, Ahli Gizi, atau Petugas SPPG ditolak backend jika akun belum punya dapur (Operator Sekolah butuh sekolah), dan pesannya ditampilkan pada form.
+Login memakai `src/shared/auth/session.ts`: `POST /auth/login` pada layanan Profile, lalu token disimpan di `sessionStorage` dan data pengguna dipulihkan lewat `GET /auth/me`. Klien HTTP mengirim token sebagai header `Authorization: Bearer`. Token yang sudah kedaluwarsa atau ditolak server (401) menghapus sesi dan mengarahkan pengguna ke halaman login. Modul `src/modules/profile/` memuat halaman profil dan manajemen akun, serta `session.ts` sebagai lapisan tipis di atas sesi bersama tersebut. Respons `PUT /akun/{id}` berupa daftar berisi satu akun tanpa `status`, `email`, dan `telepon`, sedangkan `DELETE /akun/{id}` berupa daftar kosong. Klien di `api/akun.ts` menyesuaikan keduanya. Mengubah role ke Kepala SPPG, Ahli Gizi, atau Petugas SPPG ditolak backend jika akun belum punya dapur (Operator Sekolah butuh sekolah), dan pesannya ditampilkan pada form.
 
-Route dapat dibatasi lewat `meta` pada `src/router/index.ts`: `roles` (hanya role tertentu, selain itu diarahkan ke `/403`), `requiresAuth`, dan `guestOnly`. Halaman MBG2 yang sudah ada belum mewajibkan login. Menu **Akun** hanya muncul di navbar untuk role ADMIN. Halaman `/profil` dapat dibuka semua pengguna yang sudah login, dan navbar menampilkan chip nama dan role, tombol Profil, serta tombol Keluar. Titik pindah navbar ke menu hamburger berada di lebar 1100px.
+Route dapat dibatasi lewat `meta` pada `src/router/index.ts` dan `src/modules/*/routes.ts`: `roles` (hanya role tertentu, selain itu diarahkan ke `/403`) dan `requiresAuth` (cukup sudah login). Halaman MBG2 dibatasi per role memakai daftar di `src/modules/mbg2/utils/akses.ts`, dan menu modul memakai daftar yang sama. Halaman `/profil` dapat dibuka semua pengguna yang sudah login, sedangkan menu **Akun** hanya muncul untuk role ADMIN.
 
 ## Endpoint MBG2
 
