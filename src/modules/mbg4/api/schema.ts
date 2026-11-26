@@ -27,6 +27,8 @@ export const homeSummarySchema = z
   .nullish()
   .transform((items) => homeMetrics.parse(items?.[0] ?? {}))
 
+const statusMasaSimpanSchema = z.enum(['AMAN', 'MENDEKATI_KEDALUWARSA', 'KEDALUWARSA', 'HABIS'])
+
 export const masaSimpanSchema = z.array(
   z.object({
     batchId: z.string(),
@@ -37,7 +39,7 @@ export const masaSimpanSchema = z.array(
     tanggalKedaluwarsa: z.iso.date(),
     sisaHari: z.number().int(),
     stokTersedia: z.number(),
-    statusMasaSimpan: z.enum(['AMAN', 'MENDEKATI_KEDALUWARSA', 'KEDALUWARSA', 'HABIS']),
+    statusMasaSimpan: statusMasaSimpanSchema,
   }),
 )
 
@@ -103,6 +105,14 @@ const pemasokSchema = itemSchema.extend({
 export const daftarPemasokSchema = pemasokSchema.array()
 export const hasilTambahPemasokSchema = z.tuple([pemasokSchema]).transform(([pemasok]) => pemasok)
 
+const statusPesananSchema = z.enum([
+  'DIPESAN',
+  'SEBAGIAN_DITERIMA',
+  'SELESAI',
+  'DITUTUP',
+  'DIBATALKAN',
+])
+
 export const detailPemasokSchema = z
   .tuple([
     z.object({
@@ -113,7 +123,7 @@ export const detailPemasokSchema = z
           dapur: z.object({ nama: z.string() }),
           tanggalPesan: z.iso.date(),
           totalPesanan: z.number(),
-          status: z.enum(['DIPESAN', 'SEBAGIAN_DITERIMA', 'SELESAI', 'DITUTUP', 'DIBATALKAN']),
+          status: statusPesananSchema,
         }),
       ),
     }),
@@ -137,3 +147,95 @@ export const pemasokFormSchema = z.object({
 export type Pemasok = z.infer<typeof pemasokSchema>
 export type PemasokFormValues = z.input<typeof pemasokFormSchema>
 export type PemasokPayload = z.output<typeof pemasokFormSchema>
+
+const bahanIdentitasSchema = itemSchema.extend({ satuan: z.string() })
+const tanggalWaktuLokal = z.iso.datetime({ local: true, offset: true })
+const penerimaanSchema = z.object({
+  id: z.string(),
+  pesananId: z.string(),
+  namaPemasok: z.string(),
+  namaDapur: z.string(),
+  tanggalTerima: tanggalWaktuLokal,
+  nomorDokumen: z.string().nullish(),
+  catatan: z.string().nullish(),
+  jumlahJenisDiterima: z.number().int().nonnegative(),
+})
+
+export const daftarPenerimaanSchema = penerimaanSchema.array()
+export const hasilCatatPenerimaanSchema = z.tuple([penerimaanSchema]).transform(([hasil]) => hasil)
+
+export const detailPenerimaanSchema = z
+  .tuple([
+    z.object({
+      penerimaan: penerimaanSchema,
+      detailPenerimaan: z.array(
+        z.object({
+          id: z.string(),
+          bahanBaku: bahanIdentitasSchema,
+          jumlahDiterima: z.number(),
+          jumlahDitolak: z.number(),
+          alasanPenolakan: z.string().nullish(),
+          kodeBatch: z.string().nullish(),
+          tanggalKadaluarsa: z.iso.date().nullish(),
+          batchId: z.string().nullish(),
+        }),
+      ),
+    }),
+  ])
+  .transform(([detail]) => detail)
+
+const pesananPenerimaanSchema = z.object({
+  id: z.string(),
+  pemasok: itemSchema,
+  dapur: itemSchema,
+  tanggalPesan: z.iso.date(),
+  status: statusPesananSchema,
+})
+
+export const pilihanPesananSchema = pesananPenerimaanSchema.array()
+export const pesananUntukPenerimaanSchema = z
+  .tuple([
+    z.object({
+      pesanan: pesananPenerimaanSchema,
+      detailPesanan: z.array(
+        z.object({
+          id: z.string(),
+          bahanBaku: bahanIdentitasSchema,
+          jumlahDipesan: z.number(),
+          jumlahDiterima: z.number(),
+          sisaJumlah: z.number(),
+        }),
+      ),
+    }),
+  ])
+  .transform(([detail]) => detail)
+
+export const detailPersediaanSchema = z
+  .tuple([
+    z.object({
+      persediaan: z.object({
+        dapurId: z.string(),
+        bahanBakuId: z.string(),
+        namaDapur: z.string(),
+        namaBahan: z.string(),
+        satuan: z.string(),
+        totalStokTersedia: z.number(),
+        stokMinimum: z.number(),
+        kondisiStok: z.enum(['AMAN', 'STOK_RENDAH']),
+      }),
+      batch: z.array(
+        z.object({
+          id: z.string(),
+          kodeBatch: z.string(),
+          tanggalMasuk: tanggalWaktuLokal,
+          tanggalKadaluarsa: z.iso.date(),
+          stokAwal: z.number(),
+          stokTersedia: z.number(),
+          statusMasaSimpan: statusMasaSimpanSchema,
+        }),
+      ),
+    }),
+  ])
+  .transform(([detail]) => detail)
+
+export type PesananUntukPenerimaan = z.output<typeof pesananUntukPenerimaanSchema>

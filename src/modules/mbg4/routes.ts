@@ -1,12 +1,13 @@
 import type { Component } from 'vue'
 import type { RouteRecordRaw } from 'vue-router'
-import { mbg4Features, pemasokWriteRoles, type Mbg4Feature } from './module'
+import { mbg4Features, pemasokWriteRoles, penerimaanWriteRoles, type Mbg4Feature } from './module'
 
 const pages: Partial<Record<Mbg4Feature, () => Promise<{ default: Component }>>> = {
   home: () => import('./views/HomeView.vue'),
   dapur: () => import('./views/DapurView.vue'),
   bahan: () => import('./views/BahanBakuView.vue'),
   pemasok: () => import('./views/PemasokView.vue'),
+  penerimaan: () => import('./views/PenerimaanView.vue'),
   masaSimpan: () => import('./views/MasaSimpanView.vue'),
   pemakaian: () => import('./views/PemakaianView.vue'),
 }
@@ -53,6 +54,26 @@ mbg4Routes.push(
     component: pemasokForm,
     props: true,
     meta: { pageTitle: 'Ubah Pemasok', roles: pemasokWriteRoles },
+  },
+  {
+    path: 'penerimaan/catat',
+    name: 'mbg4-penerimaan-catat',
+    component: () => import('./views/CatatPenerimaanView.vue'),
+    meta: { pageTitle: 'Catat Penerimaan Barang', roles: penerimaanWriteRoles },
+  },
+  {
+    path: 'penerimaan/:id',
+    name: 'mbg4-penerimaan-detail',
+    component: () => import('./views/PenerimaanDetailView.vue'),
+    props: true,
+    meta: { pageTitle: 'Detail Penerimaan Barang', roles: mbg4Features.penerimaan.roles },
+  },
+  {
+    path: 'persediaan/:dapurId/:bahanId',
+    name: 'mbg4-persediaan-detail',
+    component: () => import('./views/PersediaanDetailView.vue'),
+    props: true,
+    meta: { pageTitle: 'Detail Persediaan', roles: mbg4Features.persediaan.roles },
   },
 )
 

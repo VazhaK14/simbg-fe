@@ -9,7 +9,11 @@ import {
   daftarDapurSchema,
   daftarBahanBakuSchema,
   daftarPemasokSchema,
+  daftarPenerimaanSchema,
   detailPemasokSchema,
+  detailPenerimaanSchema,
+  detailPersediaanSchema,
+  hasilCatatPenerimaanSchema,
   hasilSinkronisasiSchema,
   hasilTambahPemasokSchema,
   hasilUbahStokMinimumSchema,
@@ -18,9 +22,12 @@ import {
   masaSimpanSchema,
   pemakaianSchema,
   type PemasokPayload,
+  pesananUntukPenerimaanSchema,
+  pilihanPesananSchema,
   type statusPemakaianSchema,
   type statusPemasokSchema,
 } from './schema'
+import type { CatatPenerimaanPayload } from '../penerimaanForm'
 
 const request = buatHttp(env.MBG4_BASE_URL)
 
@@ -127,5 +134,64 @@ export function nonaktifkanPemasok(id: string) {
     path: `/pemasok/${encodeURIComponent(id)}/deactivate`,
     method: 'DELETE',
     schema: z.unknown(),
+  })
+}
+
+export interface FilterPenerimaan {
+  pemasokId?: string
+  dapurId?: string
+  tanggalMulai?: string
+  tanggalSelesai?: string
+}
+
+export function fetchPenerimaan(filter: FilterPenerimaan, signal: AbortSignal) {
+  return mbg4Request({
+    path: '/penerimaan',
+    schema: daftarPenerimaanSchema,
+    query: { ...filter },
+    signal,
+  })
+}
+
+export function fetchDetailPenerimaan(id: string, signal: AbortSignal) {
+  return mbg4Request({
+    path: `/penerimaan/${encodeURIComponent(id)}`,
+    schema: detailPenerimaanSchema,
+    signal,
+  })
+}
+
+export async function fetchPilihanPesanan(signal: AbortSignal) {
+  const eligible = ['DIPESAN', 'SEBAGIAN_DITERIMA']
+  const groups = await Promise.all(
+    eligible.map((status) =>
+      mbg4Request({ path: '/pesanan', schema: pilihanPesananSchema, query: { status }, signal }),
+    ),
+  )
+  return groups.flat().filter(({ status }) => eligible.includes(status))
+}
+
+export function fetchPesananUntukPenerimaan(id: string, signal: AbortSignal) {
+  return mbg4Request({
+    path: `/pesanan/${encodeURIComponent(id)}`,
+    schema: pesananUntukPenerimaanSchema,
+    signal,
+  })
+}
+
+export function catatPenerimaan(body: CatatPenerimaanPayload) {
+  return mbg4Request({
+    path: '/penerimaan/create',
+    method: 'POST',
+    schema: hasilCatatPenerimaanSchema,
+    body,
+  })
+}
+
+export function fetchDetailPersediaan(dapurId: string, bahanId: string, signal: AbortSignal) {
+  return mbg4Request({
+    path: `/persediaan/${encodeURIComponent(dapurId)}/${encodeURIComponent(bahanId)}`,
+    schema: detailPersediaanSchema,
+    signal,
   })
 }
