@@ -5,9 +5,15 @@ import { ApiError } from '@/lib/errorHandler'
 import { buatHttp } from '@/shared/api/http'
 
 const storageKey = 'simbg.session'
-const userSchema = z.object({ id: z.string(), nama: z.string(), role: z.string() })
+const userSchema = z.object({
+  id: z.string(),
+  nama: z.string(),
+  role: z.string(),
+  username: z.string().optional(),
+  roleLabel: z.string().optional(),
+})
 const loginSchema = userSchema.extend({ token: z.string().min(1) })
-type User = z.infer<typeof userSchema>
+export type User = z.infer<typeof userSchema>
 
 const user = shallowRef<User>()
 export const sessionUser = readonly(user)
@@ -24,7 +30,7 @@ function expiresAt(token: string) {
     if (!payload) return 0
     const { exp } = z
       .object({ exp: z.number().finite() })
-      .parse(JSON.parse(atob(payload.replaceAll('-', '+').replaceAll('_', '/'))))
+      .parse(JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))))
     return exp * 1000
   } catch {
     return 0
@@ -63,6 +69,17 @@ export function currentToken() {
   return accessToken
 }
 
+export function startSession(token: string, profile: User) {
+  sessionStorage.setItem(storageKey, token)
+  accessToken = token
+  user.value = profile
+  scheduleExpiration(token)
+}
+
+export function renameUser(nama: string) {
+  if (user.value) user.value = { ...user.value, nama }
+}
+
 export async function signIn(username: string, password: string) {
   const { token, ...profile } = await request({
     path: '/auth/login',
@@ -72,10 +89,7 @@ export async function signIn(username: string, password: string) {
   })
   if (expiresAt(token) <= Date.now()) throw new ApiError('Sesi sudah kedaluwarsa.', 401)
 
-  sessionStorage.setItem(storageKey, token)
-  accessToken = token
-  user.value = profile
-  scheduleExpiration(token)
+  startSession(token, profile)
 }
 
 export async function restoreSession() {

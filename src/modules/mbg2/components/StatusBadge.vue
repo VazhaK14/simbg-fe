@@ -2,13 +2,17 @@
 import { Badge } from '@/components/ui/badge'
 import { computed } from 'vue'
 import {
+  kelasKeparahan,
+  kelasStatusInsiden,
+  labelStatusInsiden,
+  labelTingkatKeparahan,
   labelStatusMitra,
   labelStatusPenerima,
   labelStatusRombel,
 } from '@/modules/mbg2/utils/format'
 
 const props = defineProps<{
-  jenis: 'mitra' | 'rombel' | 'penerima'
+  jenis: 'mitra' | 'rombel' | 'penerima' | 'insiden' | 'keparahan'
   nilai: string
 }>()
 
@@ -30,8 +34,27 @@ const peta: Record<string, Record<string, { label: string; kelas: string }>> = {
   },
 }
 
+const peta2: Record<string, Record<string, { label: string; kelas: string }>> = {
+  insiden: Object.fromEntries(
+    Object.entries(labelStatusInsiden).map(([k, v]) => [
+      k,
+      { label: v, kelas: kelasStatusInsiden[k as keyof typeof kelasStatusInsiden] },
+    ]),
+  ),
+  keparahan: Object.fromEntries(
+    Object.entries(labelTingkatKeparahan).map(([k, v]) => [
+      k,
+      { label: v, kelas: kelasKeparahan[k as keyof typeof kelasKeparahan] },
+    ]),
+  ),
+}
+
 const tampil = computed(
-  () => peta[props.jenis]?.[props.nilai] ?? { label: props.nilai, kelas: 'lencana--garis' },
+  () =>
+    (peta[props.jenis] ?? peta2[props.jenis])?.[props.nilai] ?? {
+      label: props.nilai,
+      kelas: 'lencana--garis',
+    },
 )
 </script>
 

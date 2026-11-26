@@ -3,6 +3,7 @@ import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Input } from '@/components/ui/input'
 import { buttonVariants, Button } from '@/components/ui/button'
+import { useAkses, ROLE_KELOLA_ROMBEL } from '@/modules/mbg2/utils/akses'
 
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -14,6 +15,7 @@ import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
 import { escapeHtml, labelStatusRombel, opsi } from '@/modules/mbg2/utils/format'
 import type { RombelRingkasan, StatusRombel } from '@/modules/mbg2/types/api'
 
+const { bisa } = useAkses()
 const semua = ref<RombelRingkasan[]>([])
 const memuat = ref(true)
 const galat = ref('')
@@ -30,16 +32,12 @@ const kolom: KolomTabel<RombelRingkasan>[] = [
     data: (r) => r.id,
     tampil: (r) => `<span class="kode">${escapeHtml(r.id)}</span>`,
   },
-  { judul: 'Rombel', data: (r) => r.namaRombel, tampil: (r) => escapeHtml(r.namaRombel) },
-  { judul: 'Sekolah', data: (r) => r.namaSekolah, tampil: (r) => escapeHtml(r.namaSekolah) },
+  { judul: 'Nama Sekolah', data: (r) => r.namaSekolah, tampil: (r) => escapeHtml(r.namaSekolah) },
+  { judul: 'Nama Rombel', data: (r) => r.namaRombel, tampil: (r) => escapeHtml(r.namaRombel) },
   { judul: 'Tahun Ajaran', data: (r) => r.tahunAjaran },
   { judul: 'Kuota', data: (r) => r.kuotaPenerima, kelas: 'angka' },
-  {
-    judul: 'Terisi',
-    data: (r) => r.jumlahPenerimaTerdaftar,
-    tampil: (r) => `${r.jumlahPenerimaTerdaftar} / ${r.kuotaPenerima}`,
-    kelas: 'angka',
-  },
+  { judul: 'Terpakai', data: (r) => r.jumlahPenerimaTerdaftar, kelas: 'angka' },
+  { judul: 'Sisa Kuota', data: (r) => r.sisaKuota, kelas: 'angka' },
   {
     judul: 'Status',
     data: (r) => r.status,
@@ -96,7 +94,7 @@ onMounted(muat)
       judul="Rombongan Belajar"
       sub="Kelas atau kelompok belajar penerima manfaat di sekolah mitra."
     >
-      <Button as-child variant="default"
+      <Button v-if="bisa(ROLE_KELOLA_ROMBEL)" as-child variant="default"
         ><RouterLink to="/mbg2/rombel/create">Tambah Rombel</RouterLink></Button
       >
     </KepalaHalaman>
@@ -139,6 +137,7 @@ onMounted(muat)
       :urut-kolom="0"
       urut-arah="asc"
       :penyaring="penyaring"
+      nomor
       teks-kosong="Data tidak ditemukan"
       id-uji="tabel-rombel"
     />

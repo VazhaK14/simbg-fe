@@ -1,5 +1,8 @@
 import type {
   Jenjang,
+  JenisInsiden,
+  StatusInsiden,
+  TingkatKeparahan,
   JenisKelamin,
   KondisiKhusus,
   StatusMitra,
@@ -42,6 +45,38 @@ export const labelKondisiKhusus: Record<KondisiKhusus, string> = {
   DIET_KHUSUS: 'Diet Khusus',
   DISABILITAS: 'Disabilitas',
   LAINNYA: 'Lainnya',
+}
+
+export const labelJenisInsiden: Record<JenisInsiden, string> = {
+  KERACUNAN: 'Keracunan',
+  ALERGI: 'Alergi',
+  KONTAMINASI: 'Kontaminasi',
+  BENDA_ASING: 'Benda Asing',
+  LAINNYA: 'Lainnya',
+}
+
+export const labelTingkatKeparahan: Record<TingkatKeparahan, string> = {
+  RINGAN: 'Ringan',
+  SEDANG: 'Sedang',
+  BERAT: 'Berat',
+}
+
+export const labelStatusInsiden: Record<StatusInsiden, string> = {
+  DILAPORKAN: 'Dilaporkan',
+  DITINJAU: 'Ditinjau',
+  SELESAI: 'Selesai',
+}
+
+export const kelasKeparahan: Record<TingkatKeparahan, string> = {
+  RINGAN: 'lencana--abu',
+  SEDANG: 'lencana--garis',
+  BERAT: 'lencana--aksen',
+}
+
+export const kelasStatusInsiden: Record<StatusInsiden, string> = {
+  DILAPORKAN: 'lencana--garis',
+  DITINJAU: 'lencana--abu',
+  SELESAI: 'lencana--penuh',
 }
 
 export function opsi<T extends string>(label: Record<T, string>): { nilai: T; label: string }[] {

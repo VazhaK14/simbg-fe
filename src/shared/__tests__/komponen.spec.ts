@@ -44,7 +44,9 @@ describe('ModalKonfirmasi', () => {
       props: { tampil: true, judul: 'Judul', pesan: 'Pesan', memproses: true },
       global: { stubs: dialogStubs },
     })
-    wrapper.findAll('button').forEach((tombol) => expect(tombol.attributes('disabled')).toBeDefined())
+    wrapper
+      .findAll('button')
+      .forEach((tombol) => expect(tombol.attributes('disabled')).toBeDefined())
   })
 })
 
