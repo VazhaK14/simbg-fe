@@ -19,6 +19,7 @@ import type {
   statistikInsidenSchema,
   homeSchema,
   sekolahRingkasanSchema,
+  opsiOperatorSchema,
   rombelRingkasanSchema,
   sekolahDetailSchema,
   penerimaRingkasanSchema,
@@ -50,6 +51,7 @@ export type PengirimanTersedia = z.infer<typeof pengirimanTersediaSchema>
 export type StatistikInsiden = z.infer<typeof statistikInsidenSchema>
 export type Home = z.infer<typeof homeSchema>
 export type SekolahRingkasan = z.infer<typeof sekolahRingkasanSchema>
+export type OpsiOperator = z.infer<typeof opsiOperatorSchema>
 export type RombelRingkasan = z.infer<typeof rombelRingkasanSchema>
 export type SekolahDetail = z.infer<typeof sekolahDetailSchema>
 export type PenerimaRingkasan = z.infer<typeof penerimaRingkasanSchema>
@@ -73,6 +75,7 @@ export interface SekolahForm {
   namaKepalaSekolah: string
   teleponSekolah: string
   tanggalBergabung: string
+  operatorSekolahId: string
 }
 
 export interface RombelForm {

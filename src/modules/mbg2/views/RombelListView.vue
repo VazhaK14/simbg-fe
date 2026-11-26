@@ -32,16 +32,12 @@ const kolom: KolomTabel<RombelRingkasan>[] = [
     data: (r) => r.id,
     tampil: (r) => `<span class="kode">${escapeHtml(r.id)}</span>`,
   },
-  { judul: 'Rombel', data: (r) => r.namaRombel, tampil: (r) => escapeHtml(r.namaRombel) },
-  { judul: 'Sekolah', data: (r) => r.namaSekolah, tampil: (r) => escapeHtml(r.namaSekolah) },
+  { judul: 'Nama Sekolah', data: (r) => r.namaSekolah, tampil: (r) => escapeHtml(r.namaSekolah) },
+  { judul: 'Nama Rombel', data: (r) => r.namaRombel, tampil: (r) => escapeHtml(r.namaRombel) },
   { judul: 'Tahun Ajaran', data: (r) => r.tahunAjaran },
   { judul: 'Kuota', data: (r) => r.kuotaPenerima, kelas: 'angka' },
-  {
-    judul: 'Terisi',
-    data: (r) => r.jumlahPenerimaTerdaftar,
-    tampil: (r) => `${r.jumlahPenerimaTerdaftar} / ${r.kuotaPenerima}`,
-    kelas: 'angka',
-  },
+  { judul: 'Terpakai', data: (r) => r.jumlahPenerimaTerdaftar, kelas: 'angka' },
+  { judul: 'Sisa Kuota', data: (r) => r.sisaKuota, kelas: 'angka' },
   {
     judul: 'Status',
     data: (r) => r.status,
@@ -141,6 +137,7 @@ onMounted(muat)
       :urut-kolom="0"
       urut-arah="asc"
       :penyaring="penyaring"
+      nomor
       teks-kosong="Data tidak ditemukan"
       id-uji="tabel-rombel"
     />

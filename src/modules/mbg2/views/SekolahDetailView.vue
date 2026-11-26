@@ -142,6 +142,10 @@ onMounted(muat)
           </dd>
         </div>
         <div class="pasangan__item">
+          <dt>Operator Sekolah</dt>
+          <dd data-uji="operator-sekolah">{{ data.namaOperator || '-' }}</dd>
+        </div>
+        <div class="pasangan__item">
           <dt>Tanggal Bergabung</dt>
           <dd>{{ formatDate(data.tanggalBergabung) }}</dd>
         </div>

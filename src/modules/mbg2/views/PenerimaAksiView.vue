@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Spinner } from '@/components/ui/spinner'
 import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 
@@ -18,6 +19,7 @@ import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
 import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
 import ModalFeedback from '@/components/elements/ModalFeedback.vue'
 import StatusBadge from '@/modules/mbg2/components/StatusBadge.vue'
+import { useSesi } from '@/modules/profile/session'
 import type { PenerimaDetail } from '@/modules/mbg2/types/api'
 
 import type { AksiPenerima } from '../types/routes'
@@ -58,6 +60,7 @@ const konfigurasi: Record<
 
 const props = defineProps<{ id: string; aksi: AksiPenerima }>()
 const router = useRouter()
+const { pengguna } = useSesi()
 
 const id = computed(() => props.id)
 const aksi = computed(() => props.aksi)
@@ -139,13 +142,42 @@ onMounted(muatAwal)
     />
 
     <form v-else-if="data" class="formulir" novalidate @submit.prevent="kirim">
-      <div class="pesan-info">
-        <strong>{{ data.nama }}</strong> · NISN {{ data.nisn }} · {{ data.namaSekolah }} ·
-        <StatusBadge jenis="penerima" :nilai="data.status" />
-      </div>
+      <dl class="pasangan" data-uji="info-penerima">
+        <div class="pasangan__item">
+          <dt>ID</dt>
+          <dd class="kode">{{ data.id }}</dd>
+        </div>
+        <div class="pasangan__item">
+          <dt>Nama</dt>
+          <dd>{{ data.nama }}</dd>
+        </div>
+        <div class="pasangan__item">
+          <dt>NISN</dt>
+          <dd class="kode">{{ data.nisn }}</dd>
+        </div>
+        <div class="pasangan__item">
+          <dt>Rombel/Sekolah</dt>
+          <dd>{{ data.namaRombel }} / {{ data.namaSekolah }}</dd>
+        </div>
+        <div class="pasangan__item">
+          <dt>Status</dt>
+          <dd><StatusBadge jenis="penerima" :nilai="data.status" /></dd>
+        </div>
+      </dl>
       <p v-if="galatKirim" class="pesan-galat" role="alert" data-uji="galat-form">
         {{ galatKirim }}
       </p>
+
+      <div v-if="aksi === 'verifikasi'" class="bidang">
+        <Label for="verifikator">Nama verifikator</Label>
+        <Input
+          id="verifikator"
+          :model-value="pengguna?.nama ?? ''"
+          readonly
+          disabled
+          data-uji="verifikator"
+        />
+      </div>
 
       <div class="bidang">
         <Label for="teks">{{ tampilan.label }}</Label>
