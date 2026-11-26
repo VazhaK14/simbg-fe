@@ -4,6 +4,8 @@ import { mbg4Features, type Mbg4Feature } from './module'
 
 const pages: Partial<Record<Mbg4Feature, () => Promise<{ default: Component }>>> = {
   home: () => import('./views/HomeView.vue'),
+  dapur: () => import('./views/DapurView.vue'),
+  bahan: () => import('./views/BahanBakuView.vue'),
   masaSimpan: () => import('./views/MasaSimpanView.vue'),
   pemakaian: () => import('./views/PemakaianView.vue'),
 }

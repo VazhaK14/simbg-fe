@@ -54,3 +54,39 @@ export const pemakaianSchema = z.array(
     namaPembuat: z.string(),
   }),
 )
+
+export const daftarDapurSchema = itemSchema
+  .extend({
+    lokasi: z.string(),
+    status: z.enum(['AKTIF', 'TIDAK_AKTIF']),
+    updatedAt: z.iso.datetime({ local: true, offset: true }).nullish(),
+  })
+  .array()
+
+export const statusBahanBakuSchema = z.enum(['AKTIF', 'NONAKTIF'])
+
+export const stokMinimumSchema = z.number().nonnegative()
+
+const bahanBakuSchema = itemSchema.extend({
+  kategori: z.string(),
+  satuan: z.string().min(1),
+  status: statusBahanBakuSchema,
+  stokMinimum: stokMinimumSchema,
+})
+
+export const daftarBahanBakuSchema = bahanBakuSchema.array()
+
+export const hasilUbahStokMinimumSchema = z.tuple([bahanBakuSchema]).transform(([bahan]) => bahan)
+
+export const hasilSinkronisasiSchema = z
+  .tuple([
+    z.object({
+      jumlahDitambahkan: z.number().int().nonnegative(),
+      jumlahDiperbarui: z.number().int().nonnegative(),
+      waktuSinkron: z.iso.datetime({ offset: true }),
+    }),
+  ])
+  .transform(([hasil]) => hasil)
+
+export type BahanBaku = z.infer<typeof bahanBakuSchema>
+export type HasilSinkronisasi = z.infer<typeof hasilSinkronisasiSchema>

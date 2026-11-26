@@ -15,6 +15,14 @@ import type { ModuleDefinition } from '../types'
 
 const operations = ['ADMIN', 'KOORDINATOR_BGN', 'KEPALA_SPPG', 'PETUGAS_SPPG']
 const stockRead = [...operations, 'AHLI_GIZI']
+const masterDataPermissions = {
+  sinkron: ['ADMIN'],
+  ubahStokMinimum: ['ADMIN', 'KEPALA_SPPG'],
+}
+
+export function canManageMasterData(action: keyof typeof masterDataPermissions, role?: string) {
+  return role !== undefined && masterDataPermissions[action].includes(role)
+}
 
 export const mbg4Features = {
   home: { path: '', label: 'Beranda', icon: LayoutDashboard, roles: operations },

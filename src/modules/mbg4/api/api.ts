@@ -6,6 +6,11 @@ import { currentToken, expireSession } from '@/shared/auth/session'
 import { MODULE_API_PATH } from '../const'
 import {
   daftarSchema,
+  daftarDapurSchema,
+  daftarBahanBakuSchema,
+  hasilSinkronisasiSchema,
+  hasilUbahStokMinimumSchema,
+  type statusBahanBakuSchema,
   homeSummarySchema,
   masaSimpanSchema,
   pemakaianSchema,
@@ -42,4 +47,39 @@ export function fetchPemakaian(
   signal: AbortSignal,
 ) {
   return mbg4Request({ path: '/pemakaian', schema: pemakaianSchema, query: { status }, signal })
+}
+
+export function fetchDapur(signal: AbortSignal) {
+  return mbg4Request({ path: '/dapur', schema: daftarDapurSchema, signal })
+}
+
+export interface FilterBahanBaku {
+  kategori?: string
+  status?: z.infer<typeof statusBahanBakuSchema>
+}
+
+export function fetchBahanBaku(filter: FilterBahanBaku, signal: AbortSignal) {
+  return mbg4Request({
+    path: '/bahan',
+    schema: daftarBahanBakuSchema,
+    query: { ...filter },
+    signal,
+  })
+}
+
+export function sinkronkanDapur() {
+  return mbg4Request({ path: '/dapur/sinkron', method: 'POST', schema: hasilSinkronisasiSchema })
+}
+
+export function sinkronkanBahanBaku() {
+  return mbg4Request({ path: '/bahan/sinkron', method: 'POST', schema: hasilSinkronisasiSchema })
+}
+
+export function updateStokMinimum(id: string, stokMinimum: number) {
+  return mbg4Request({
+    path: `/bahan/${encodeURIComponent(id)}/stok-minimum`,
+    method: 'PUT',
+    body: { stokMinimum },
+    schema: hasilUbahStokMinimumSchema,
+  })
 }
