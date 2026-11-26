@@ -30,7 +30,7 @@ const kolom: KolomTabel<RombelRingkasan>[] = [
   {
     judul: 'ID',
     data: (r) => r.id,
-    tampil: (r) => `<span class="kode">${escapeHtml(r.id)}</span>`,
+    tampil: (r) => `<span class="font-mono text-[0.8125rem]">${escapeHtml(r.id)}</span>`,
   },
   { judul: 'Nama Sekolah', data: (r) => r.namaSekolah, tampil: (r) => escapeHtml(r.namaSekolah) },
   { judul: 'Nama Rombel', data: (r) => r.namaRombel, tampil: (r) => escapeHtml(r.namaRombel) },
@@ -100,7 +100,7 @@ onMounted(muat)
     </KepalaHalaman>
 
     <div class="alat">
-      <div class="bidang">
+      <div class="grid min-w-0 content-start gap-2.5">
         <Label for="filter-status">Status</Label>
         <NativeSelect id="filter-status" v-model="filter.status">
           <option value="">Semua status</option>
@@ -109,11 +109,11 @@ onMounted(muat)
           </option>
         </NativeSelect>
       </div>
-      <div class="bidang">
+      <div class="grid min-w-0 content-start gap-2.5">
         <Label for="kuota-min">Kuota minimum</Label>
         <Input id="kuota-min" v-model="filter.kuotaMin" type="number" min="0" placeholder="0" />
       </div>
-      <div class="bidang">
+      <div class="grid min-w-0 content-start gap-2.5">
         <Label for="kuota-maks">Kuota maksimum</Label>
         <Input
           id="kuota-maks"

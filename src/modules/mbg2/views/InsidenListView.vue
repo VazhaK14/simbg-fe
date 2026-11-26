@@ -46,7 +46,7 @@ const kolom: KolomTabel<InsidenRingkasan>[] = [
   {
     judul: 'ID',
     data: (i) => i.id,
-    tampil: (i) => `<span class="kode">${escapeHtml(i.id)}</span>`,
+    tampil: (i) => `<span class="font-mono text-[0.8125rem]">${escapeHtml(i.id)}</span>`,
   },
   { judul: 'Sekolah', data: (i) => i.namaSekolah, tampil: (i) => escapeHtml(i.namaSekolah) },
   {
@@ -117,7 +117,7 @@ onMounted(muat)
     </KepalaHalaman>
 
     <form class="alat" novalidate @submit.prevent="muat">
-      <div class="bidang">
+      <div class="grid min-w-0 content-start gap-2.5">
         <Label for="filter-status">Status</Label>
         <NativeSelect id="filter-status" v-model="filter.status" @change="muat">
           <option value="">Semua status</option>
@@ -126,7 +126,7 @@ onMounted(muat)
           </option>
         </NativeSelect>
       </div>
-      <div class="bidang">
+      <div class="grid min-w-0 content-start gap-2.5">
         <Label for="filter-jenis">Jenis</Label>
         <NativeSelect id="filter-jenis" v-model="filter.jenis" @change="muat">
           <option value="">Semua jenis</option>
@@ -135,7 +135,7 @@ onMounted(muat)
           </option>
         </NativeSelect>
       </div>
-      <div class="bidang">
+      <div class="grid min-w-0 content-start gap-2.5">
         <Label for="filter-keparahan">Tingkat keparahan</Label>
         <NativeSelect id="filter-keparahan" v-model="filter.tingkatKeparahan" @change="muat">
           <option value="">Semua tingkat</option>

@@ -135,7 +135,9 @@ onMounted(muat)
         :judul="`Insiden ${labelJenisInsiden[data.jenis]}`"
         :sub="`${data.id} · ${data.namaSekolah}`"
       >
-        <Button as-child variant="outline"><RouterLink to="/mbg2/insiden">Kembali</RouterLink></Button>
+        <Button as-child variant="outline"
+          ><RouterLink to="/mbg2/insiden">Kembali</RouterLink></Button
+        >
         <Button
           v-if="bisaAksi && data.status === 'DILAPORKAN'"
           type="button"
@@ -211,7 +213,7 @@ onMounted(muat)
         </div>
       </dl>
 
-      <h2 class="jarak-atas kartu__judul">Pengiriman &amp; Menu</h2>
+      <h2 class="mt-8! mb-4!">Pengiriman &amp; Menu</h2>
       <dl class="pasangan" data-uji="blok-pengiriman">
         <div class="pasangan__item">
           <dt>ID Pengiriman</dt>
@@ -232,37 +234,35 @@ onMounted(muat)
       </dl>
 
       <template v-if="data.jenis === 'ALERGI'">
-        <h2 class="jarak-atas kartu__judul">Penerima dengan Alergi Makanan</h2>
+        <h2 class="mt-8! mb-4!">Penerima dengan Alergi Makanan</h2>
         <KeadaanLayar
           v-if="data.penerimaAlergi.length === 0"
           jenis="kosong"
           judul="Tidak ada penerima aktif dengan alergi makanan"
         />
-        <div v-else class="tabel-bungkus">
-          <Table class="tabel" data-uji="tabel-alergi">
-            <TableHeader>
-              <TableRow>
-                <TableHead scope="col">ID</TableHead>
-                <TableHead scope="col">Nama</TableHead>
-                <TableHead scope="col">Rombel</TableHead>
-                <TableHead scope="col">Keterangan</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow v-for="p in data.penerimaAlergi" :key="p.id">
-                <TableCell>
-                  <RouterLink :to="`/mbg2/penerima/${p.id}`">{{ p.id }}</RouterLink>
-                </TableCell>
-                <TableCell>{{ p.nama }}</TableCell>
-                <TableCell>{{ p.namaRombel }}</TableCell>
-                <TableCell>{{ atauStrip(p.keterangan) }}</TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </div>
+        <Table v-else data-uji="tabel-alergi">
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col">ID</TableHead>
+              <TableHead scope="col">Nama</TableHead>
+              <TableHead scope="col">Rombel</TableHead>
+              <TableHead scope="col">Keterangan</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="p in data.penerimaAlergi" :key="p.id">
+              <TableCell>
+                <RouterLink :to="`/mbg2/penerima/${p.id}`">{{ p.id }}</RouterLink>
+              </TableCell>
+              <TableCell>{{ p.nama }}</TableCell>
+              <TableCell>{{ p.namaRombel }}</TableCell>
+              <TableCell>{{ atauStrip(p.keterangan) }}</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
       </template>
 
-      <h2 class="jarak-atas kartu__judul">Riwayat Status</h2>
+      <h2 class="mt-8! mb-4!">Riwayat Status</h2>
       <KeadaanLayar v-if="data.riwayat.length === 0" jenis="kosong" judul="Belum ada riwayat" />
       <ol v-else class="garis-waktu" data-uji="riwayat">
         <li v-for="r in data.riwayat" :key="r.id" class="garis-waktu__item">
@@ -295,11 +295,15 @@ onMounted(muat)
               lagi.</DialogDescription
             >
           </DialogHeader>
-          <div class="bidang">
+          <div class="grid min-w-0 content-start gap-2.5">
             <Label for="tindak-lanjut">Tindak lanjut</Label>
             <Textarea id="tindak-lanjut" v-model="tindakLanjut" rows="4" maxlength="1000" />
-            <span class="bidang__catatan">{{ tindakLanjut.length }} / 1000</span>
-            <span v-if="galatSelesai" class="pesan-galat" role="alert">{{ galatSelesai }}</span>
+            <span class="text-[0.8125rem] text-muted-foreground"
+              >{{ tindakLanjut.length }} / 1000</span
+            >
+            <p v-if="galatSelesai" class="text-sm text-destructive" role="alert">
+              {{ galatSelesai }}
+            </p>
           </div>
           <DialogFooter>
             <Button

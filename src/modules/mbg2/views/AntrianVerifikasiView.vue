@@ -61,7 +61,9 @@ onMounted(muat)
       judul="Antrian Verifikasi"
       sub="Pengajuan yang menunggu verifikasi, dari yang paling lama. Pengajuan otomatis ditolak setelah melewati batas hari."
     >
-      <Button as-child variant="outline"><RouterLink to="/mbg2/penerima">Kembali</RouterLink></Button>
+      <Button as-child variant="outline"
+        ><RouterLink to="/mbg2/penerima">Kembali</RouterLink></Button
+      >
     </KepalaHalaman>
 
     <KeadaanLayar v-if="memuat" jenis="memuat" />
@@ -74,39 +76,37 @@ onMounted(muat)
       judul="Antrian kosong"
       pesan="Tidak ada pengajuan yang menunggu verifikasi."
     />
-    <div v-else class="tabel-bungkus">
-      <Table class="tabel" data-uji="tabel-antrian">
-        <TableHeader>
-          <TableRow>
-            <TableHead scope="col">Nomor</TableHead>
-            <TableHead scope="col">ID</TableHead>
-            <TableHead scope="col">Nama</TableHead>
-            <TableHead scope="col">Sekolah/Rombel</TableHead>
-            <TableHead scope="col">Tanggal Pengajuan</TableHead>
-            <TableHead scope="col">Jumlah Hari Menunggu</TableHead>
-            <TableHead scope="col"></TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          <TableRow v-for="(a, i) in diurut" :key="a.id" :data-tingkat="tingkat(a)">
-            <TableCell class="angka">{{ i + 1 }}</TableCell>
-            <TableCell class="kode">{{ a.id }}</TableCell>
-            <TableCell>{{ a.nama }}</TableCell>
-            <TableCell>{{ a.namaSekolah }} / {{ a.namaRombel }}</TableCell>
-            <TableCell>{{ formatDateTime(a.tanggalPengajuan) }}</TableCell>
-            <TableCell>
-              <Badge class="lencana" :class="kelasLencana[tingkat(a)]">
-                {{ a.hariMenunggu }} dari {{ a.batasHari }} hari
-              </Badge>
-            </TableCell>
-            <TableCell>
-              <Button as-child variant="outline"
-                ><RouterLink :to="`/mbg2/penerima/${a.id}`">Detail</RouterLink></Button
-              >
-            </TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>
-    </div>
+    <Table v-else data-uji="tabel-antrian">
+      <TableHeader>
+        <TableRow>
+          <TableHead scope="col">Nomor</TableHead>
+          <TableHead scope="col">ID</TableHead>
+          <TableHead scope="col">Nama</TableHead>
+          <TableHead scope="col">Sekolah/Rombel</TableHead>
+          <TableHead scope="col">Tanggal Pengajuan</TableHead>
+          <TableHead scope="col">Jumlah Hari Menunggu</TableHead>
+          <TableHead scope="col"></TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow v-for="(a, i) in diurut" :key="a.id" :data-tingkat="tingkat(a)">
+          <TableCell class="text-right tabular-nums">{{ i + 1 }}</TableCell>
+          <TableCell class="font-mono text-[0.8125rem]">{{ a.id }}</TableCell>
+          <TableCell>{{ a.nama }}</TableCell>
+          <TableCell>{{ a.namaSekolah }} / {{ a.namaRombel }}</TableCell>
+          <TableCell>{{ formatDateTime(a.tanggalPengajuan) }}</TableCell>
+          <TableCell>
+            <Badge class="lencana" :class="kelasLencana[tingkat(a)]">
+              {{ a.hariMenunggu }} dari {{ a.batasHari }} hari
+            </Badge>
+          </TableCell>
+          <TableCell>
+            <Button as-child variant="outline"
+              ><RouterLink :to="`/mbg2/penerima/${a.id}`">Detail</RouterLink></Button
+            >
+          </TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
   </section>
 </template>

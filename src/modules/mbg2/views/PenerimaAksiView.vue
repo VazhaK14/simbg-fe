@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Spinner } from '@/components/ui/spinner'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
@@ -132,7 +133,9 @@ onMounted(muatAwal)
 
     <KeadaanLayar v-if="memuat" jenis="memuat" />
     <KeadaanLayar v-else-if="tidakAda" jenis="kosong" judul="Penerima tidak ditemukan">
-      <Button as-child variant="default"><RouterLink to="/mbg2/penerima">Kembali</RouterLink></Button>
+      <Button as-child variant="default"
+        ><RouterLink to="/mbg2/penerima">Kembali</RouterLink></Button
+      >
     </KeadaanLayar>
     <KeadaanLayar
       v-else-if="galatMuat"
@@ -141,11 +144,11 @@ onMounted(muatAwal)
       :pesan="galatMuat"
     />
 
-    <form v-else-if="data" class="formulir" novalidate @submit.prevent="kirim">
+    <form v-else-if="data" class="grid gap-5" novalidate @submit.prevent="kirim">
       <dl class="pasangan" data-uji="info-penerima">
         <div class="pasangan__item">
           <dt>ID</dt>
-          <dd class="kode">{{ data.id }}</dd>
+          <dd class="font-mono text-[0.8125rem]">{{ data.id }}</dd>
         </div>
         <div class="pasangan__item">
           <dt>Nama</dt>
@@ -153,7 +156,7 @@ onMounted(muatAwal)
         </div>
         <div class="pasangan__item">
           <dt>NISN</dt>
-          <dd class="kode">{{ data.nisn }}</dd>
+          <dd class="font-mono text-[0.8125rem]">{{ data.nisn }}</dd>
         </div>
         <div class="pasangan__item">
           <dt>Rombel/Sekolah</dt>
@@ -164,11 +167,11 @@ onMounted(muatAwal)
           <dd><StatusBadge jenis="penerima" :nilai="data.status" /></dd>
         </div>
       </dl>
-      <p v-if="galatKirim" class="pesan-galat" role="alert" data-uji="galat-form">
-        {{ galatKirim }}
-      </p>
+      <Alert v-if="galatKirim" role="alert" data-uji="galat-form" variant="destructive"
+        ><AlertDescription>{{ galatKirim }}</AlertDescription></Alert
+      >
 
-      <div v-if="aksi === 'verifikasi'" class="bidang">
+      <div v-if="aksi === 'verifikasi'" class="grid min-w-0 content-start gap-2.5">
         <Label for="verifikator">Nama verifikator</Label>
         <Input
           id="verifikator"
@@ -179,13 +182,13 @@ onMounted(muatAwal)
         />
       </div>
 
-      <div class="bidang">
+      <div class="grid min-w-0 content-start gap-2.5">
         <Label for="teks">{{ tampilan.label }}</Label>
         <Textarea id="teks" v-model="teks" rows="4"></Textarea>
-        <span v-if="kesalahan.teks" class="pesan-galat">{{ kesalahan.teks }}</span>
+        <p v-if="kesalahan.teks" class="text-sm text-destructive">{{ kesalahan.teks }}</p>
       </div>
 
-      <div class="formulir__aksi">
+      <div class="mt-2 flex flex-wrap justify-end gap-3">
         <Button as-child variant="outline"
           ><RouterLink :to="`/mbg2/penerima/${id}`">Batal</RouterLink></Button
         >

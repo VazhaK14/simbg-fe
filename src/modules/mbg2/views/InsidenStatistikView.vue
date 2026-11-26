@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import {
   Table,
   TableHeader,
@@ -120,24 +121,28 @@ watch(periode, muat)
       judul="Statistik Insiden"
       sub="Jumlah laporan per jenis dan total terdampak per periode."
     >
-      <Button as-child variant="outline"><RouterLink to="/mbg2/insiden">Kembali</RouterLink></Button>
+      <Button as-child variant="outline"
+        ><RouterLink to="/mbg2/insiden">Kembali</RouterLink></Button
+      >
     </KepalaHalaman>
 
     <form class="alat" novalidate @submit.prevent="muat">
-      <div class="bidang">
+      <div class="grid min-w-0 content-start gap-2.5">
         <Label for="periode">Periode</Label>
         <NativeSelect id="periode" v-model="periode">
           <option value="BULANAN">Bulanan</option>
           <option value="KUARTAL">Kuartal</option>
         </NativeSelect>
       </div>
-      <div class="bidang">
+      <div class="grid min-w-0 content-start gap-2.5">
         <Label for="tahun">Tahun</Label>
         <Input id="tahun" v-model.number="tahun" type="number" min="2000" max="2100" />
       </div>
       <Button type="submit" variant="default">Tampilkan</Button>
     </form>
-    <p v-if="kesalahan" class="pesan-galat">{{ kesalahan }}</p>
+    <Alert v-if="kesalahan" variant="destructive"
+      ><AlertDescription>{{ kesalahan }}</AlertDescription></Alert
+    >
 
     <KeadaanLayar v-if="memuat" jenis="memuat" />
     <KeadaanLayar v-else-if="galat" jenis="galat" judul="Statistik gagal dimuat" :pesan="galat">
@@ -145,35 +150,35 @@ watch(periode, muat)
     </KeadaanLayar>
 
     <template v-if="data && !memuat">
-      <Card class="kartu kartu--putih" style="height: 360px">
+      <Card style="height: 360px">
         <canvas ref="kanvas" aria-label="Grafik statistik insiden" role="img"></canvas>
       </Card>
 
-      <h2 class="jarak-atas kartu__judul">Rincian</h2>
-      <div class="tabel-bungkus">
-        <Table class="tabel" data-uji="tabel-statistik-insiden">
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col">{{
-                data.period === 'BULANAN' ? 'Bulan' : 'Kuartal'
-              }}</TableHead>
-              <TableHead v-for="j in data.perJenis" :key="j.jenis" scope="col" class="angka">{{
-                labelJenisInsiden[j.jenis]
-              }}</TableHead>
-              <TableHead scope="col" class="angka">Total Terdampak</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <TableRow v-for="(label, i) in data.labels" :key="label">
-              <TableCell>{{ label }}</TableCell>
-              <TableCell v-for="j in data.perJenis" :key="j.jenis" class="angka">{{
-                j.jumlah[i]
-              }}</TableCell>
-              <TableCell class="angka">{{ data.totalTerdampak[i] }}</TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
-      </div>
+      <h2 class="mt-8! mb-4!">Rincian</h2>
+      <Table data-uji="tabel-statistik-insiden">
+        <TableHeader>
+          <TableRow>
+            <TableHead scope="col">{{ data.period === 'BULANAN' ? 'Bulan' : 'Kuartal' }}</TableHead>
+            <TableHead
+              v-for="j in data.perJenis"
+              :key="j.jenis"
+              scope="col"
+              class="text-right tabular-nums"
+              >{{ labelJenisInsiden[j.jenis] }}</TableHead
+            >
+            <TableHead scope="col" class="text-right tabular-nums">Total Terdampak</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow v-for="(label, i) in data.labels" :key="label">
+            <TableCell>{{ label }}</TableCell>
+            <TableCell v-for="j in data.perJenis" :key="j.jenis" class="text-right tabular-nums">{{
+              j.jumlah[i]
+            }}</TableCell>
+            <TableCell class="text-right tabular-nums">{{ data.totalTerdampak[i] }}</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
     </template>
   </section>
 </template>
