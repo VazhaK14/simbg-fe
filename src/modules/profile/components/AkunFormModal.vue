@@ -15,9 +15,10 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { Spinner } from '@/components/ui/spinner'
 import { getErrorMessage } from '@/lib/errorHandler'
 import { buatAkun, ubahAkun } from '../api/akun'
-import type { Akun, AkunDiubah, FormAkun } from '../types'
+import { ambilOpsiDapur } from '../api/dapur'
+import type { Akun, AkunDiubah, FormAkun, OpsiDapur } from '../types'
 import BidangForm from './BidangForm.vue'
-import { opsiRole, roleDapatDipilih } from '../utils'
+import { opsiRole, roleButuhDapur, roleDapatDipilih } from '../utils'
 
 const props = defineProps<{
   tampil: boolean
@@ -30,10 +31,24 @@ const emit = defineEmits<{
   tersimpan: [akun: Akun | AkunDiubah]
 }>()
 
-const form = reactive<FormAkun>({ username: '', password: '', nama: '', role: '' })
+const form = reactive<FormAkun>({ username: '', password: '', nama: '', role: '', dapurId: '' })
 const kesalahan = reactive<Record<string, string>>({})
 const galatKirim = ref('')
 const mengirim = ref(false)
+const opsiDapur = ref<OpsiDapur[]>([])
+const statusDapur = ref<'belum' | 'memuat' | 'siap' | 'gagal'>('belum')
+
+async function muatDapur() {
+  if (statusDapur.value === 'memuat' || statusDapur.value === 'siap') return
+  statusDapur.value = 'memuat'
+  try {
+    opsiDapur.value = await ambilOpsiDapur()
+    statusDapur.value = 'siap'
+  } catch {
+    opsiDapur.value = []
+    statusDapur.value = 'gagal'
+  }
+}
 
 function isiAwal() {
   for (const k of Object.keys(kesalahan)) delete kesalahan[k]
@@ -45,7 +60,15 @@ function isiAwal() {
     props.mode === 'ubah' && props.akun && roleDapatDipilih.includes(props.akun.role)
       ? props.akun.role
       : ''
+  form.dapurId = ''
 }
+
+watch(
+  () => form.role,
+  (role) => {
+    if (props.tampil && props.mode === 'tambah' && roleButuhDapur(role)) void muatDapur()
+  },
+)
 
 watch(
   () => props.tampil,
@@ -68,6 +91,9 @@ function validasi(): boolean {
   if (!nama) kesalahan.nama = 'Nama wajib diisi.'
   else if (nama.length > 150) kesalahan.nama = 'Nama maksimal 150 karakter.'
   if (!form.role) kesalahan.role = 'Role wajib dipilih.'
+  if (props.mode === 'tambah' && roleButuhDapur(form.role) && !form.dapurId.trim()) {
+    kesalahan.dapurId = 'Dapur wajib dipilih untuk role ini.'
+  }
   return Object.keys(kesalahan).length === 0
 }
 
@@ -83,6 +109,7 @@ async function kirim() {
             password: form.password,
             nama: form.nama.trim(),
             role: form.role,
+            ...(roleButuhDapur(form.role) ? { dapurId: form.dapurId.trim() } : {}),
           })
         : await ubahAkun(props.akun?.id ?? '', { nama: form.nama.trim(), role: form.role })
     emit('tersimpan', hasil)
@@ -165,6 +192,41 @@ async function kirim() {
             <NativeSelect v-bind="atribut" v-model="form.role">
               <option value="">Pilih role</option>
               <option v-for="o in opsiRole" :key="o.nilai" :value="o.nilai">{{ o.label }}</option>
+            </NativeSelect>
+          </template>
+        </BidangForm>
+
+        <BidangForm
+          v-if="mode === 'tambah' && roleButuhDapur(form.role)"
+          id="akun-dapur"
+          label="Dapur"
+          :catatan="
+            statusDapur === 'gagal'
+              ? 'Daftar dapur tidak dapat dimuat. Isi ID dapur secara manual, misalnya DPR0001.'
+              : undefined
+          "
+          :galat="kesalahan.dapurId"
+        >
+          <template #default="{ atribut }">
+            <Input
+              v-if="statusDapur === 'gagal'"
+              v-bind="atribut"
+              v-model="form.dapurId"
+              maxlength="20"
+              placeholder="DPR0001"
+            />
+            <NativeSelect
+              v-else
+              v-bind="atribut"
+              v-model="form.dapurId"
+              :disabled="statusDapur === 'memuat'"
+            >
+              <option value="">
+                {{ statusDapur === 'memuat' ? 'Memuat dapur...' : 'Pilih dapur' }}
+              </option>
+              <option v-for="d in opsiDapur" :key="d.id" :value="d.id">
+                {{ d.nama }} ({{ d.id }})
+              </option>
             </NativeSelect>
           </template>
         </BidangForm>

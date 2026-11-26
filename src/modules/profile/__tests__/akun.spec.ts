@@ -177,7 +177,7 @@ describe('AkunFormModal', () => {
     await wrapper.find('#akun-username').setValue('gizi02')
     await wrapper.find('#akun-password').setValue('12345')
     await wrapper.find('#akun-nama').setValue('Ahli Gizi Dua')
-    await wrapper.find('#akun-role').setValue('AHLI_GIZI')
+    await wrapper.find('#akun-role').setValue('KOORDINATOR_BGN')
 
     await wrapper.find('form').trigger('submit')
 
@@ -191,7 +191,7 @@ describe('AkunFormModal', () => {
     await wrapper.find('#akun-username').setValue(' gizi01 ')
     await wrapper.find('#akun-password').setValue('rahasia123')
     await wrapper.find('#akun-nama').setValue('Ahli Gizi Satu')
-    await wrapper.find('#akun-role').setValue('AHLI_GIZI')
+    await wrapper.find('#akun-role').setValue('KOORDINATOR_BGN')
 
     await wrapper.find('form').trigger('submit')
     await flushPromises()
@@ -203,7 +203,7 @@ describe('AkunFormModal', () => {
       username: 'gizi01',
       password: 'rahasia123',
       nama: 'Ahli Gizi Satu',
-      role: 'AHLI_GIZI',
+      role: 'KOORDINATOR_BGN',
     })
     expect(wrapper.emitted('tersimpan')?.[0]).toEqual([akunContoh])
   })
@@ -226,7 +226,7 @@ describe('AkunFormModal', () => {
     await wrapper.find('#akun-username').setValue('gizi01')
     await wrapper.find('#akun-password').setValue('rahasia123')
     await wrapper.find('#akun-nama').setValue('Ahli Gizi Satu')
-    await wrapper.find('#akun-role').setValue('AHLI_GIZI')
+    await wrapper.find('#akun-role').setValue('KOORDINATOR_BGN')
 
     await wrapper.find('form').trigger('submit')
     await flushPromises()
@@ -234,6 +234,85 @@ describe('AkunFormModal', () => {
     expect(wrapper.find('[data-uji=galat-form]').text()).toBe('Username sudah digunakan')
     expect(wrapper.emitted('tersimpan')).toBeUndefined()
     expect(new ApiError('x', 409).status).toBe(409)
+  })
+
+  it('role terikat dapur memuat pilihan dapur dari MBG3 dan mengirim dapurId', async () => {
+    const fetchPalsu = vi.fn<FetchPalsu>().mockImplementation(async (url, init) => {
+      if (url.includes('/dapur')) {
+        return amplop([
+          { id: 'DPR0001', namaDapur: 'SPPG Beji', status: 'AKTIF' },
+          { id: 'DPR0002', namaDapur: 'SPPG Lama', status: 'NONAKTIF' },
+        ])
+      }
+      return init?.method === 'POST' ? amplop(akunContoh, 201) : amplop([])
+    })
+    vi.stubGlobal('fetch', fetchPalsu)
+    const wrapper = pasang({ mode: 'tambah' })
+    expect(wrapper.find('#akun-dapur').exists()).toBe(false)
+    await wrapper.find('#akun-username').setValue('gizi01')
+    await wrapper.find('#akun-password').setValue('rahasia123')
+    await wrapper.find('#akun-nama').setValue('Ahli Gizi Satu')
+    await wrapper.find('#akun-role').setValue('AHLI_GIZI')
+    await flushPromises()
+
+    const opsi = wrapper.findAll('#akun-dapur option').map((o) => o.attributes('value'))
+    expect(opsi).toEqual(['', 'DPR0001'])
+    await wrapper.find('#akun-dapur').setValue('DPR0001')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    const kirim = fetchPalsu.mock.calls.find(([, init]) => init?.method === 'POST')!
+    expect(JSON.parse(kirim[1]!.body as string)).toEqual({
+      username: 'gizi01',
+      password: 'rahasia123',
+      nama: 'Ahli Gizi Satu',
+      role: 'AHLI_GIZI',
+      dapurId: 'DPR0001',
+    })
+    expect(wrapper.emitted('tersimpan')?.[0]).toEqual([akunContoh])
+  })
+
+  it('menolak role terikat dapur tanpa dapur dan tidak memanggil POST', async () => {
+    const fetchPalsu = vi.fn<FetchPalsu>().mockResolvedValue(amplop([]))
+    vi.stubGlobal('fetch', fetchPalsu)
+    const wrapper = pasang({ mode: 'tambah' })
+    await wrapper.find('#akun-username').setValue('kepala01')
+    await wrapper.find('#akun-password').setValue('rahasia123')
+    await wrapper.find('#akun-nama').setValue('Kepala Satu')
+    await wrapper.find('#akun-role').setValue('KEPALA_SPPG')
+    await flushPromises()
+
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Dapur wajib dipilih untuk role ini.')
+    expect(fetchPalsu.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false)
+  })
+
+  it('beralih ke isian manual ID dapur saat MBG3 tidak dapat dihubungi', async () => {
+    const fetchPalsu = vi.fn<FetchPalsu>().mockImplementation(async (_url, init) => {
+      if (init?.method === 'POST') return amplop(akunContoh, 201)
+      throw new TypeError('gagal')
+    })
+    vi.stubGlobal('fetch', fetchPalsu)
+    const wrapper = pasang({ mode: 'tambah' })
+    await wrapper.find('#akun-username').setValue('petugas01')
+    await wrapper.find('#akun-password').setValue('rahasia123')
+    await wrapper.find('#akun-nama').setValue('Petugas Satu')
+    await wrapper.find('#akun-role').setValue('PETUGAS_SPPG')
+    await flushPromises()
+
+    expect(wrapper.find('#akun-dapur').element.tagName).toBe('INPUT')
+    expect(wrapper.text()).toContain('Daftar dapur tidak dapat dimuat')
+    await wrapper.find('#akun-dapur').setValue('DPR0003')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    const kirim = fetchPalsu.mock.calls.find(([, init]) => init?.method === 'POST')!
+    expect(JSON.parse(kirim[1]!.body as string)).toMatchObject({
+      role: 'PETUGAS_SPPG',
+      dapurId: 'DPR0003',
+    })
   })
 
   it('mode ubah mengirim PUT hanya dengan nama dan role', async () => {

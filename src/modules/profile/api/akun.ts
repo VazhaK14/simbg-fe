@@ -12,6 +12,7 @@ export interface BodyBuatAkun {
   password: string
   nama: string
   role: Role
+  dapurId?: string
 }
 
 export interface BodyUbahAkun {
