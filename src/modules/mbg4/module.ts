@@ -15,6 +15,7 @@ import type { ModuleDefinition } from '../types'
 
 const operations = ['ADMIN', 'KOORDINATOR_BGN', 'KEPALA_SPPG', 'PETUGAS_SPPG']
 const stockRead = [...operations, 'AHLI_GIZI']
+export const pemasokWriteRoles = ['ADMIN', 'KEPALA_SPPG']
 const masterDataPermissions = {
   sinkron: ['ADMIN'],
   ubahStokMinimum: ['ADMIN', 'KEPALA_SPPG'],

@@ -1,11 +1,12 @@
 import type { Component } from 'vue'
 import type { RouteRecordRaw } from 'vue-router'
-import { mbg4Features, type Mbg4Feature } from './module'
+import { mbg4Features, pemasokWriteRoles, type Mbg4Feature } from './module'
 
 const pages: Partial<Record<Mbg4Feature, () => Promise<{ default: Component }>>> = {
   home: () => import('./views/HomeView.vue'),
   dapur: () => import('./views/DapurView.vue'),
   bahan: () => import('./views/BahanBakuView.vue'),
+  pemasok: () => import('./views/PemasokView.vue'),
   masaSimpan: () => import('./views/MasaSimpanView.vue'),
   pemakaian: () => import('./views/PemakaianView.vue'),
 }
@@ -27,6 +28,31 @@ export const mbg4Routes: RouteRecordRaw[] = (Object.keys(mbg4Features) as Mbg4Fe
           },
       meta: { pageTitle: feature === 'masaSimpan' ? 'Prioritas Masa Simpan' : label, roles },
     }
+  },
+)
+
+const pemasokForm = () => import('./views/PemasokFormView.vue')
+
+mbg4Routes.push(
+  {
+    path: 'pemasok/tambah',
+    name: 'mbg4-pemasok-tambah',
+    component: pemasokForm,
+    meta: { pageTitle: 'Tambah Pemasok', roles: pemasokWriteRoles },
+  },
+  {
+    path: 'pemasok/:id',
+    name: 'mbg4-pemasok-detail',
+    component: () => import('./views/PemasokDetailView.vue'),
+    props: true,
+    meta: { pageTitle: 'Detail Pemasok', roles: mbg4Features.pemasok.roles },
+  },
+  {
+    path: 'pemasok/:id/ubah',
+    name: 'mbg4-pemasok-ubah',
+    component: pemasokForm,
+    props: true,
+    meta: { pageTitle: 'Ubah Pemasok', roles: pemasokWriteRoles },
   },
 )
 

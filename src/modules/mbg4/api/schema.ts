@@ -90,3 +90,50 @@ export const hasilSinkronisasiSchema = z
 
 export type BahanBaku = z.infer<typeof bahanBakuSchema>
 export type HasilSinkronisasi = z.infer<typeof hasilSinkronisasiSchema>
+
+export const statusPemasokSchema = z.enum(['AKTIF', 'TIDAK_AKTIF'])
+
+const pemasokSchema = itemSchema.extend({
+  alamat: z.string(),
+  telepon: z.string(),
+  email: z.string().nullish(),
+  status: statusPemasokSchema,
+})
+
+export const daftarPemasokSchema = pemasokSchema.array()
+export const hasilTambahPemasokSchema = z.tuple([pemasokSchema]).transform(([pemasok]) => pemasok)
+
+export const detailPemasokSchema = z
+  .tuple([
+    z.object({
+      pemasok: pemasokSchema,
+      historiPesanan: z.array(
+        z.object({
+          id: z.string(),
+          dapur: z.object({ nama: z.string() }),
+          tanggalPesan: z.iso.date(),
+          totalPesanan: z.number(),
+          status: z.enum(['DIPESAN', 'SEBAGIAN_DITERIMA', 'SELESAI', 'DITUTUP', 'DIBATALKAN']),
+        }),
+      ),
+    }),
+  ])
+  .transform(([detail]) => detail)
+
+export const pemasokFormSchema = z.object({
+  nama: z.string().trim().min(1, 'Nama pemasok wajib diisi.'),
+  alamat: z.string().trim().min(1, 'Alamat wajib diisi.'),
+  telepon: z.string().trim().min(1, 'Telepon wajib diisi.'),
+  email: z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === '' || z.email().safeParse(value).success,
+      'Format email tidak valid.',
+    )
+    .transform((value) => value || null),
+})
+
+export type Pemasok = z.infer<typeof pemasokSchema>
+export type PemasokFormValues = z.input<typeof pemasokFormSchema>
+export type PemasokPayload = z.output<typeof pemasokFormSchema>

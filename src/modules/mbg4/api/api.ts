@@ -1,4 +1,4 @@
-import type { z } from 'zod'
+import { z } from 'zod'
 import { env } from '@/lib/env'
 import { ApiError } from '@/lib/errorHandler'
 import { buatHttp } from '@/shared/api/http'
@@ -8,13 +8,18 @@ import {
   daftarSchema,
   daftarDapurSchema,
   daftarBahanBakuSchema,
+  daftarPemasokSchema,
+  detailPemasokSchema,
   hasilSinkronisasiSchema,
+  hasilTambahPemasokSchema,
   hasilUbahStokMinimumSchema,
   type statusBahanBakuSchema,
   homeSummarySchema,
   masaSimpanSchema,
   pemakaianSchema,
+  type PemasokPayload,
   type statusPemakaianSchema,
+  type statusPemasokSchema,
 } from './schema'
 
 const request = buatHttp(env.MBG4_BASE_URL)
@@ -81,5 +86,46 @@ export function updateStokMinimum(id: string, stokMinimum: number) {
     method: 'PUT',
     body: { stokMinimum },
     schema: hasilUbahStokMinimumSchema,
+  })
+}
+
+export function fetchPemasok(
+  filter: { search?: string; status?: z.infer<typeof statusPemasokSchema> },
+  signal: AbortSignal,
+) {
+  return mbg4Request({ path: '/pemasok', query: filter, schema: daftarPemasokSchema, signal })
+}
+
+export function fetchDetailPemasok(id: string, signal: AbortSignal) {
+  return mbg4Request({
+    path: `/pemasok/${encodeURIComponent(id)}`,
+    schema: detailPemasokSchema,
+    signal,
+  })
+}
+
+export function tambahPemasok(body: PemasokPayload) {
+  return mbg4Request({
+    path: '/pemasok/create',
+    method: 'POST',
+    body,
+    schema: hasilTambahPemasokSchema,
+  })
+}
+
+export function ubahPemasok(id: string, body: PemasokPayload) {
+  return mbg4Request({
+    path: `/pemasok/${encodeURIComponent(id)}/update`,
+    method: 'PUT',
+    body: { id, ...body },
+    schema: z.unknown(),
+  })
+}
+
+export function nonaktifkanPemasok(id: string) {
+  return mbg4Request({
+    path: `/pemasok/${encodeURIComponent(id)}/deactivate`,
+    method: 'DELETE',
+    schema: z.unknown(),
   })
 }
