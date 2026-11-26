@@ -74,6 +74,25 @@ const router = createRouter({
           meta: { pageTitle: 'Layanan tidak tersedia' },
         },
         {
+          path: 'profil',
+          name: 'profil',
+          component: () => import('@/modules/profile/views/ProfilView.vue'),
+          meta: { pageTitle: 'Profil Saya', requiresAuth: true },
+        },
+        {
+          path: 'akun',
+          name: 'akun',
+          component: () => import('@/modules/profile/views/AkunListView.vue'),
+          meta: { pageTitle: 'Akun Pengguna', roles: ['ADMIN'] },
+        },
+        {
+          path: 'akun/:id',
+          name: 'akun-detail',
+          component: () => import('@/modules/profile/views/AkunDetailView.vue'),
+          props: true,
+          meta: { pageTitle: 'Detail Akun', roles: ['ADMIN'] },
+        },
+        {
           path: 'ds',
           name: 'design-system',
           component: () => import('@/views/DesignSystemView.vue'),
@@ -98,11 +117,11 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to) => {
-  if (!to.meta.roles) return
+  if (!to.meta.roles && !to.meta.requiresAuth) return
   try {
     const user = await restoreSession()
     if (!user) return { name: 'login', query: { redirect: to.fullPath } }
-    if (!to.meta.roles.includes(user.role)) return { name: 'forbidden' }
+    if (to.meta.roles && !to.meta.roles.includes(user.role)) return { name: 'forbidden' }
   } catch (error) {
     sessionFailure = getErrorMessage(error)
     return { name: 'session-unavailable', query: { redirect: to.fullPath } }

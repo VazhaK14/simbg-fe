@@ -47,6 +47,15 @@ const galatMuat = ref('')
 const galatKirim = ref('')
 const kesalahan = reactive<Record<string, string>>({})
 const mengirim = ref(false)
+const tanpaRombel = computed(() => {
+  if (mode.value !== 'tambah' || memuat.value || galatMuat.value) {
+    return false
+  }
+  if (rombelTerkunci.value) {
+    return !daftarRombel.value.some((r) => r.id === form.rombelId)
+  }
+  return daftarRombel.value.length === 0
+})
 const konfirmasiUbahAktif = ref(false)
 const berhasil = ref(false)
 const idHasil = ref('')
@@ -164,6 +173,10 @@ onMounted(muatAwal)
       <p v-if="galatKirim" class="pesan-galat" role="alert" data-uji="galat-form">
         {{ galatKirim }}
       </p>
+      <p v-if="tanpaRombel" class="pesan-info" data-uji="tanpa-rombel">
+        Belum ada rombel aktif dengan sisa kuota. Tambahkan rombel atau tambah kuota terlebih dahulu
+        sebelum mendaftarkan penerima.
+      </p>
       <p v-if="mode === 'ubah' && lama?.status === 'AKTIF'" class="pesan-info">
         Penerima ini sedang aktif. Menyimpan perubahan akan mengembalikan statusnya ke Diajukan
         untuk diverifikasi ulang.
@@ -251,7 +264,12 @@ onMounted(muatAwal)
             >Batal</RouterLink
           ></Button
         >
-        <Button type="submit" :disabled="mengirim" :aria-busy="mengirim" variant="default">
+        <Button
+          type="submit"
+          :disabled="mengirim || tanpaRombel"
+          :aria-busy="mengirim"
+          variant="default"
+        >
           <Spinner v-if="mengirim" />
           {{ mengirim ? 'Menyimpan...' : 'Simpan' }}
         </Button>

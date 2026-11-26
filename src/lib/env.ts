@@ -15,6 +15,11 @@ export function readApiBaseUrl(
   const value = nonBlank(source[key])
   if (value === undefined) return undefined
 
+  if (typeof value === 'string' && /^\/(?!\/)/.test(value)) {
+    if (/[?#]/.test(value)) throw new Error(`${key} tidak boleh memuat query atau hash.`)
+    return value.replace(/\/+$/, '')
+  }
+
   const result = apiUrl.safeParse(value)
   if (!result.success) throw new Error(`${key} harus berupa URL HTTP(S) yang valid.`)
 

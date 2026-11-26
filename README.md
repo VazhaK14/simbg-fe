@@ -196,10 +196,21 @@ Folder yang berawalan `src/components/ui/` berisi komponen dasar; `src/component
 | `/penerima/:id/tinjau-ulang`   | Kembalikan status untuk ditinjau         |
 | `/penerima/antrian-verifikasi` | Antrian verifikasi                       |
 | `/penerima/statistik`          | Statistik penerima                       |
+| `/login`                       | Halaman masuk (khusus yang belum login)  |
+| `/profil`                      | Profil sendiri: data akun, ubah nama, ganti password |
+| `/akun`                        | Daftar akun, tambah, ubah, nonaktifkan (ADMIN) |
+| `/akun/:id`                    | Detail akun (ADMIN)                      |
+| `/403`                         | Halaman akses ditolak                    |
 | `/ds`                          | Galeri Design System                     |
 | Route lain                     | Halaman tidak ditemukan                  |
 
 Route MBG2 lama pada tabel diteruskan ke URL dengan awalan `/mbg2`.
+
+## Autentikasi dan Akun (Profile)
+
+Login memakai `src/shared/auth/session.ts`: `POST /auth/login` pada layanan Profile, lalu token disimpan di `sessionStorage` dan data pengguna dipulihkan lewat `GET /auth/me`. Klien HTTP mengirim token sebagai header `Authorization: Bearer`. Token yang sudah kedaluwarsa atau ditolak server (401) menghapus sesi dan mengarahkan pengguna ke halaman login. Modul `src/modules/profile/` memuat halaman profil dan manajemen akun, serta `session.ts` sebagai lapisan tipis di atas sesi bersama tersebut. Respons `PUT /akun/{id}` berupa daftar berisi satu akun tanpa `status`, `email`, dan `telepon`, sedangkan `DELETE /akun/{id}` berupa daftar kosong. Klien di `api/akun.ts` menyesuaikan keduanya. Mengubah role ke Kepala SPPG, Ahli Gizi, atau Petugas SPPG ditolak backend jika akun belum punya dapur (Operator Sekolah butuh sekolah), dan pesannya ditampilkan pada form.
+
+Route dapat dibatasi lewat `meta` pada `src/router/index.ts` dan `src/modules/*/routes.ts`: `roles` (hanya role tertentu, selain itu diarahkan ke `/403`) dan `requiresAuth` (cukup sudah login). Halaman MBG2 dibatasi per role memakai daftar di `src/modules/mbg2/utils/akses.ts`, dan menu modul memakai daftar yang sama. Halaman `/profil` dapat dibuka semua pengguna yang sudah login, sedangkan menu **Akun** hanya muncul untuk role ADMIN.
 
 ## Endpoint MBG2
 

@@ -57,7 +57,10 @@ function signOut() {
               </li>
             </ol>
           </nav>
-          <Button v-if="sessionUser" variant="ghost" class="ml-auto shrink-0" @click="signOut"
+          <Button v-if="sessionUser" as-child variant="ghost" class="ml-auto shrink-0"
+            ><RouterLink :to="{ name: 'profil' }">Profil</RouterLink></Button
+          >
+          <Button v-if="sessionUser" variant="ghost" class="shrink-0" @click="signOut"
             >Keluar</Button
           >
         </div>

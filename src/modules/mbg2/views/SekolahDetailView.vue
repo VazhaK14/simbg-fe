@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/table'
 
 import { Button } from '@/components/ui/button'
+import { useAkses, ROLE_KELOLA_SEKOLAH } from '@/modules/mbg2/utils/akses'
 
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
@@ -23,6 +24,7 @@ import { formatDate, formatDateTime } from '@/lib/format'
 import { labelJenjang } from '@/modules/mbg2/utils/format'
 import type { SekolahDetail } from '@/modules/mbg2/types/api'
 
+const { bisa } = useAkses()
 const props = defineProps<{ id: string }>()
 const router = useRouter()
 
@@ -91,16 +93,22 @@ onMounted(muat)
     <template v-else-if="data">
       <KepalaHalaman :judul="data.namaSekolah" :sub="`${data.id} · NPSN ${data.npsn}`">
         <Button as-child variant="outline"><RouterLink to="/mbg2/sekolah">Kembali</RouterLink></Button>
-        <Button as-child variant="outline"
+        <Button
+          as-child
+          variant="outline"
+          v-if="bisa(ROLE_KELOLA_SEKOLAH) && data.statusMitra === 'AKTIF'"
           ><RouterLink :to="`/mbg2/sekolah/${data.id}/update`">Ubah Sekolah</RouterLink></Button
         >
-        <Button as-child variant="default" v-if="data.statusMitra === 'AKTIF'"
+        <Button
+          as-child
+          variant="default"
+          v-if="bisa(ROLE_KELOLA_SEKOLAH) && data.statusMitra === 'AKTIF'"
           ><RouterLink :to="{ path: '/mbg2/rombel/create', query: { sekolahId: data.id } }">
             Tambah Rombel
           </RouterLink></Button
         >
         <Button
-          v-if="data.statusMitra === 'AKTIF'"
+          v-if="bisa(ROLE_KELOLA_SEKOLAH) && data.statusMitra === 'AKTIF'"
           type="button"
           @click="konfirmasi = true"
           variant="destructive"
@@ -132,6 +140,10 @@ onMounted(muat)
             {{ data.jalan }}, {{ data.desa }}, {{ data.kecamatan }}, {{ data.kota }},
             {{ data.provinsi }}
           </dd>
+        </div>
+        <div class="pasangan__item">
+          <dt>Operator Sekolah</dt>
+          <dd data-uji="operator-sekolah">{{ data.namaOperator || '-' }}</dd>
         </div>
         <div class="pasangan__item">
           <dt>Tanggal Bergabung</dt>

@@ -371,6 +371,11 @@ p {
   font-size: 0.8125rem;
 }
 
+.garis-waktu__pelaku {
+  color: var(--abu-teks);
+  font-size: 0.8125rem;
+}
+
 .alat {
   display: flex;
   gap: 16px;
