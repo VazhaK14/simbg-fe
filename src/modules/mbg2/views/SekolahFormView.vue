@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Spinner } from '@/components/ui/spinner'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
@@ -193,7 +194,9 @@ onMounted(() => {
 
     <KeadaanLayar v-if="memuat" jenis="memuat" />
     <KeadaanLayar v-else-if="tidakAda" jenis="kosong" judul="Sekolah tidak ditemukan">
-      <Button as-child variant="default"><RouterLink to="/mbg2/sekolah">Kembali</RouterLink></Button>
+      <Button as-child variant="default"
+        ><RouterLink to="/mbg2/sekolah">Kembali</RouterLink></Button
+      >
     </KeadaanLayar>
     <KeadaanLayar
       v-else-if="galatMuat"
@@ -202,14 +205,16 @@ onMounted(() => {
       :pesan="galatMuat"
     />
 
-    <form v-else-if="siap" class="formulir" novalidate @submit.prevent="kirim">
-      <p v-if="galatKirim" class="pesan-galat" role="alert" data-uji="galat-form">
-        {{ galatKirim }}
-      </p>
-      <p v-if="peringatan" class="pesan-info" data-uji="peringatan-wilayah">{{ peringatan }}</p>
+    <form v-else-if="siap" class="grid gap-5" novalidate @submit.prevent="kirim">
+      <Alert v-if="galatKirim" role="alert" data-uji="galat-form" variant="destructive"
+        ><AlertDescription>{{ galatKirim }}</AlertDescription></Alert
+      >
+      <Alert v-if="peringatan" data-uji="peringatan-wilayah"
+        ><AlertDescription>{{ peringatan }}</AlertDescription></Alert
+      >
 
-      <div class="tata-grid">
-        <div class="bidang kolom-6">
+      <div class="grid grid-cols-12 gap-6">
+        <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
           <Label for="npsn">NPSN</Label>
           <Input
             id="npsn"
@@ -219,15 +224,19 @@ onMounted(() => {
             :disabled="mode === 'ubah'"
             :readonly="mode === 'ubah'"
           />
-          <span v-if="mode === 'ubah'" class="bidang__catatan">NPSN tidak dapat diubah.</span>
-          <span v-if="kesalahan.npsn" class="pesan-galat">{{ kesalahan.npsn }}</span>
+          <span v-if="mode === 'ubah'" class="text-[0.8125rem] text-muted-foreground"
+            >NPSN tidak dapat diubah.</span
+          >
+          <p v-if="kesalahan.npsn" class="text-sm text-destructive">{{ kesalahan.npsn }}</p>
         </div>
-        <div class="bidang kolom-6">
+        <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
           <Label for="namaSekolah">Nama sekolah</Label>
           <Input id="namaSekolah" v-model="form.namaSekolah" />
-          <span v-if="kesalahan.namaSekolah" class="pesan-galat">{{ kesalahan.namaSekolah }}</span>
+          <p v-if="kesalahan.namaSekolah" class="text-sm text-destructive">
+            {{ kesalahan.namaSekolah }}
+          </p>
         </div>
-        <div class="bidang kolom-6">
+        <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
           <Label for="jenjang">Jenjang</Label>
           <NativeSelect id="jenjang" v-model="form.jenjang">
             <option value="">Pilih jenjang</option>
@@ -235,14 +244,14 @@ onMounted(() => {
               {{ o.label }}
             </option>
           </NativeSelect>
-          <span v-if="kesalahan.jenjang" class="pesan-galat">{{ kesalahan.jenjang }}</span>
+          <p v-if="kesalahan.jenjang" class="text-sm text-destructive">{{ kesalahan.jenjang }}</p>
         </div>
-        <div class="bidang kolom-6">
+        <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
           <Label for="tanggalBergabung">Tanggal bergabung</Label>
           <Input id="tanggalBergabung" v-model="form.tanggalBergabung" type="date" :max="hariIni" />
-          <span v-if="kesalahan.tanggalBergabung" class="pesan-galat">{{
-            kesalahan.tanggalBergabung
-          }}</span>
+          <p v-if="kesalahan.tanggalBergabung" class="text-sm text-destructive">
+            {{ kesalahan.tanggalBergabung }}
+          </p>
         </div>
 
         <WilayahSelect
@@ -254,30 +263,30 @@ onMounted(() => {
           @peringatan="peringatan = $event"
           @galat="galatKirim = $event"
         />
-        <div v-if="kesalahan.wilayah" class="kolom-12">
-          <span class="pesan-galat">{{ kesalahan.wilayah }}</span>
+        <div v-if="kesalahan.wilayah" class="col-span-12">
+          <p class="text-sm text-destructive">{{ kesalahan.wilayah }}</p>
         </div>
 
-        <div class="bidang kolom-12">
+        <div class="grid min-w-0 content-start gap-2.5 col-span-12">
           <Label for="jalan">Alamat jalan</Label>
           <Input id="jalan" v-model="form.jalan" />
-          <span v-if="kesalahan.jalan" class="pesan-galat">{{ kesalahan.jalan }}</span>
+          <p v-if="kesalahan.jalan" class="text-sm text-destructive">{{ kesalahan.jalan }}</p>
         </div>
-        <div class="bidang kolom-6">
+        <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
           <Label for="namaKepalaSekolah">Nama kepala sekolah</Label>
           <Input id="namaKepalaSekolah" v-model="form.namaKepalaSekolah" />
-          <span v-if="kesalahan.namaKepalaSekolah" class="pesan-galat">{{
-            kesalahan.namaKepalaSekolah
-          }}</span>
+          <p v-if="kesalahan.namaKepalaSekolah" class="text-sm text-destructive">
+            {{ kesalahan.namaKepalaSekolah }}
+          </p>
         </div>
-        <div class="bidang kolom-6">
+        <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
           <Label for="teleponSekolah">Telepon sekolah</Label>
           <Input id="teleponSekolah" v-model="form.teleponSekolah" inputmode="tel" />
-          <span v-if="kesalahan.teleponSekolah" class="pesan-galat">{{
-            kesalahan.teleponSekolah
-          }}</span>
+          <p v-if="kesalahan.teleponSekolah" class="text-sm text-destructive">
+            {{ kesalahan.teleponSekolah }}
+          </p>
         </div>
-        <div class="bidang kolom-6">
+        <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
           <Label for="operatorSekolah">Operator Sekolah (opsional)</Label>
           <NativeSelect
             id="operatorSekolah"
@@ -291,13 +300,17 @@ onMounted(() => {
               {{ o.nama }} ({{ o.id }})
             </option>
           </NativeSelect>
-          <span v-if="operatorGagal" class="bidang__catatan" data-uji="info-operator">
+          <span
+            v-if="operatorGagal"
+            class="text-[0.8125rem] text-muted-foreground"
+            data-uji="info-operator"
+          >
             Daftar operator sekolah tidak dapat dimuat. Sekolah tetap dapat disimpan tanpa operator.
           </span>
         </div>
       </div>
 
-      <div class="formulir__aksi">
+      <div class="mt-2 flex flex-wrap justify-end gap-3">
         <Button as-child variant="outline"
           ><RouterLink :to="mode === 'ubah' ? `/mbg2/sekolah/${idUbah}` : '/mbg2/sekolah'"
             >Batal</RouterLink

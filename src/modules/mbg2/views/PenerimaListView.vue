@@ -41,13 +41,13 @@ const kolom: KolomTabel<PenerimaRingkasan>[] = [
   {
     judul: 'ID',
     data: (p) => p.id,
-    tampil: (p) => `<span class="kode">${escapeHtml(p.id)}</span>`,
+    tampil: (p) => `<span class="font-mono text-[0.8125rem]">${escapeHtml(p.id)}</span>`,
   },
   { judul: 'Nama', data: (p) => p.nama, tampil: (p) => escapeHtml(p.nama) },
   {
     judul: 'NISN',
     data: (p) => p.nisn,
-    tampil: (p) => `<span class="kode">${escapeHtml(p.nisn)}</span>`,
+    tampil: (p) => `<span class="font-mono text-[0.8125rem]">${escapeHtml(p.nisn)}</span>`,
   },
   {
     judul: 'Rombel/Sekolah',
@@ -124,7 +124,7 @@ onMounted(muat)
     </KepalaHalaman>
 
     <div class="alat">
-      <div class="bidang">
+      <div class="grid min-w-0 content-start gap-2.5">
         <Label for="filter-status">Status</Label>
         <NativeSelect id="filter-status" v-model="filter.status">
           <option value="">Semua status</option>
@@ -133,7 +133,7 @@ onMounted(muat)
           </option>
         </NativeSelect>
       </div>
-      <div class="bidang">
+      <div class="grid min-w-0 content-start gap-2.5">
         <Label for="filter-kondisi">Kondisi khusus</Label>
         <NativeSelect id="filter-kondisi" v-model="filter.kondisiKhusus">
           <option value="">Semua kondisi</option>

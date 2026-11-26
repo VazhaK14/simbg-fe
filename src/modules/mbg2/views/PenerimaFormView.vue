@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Spinner } from '@/components/ui/spinner'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -160,7 +161,9 @@ onMounted(muatAwal)
 
     <KeadaanLayar v-if="memuat" jenis="memuat" />
     <KeadaanLayar v-else-if="tidakAda" jenis="kosong" judul="Penerima tidak ditemukan">
-      <Button as-child variant="default"><RouterLink to="/mbg2/penerima">Kembali</RouterLink></Button>
+      <Button as-child variant="default"
+        ><RouterLink to="/mbg2/penerima">Kembali</RouterLink></Button
+      >
     </KeadaanLayar>
     <KeadaanLayar
       v-else-if="galatMuat"
@@ -169,21 +172,25 @@ onMounted(muatAwal)
       :pesan="galatMuat"
     />
 
-    <form v-else class="formulir" novalidate @submit.prevent="ajukan">
-      <p v-if="galatKirim" class="pesan-galat" role="alert" data-uji="galat-form">
-        {{ galatKirim }}
-      </p>
-      <p v-if="tanpaRombel" class="pesan-info" data-uji="tanpa-rombel">
-        Belum ada rombel aktif dengan sisa kuota. Tambahkan rombel atau tambah kuota terlebih dahulu
-        sebelum mendaftarkan penerima.
-      </p>
-      <p v-if="mode === 'ubah' && lama?.status === 'AKTIF'" class="pesan-info">
-        Penerima ini sedang aktif. Menyimpan perubahan akan mengembalikan statusnya ke Diajukan
-        untuk diverifikasi ulang.
-      </p>
+    <form v-else class="grid gap-5" novalidate @submit.prevent="ajukan">
+      <Alert v-if="galatKirim" role="alert" data-uji="galat-form" variant="destructive"
+        ><AlertDescription>{{ galatKirim }}</AlertDescription></Alert
+      >
+      <Alert v-if="tanpaRombel" data-uji="tanpa-rombel"
+        ><AlertDescription
+          >Belum ada rombel aktif dengan sisa kuota. Tambahkan rombel atau tambah kuota terlebih
+          dahulu sebelum mendaftarkan penerima.</AlertDescription
+        ></Alert
+      >
+      <Alert v-if="mode === 'ubah' && lama?.status === 'AKTIF'"
+        ><AlertDescription
+          >Penerima ini sedang aktif. Menyimpan perubahan akan mengembalikan statusnya ke Diajukan
+          untuk diverifikasi ulang.</AlertDescription
+        ></Alert
+      >
 
-      <div class="tata-grid">
-        <div class="bidang kolom-6">
+      <div class="grid grid-cols-12 gap-6">
+        <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
           <Label for="rombelId">Rombel</Label>
           <NativeSelect
             v-if="mode === 'tambah'"
@@ -202,9 +209,9 @@ onMounted(muatAwal)
             :value="`${lama?.namaRombel} · ${lama?.namaSekolah}`"
             disabled
           />
-          <span v-if="kesalahan.rombelId" class="pesan-galat">{{ kesalahan.rombelId }}</span>
+          <p v-if="kesalahan.rombelId" class="text-sm text-destructive">{{ kesalahan.rombelId }}</p>
         </div>
-        <div class="bidang kolom-6">
+        <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
           <Label for="nisn">NISN</Label>
           <Input
             id="nisn"
@@ -213,15 +220,17 @@ onMounted(muatAwal)
             maxlength="10"
             :disabled="mode === 'ubah'"
           />
-          <span v-if="mode === 'ubah'" class="bidang__catatan">NISN tidak dapat diubah.</span>
-          <span v-if="kesalahan.nisn" class="pesan-galat">{{ kesalahan.nisn }}</span>
+          <span v-if="mode === 'ubah'" class="text-[0.8125rem] text-muted-foreground"
+            >NISN tidak dapat diubah.</span
+          >
+          <p v-if="kesalahan.nisn" class="text-sm text-destructive">{{ kesalahan.nisn }}</p>
         </div>
-        <div class="bidang kolom-6">
+        <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
           <Label for="nama">Nama lengkap</Label>
           <Input id="nama" v-model="form.nama" />
-          <span v-if="kesalahan.nama" class="pesan-galat">{{ kesalahan.nama }}</span>
+          <p v-if="kesalahan.nama" class="text-sm text-destructive">{{ kesalahan.nama }}</p>
         </div>
-        <div class="bidang kolom-6">
+        <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
           <Label for="jenisKelamin">Jenis kelamin</Label>
           <NativeSelect id="jenisKelamin" v-model="form.jenisKelamin">
             <option value="">Pilih jenis kelamin</option>
@@ -229,18 +238,18 @@ onMounted(muatAwal)
               {{ o.label }}
             </option>
           </NativeSelect>
-          <span v-if="kesalahan.jenisKelamin" class="pesan-galat">{{
-            kesalahan.jenisKelamin
-          }}</span>
+          <p v-if="kesalahan.jenisKelamin" class="text-sm text-destructive">
+            {{ kesalahan.jenisKelamin }}
+          </p>
         </div>
-        <div class="bidang kolom-6">
+        <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
           <Label for="tanggalLahir">Tanggal lahir</Label>
           <Input id="tanggalLahir" v-model="form.tanggalLahir" type="date" :max="hariIni" />
-          <span v-if="kesalahan.tanggalLahir" class="pesan-galat">{{
-            kesalahan.tanggalLahir
-          }}</span>
+          <p v-if="kesalahan.tanggalLahir" class="text-sm text-destructive">
+            {{ kesalahan.tanggalLahir }}
+          </p>
         </div>
-        <div class="bidang kolom-6">
+        <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
           <Label for="kondisiKhusus">Kondisi khusus</Label>
           <NativeSelect id="kondisiKhusus" v-model="form.kondisiKhusus">
             <option v-for="o in opsi(labelKondisiKhusus)" :key="o.nilai" :value="o.nilai">
@@ -248,17 +257,21 @@ onMounted(muatAwal)
             </option>
           </NativeSelect>
         </div>
-        <div class="bidang kolom-12">
+        <div class="grid min-w-0 content-start gap-2.5 col-span-12">
           <Label for="keterangan">
             Keterangan{{ form.kondisiKhusus !== 'TIDAK_ADA' ? ' (wajib)' : ' (opsional)' }}
           </Label>
           <Textarea id="keterangan" v-model="form.keterangan" rows="3" maxlength="500"></Textarea>
-          <span class="bidang__catatan">{{ form.keterangan.length }} / 500</span>
-          <span v-if="kesalahan.keterangan" class="pesan-galat">{{ kesalahan.keterangan }}</span>
+          <span class="text-[0.8125rem] text-muted-foreground"
+            >{{ form.keterangan.length }} / 500</span
+          >
+          <p v-if="kesalahan.keterangan" class="text-sm text-destructive">
+            {{ kesalahan.keterangan }}
+          </p>
         </div>
       </div>
 
-      <div class="formulir__aksi">
+      <div class="mt-2 flex flex-wrap justify-end gap-3">
         <Button as-child variant="outline"
           ><RouterLink :to="mode === 'ubah' ? `/mbg2/penerima/${idUbah}` : '/mbg2/penerima'"
             >Batal</RouterLink

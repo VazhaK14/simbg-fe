@@ -91,7 +91,9 @@ onMounted(muat)
       judul="Penerima tidak ditemukan"
       :pesan="`Penerima dengan ID ${id} tidak ada di sistem.`"
     >
-      <Button type="button" @click="router.push('/mbg2/penerima')" variant="default">Kembali</Button>
+      <Button type="button" @click="router.push('/mbg2/penerima')" variant="default"
+        >Kembali</Button
+      >
     </KeadaanLayar>
     <KeadaanLayar
       v-else-if="galat"
@@ -104,7 +106,9 @@ onMounted(muat)
 
     <template v-else-if="data">
       <KepalaHalaman :judul="data.nama" :sub="`${data.id} · NISN ${data.nisn}`">
-        <Button as-child variant="outline"><RouterLink to="/mbg2/penerima">Kembali</RouterLink></Button>
+        <Button as-child variant="outline"
+          ><RouterLink to="/mbg2/penerima">Kembali</RouterLink></Button
+        >
         <Button
           as-child
           variant="outline"
@@ -120,7 +124,9 @@ onMounted(muat)
           as-child
           variant="default"
           v-if="bisa(ROLE_VERIFIKASI_PENERIMA) && data.status === 'DIAJUKAN'"
-          ><RouterLink :to="`/mbg2/penerima/${data.id}/verifikasi`"> Verifikasi </RouterLink></Button
+          ><RouterLink :to="`/mbg2/penerima/${data.id}/verifikasi`">
+            Verifikasi
+          </RouterLink></Button
         >
         <Button
           v-if="bisa(ROLE_AKTIVASI_PENERIMA) && data.status === 'TERVERIFIKASI'"
@@ -134,7 +140,9 @@ onMounted(muat)
           as-child
           variant="outline"
           v-if="bisa(ROLE_KELOLA_PENERIMA) && data.status === 'TERVERIFIKASI'"
-          ><RouterLink :to="`/mbg2/penerima/${data.id}/tinjau-ulang`"> Tinjau Ulang </RouterLink></Button
+          ><RouterLink :to="`/mbg2/penerima/${data.id}/tinjau-ulang`">
+            Tinjau Ulang
+          </RouterLink></Button
         >
         <Button
           as-child
@@ -149,7 +157,9 @@ onMounted(muat)
           as-child
           variant="outline"
           v-if="bisa(ROLE_KELOLA_PENERIMA) && data.status === 'AKTIF'"
-          ><RouterLink :to="`/mbg2/penerima/${data.id}/nonaktifkan`"> Nonaktifkan </RouterLink></Button
+          ><RouterLink :to="`/mbg2/penerima/${data.id}/nonaktifkan`">
+            Nonaktifkan
+          </RouterLink></Button
         >
         <Button v-if="data.status === 'AKTIF'" type="button" @click="cetak" variant="default">
           Unduh Kartu
@@ -216,7 +226,7 @@ onMounted(muat)
         </div>
       </dl>
 
-      <h2 class="jarak-atas kartu__judul">Riwayat Status</h2>
+      <h2 class="mt-8! mb-4!">Riwayat Status</h2>
       <KeadaanLayar v-if="data.riwayat.length === 0" jenis="kosong" judul="Belum ada riwayat" />
       <ol v-else class="garis-waktu" data-uji="riwayat">
         <li v-for="r in riwayatUrut" :key="r.id" class="garis-waktu__item">

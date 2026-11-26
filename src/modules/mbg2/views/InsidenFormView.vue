@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Spinner } from '@/components/ui/spinner'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -134,13 +135,13 @@ onMounted(muatAwal)
       :pesan="galatMuat"
     />
 
-    <form v-else class="formulir" novalidate @submit.prevent="kirim">
-      <p v-if="galatKirim" class="pesan-galat" role="alert" data-uji="galat-form">
-        {{ galatKirim }}
-      </p>
+    <form v-else class="grid gap-5" novalidate @submit.prevent="kirim">
+      <Alert v-if="galatKirim" role="alert" data-uji="galat-form" variant="destructive"
+        ><AlertDescription>{{ galatKirim }}</AlertDescription></Alert
+      >
 
-      <div class="tata-grid">
-        <div class="bidang kolom-6">
+      <div class="grid grid-cols-12 gap-6">
+        <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
           <Label for="sekolahId">Sekolah</Label>
           <NativeSelect id="sekolahId" v-model="form.sekolahId">
             <option value="">Pilih sekolah</option>
@@ -148,9 +149,11 @@ onMounted(muatAwal)
               {{ s.namaSekolah }} ({{ s.npsn }})
             </option>
           </NativeSelect>
-          <span v-if="kesalahan.sekolahId" class="pesan-galat">{{ kesalahan.sekolahId }}</span>
+          <p v-if="kesalahan.sekolahId" class="text-sm text-destructive">
+            {{ kesalahan.sekolahId }}
+          </p>
         </div>
-        <div class="bidang kolom-6">
+        <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
           <Label for="pengirimanId">Pengiriman (opsional)</Label>
           <NativeSelect
             id="pengirimanId"
@@ -162,18 +165,21 @@ onMounted(muatAwal)
               {{ formatDate(p.tanggalDistribusi) }} · {{ p.namaDapur ?? '-' }} · {{ p.status }}
             </option>
           </NativeSelect>
-          <span v-if="infoPengiriman" class="bidang__catatan" data-uji="info-pengiriman">{{
-            infoPengiriman
-          }}</span>
+          <span
+            v-if="infoPengiriman"
+            class="text-[0.8125rem] text-muted-foreground"
+            data-uji="info-pengiriman"
+            >{{ infoPengiriman }}</span
+          >
         </div>
-        <div class="bidang kolom-6">
+        <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
           <Label for="tanggalKejadian">Tanggal kejadian</Label>
           <Input id="tanggalKejadian" v-model="form.tanggalKejadian" type="date" :max="hariIni" />
-          <span v-if="kesalahan.tanggalKejadian" class="pesan-galat">{{
-            kesalahan.tanggalKejadian
-          }}</span>
+          <p v-if="kesalahan.tanggalKejadian" class="text-sm text-destructive">
+            {{ kesalahan.tanggalKejadian }}
+          </p>
         </div>
-        <div class="bidang kolom-6">
+        <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
           <Label for="jumlahTerdampak">Jumlah terdampak</Label>
           <Input
             id="jumlahTerdampak"
@@ -182,11 +188,11 @@ onMounted(muatAwal)
             min="1"
             inputmode="numeric"
           />
-          <span v-if="kesalahan.jumlahTerdampak" class="pesan-galat">{{
-            kesalahan.jumlahTerdampak
-          }}</span>
+          <p v-if="kesalahan.jumlahTerdampak" class="text-sm text-destructive">
+            {{ kesalahan.jumlahTerdampak }}
+          </p>
         </div>
-        <div class="bidang kolom-6">
+        <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
           <Label for="jenis">Jenis insiden</Label>
           <NativeSelect id="jenis" v-model="form.jenis">
             <option value="">Pilih jenis</option>
@@ -194,9 +200,9 @@ onMounted(muatAwal)
               {{ o.label }}
             </option>
           </NativeSelect>
-          <span v-if="kesalahan.jenis" class="pesan-galat">{{ kesalahan.jenis }}</span>
+          <p v-if="kesalahan.jenis" class="text-sm text-destructive">{{ kesalahan.jenis }}</p>
         </div>
-        <div class="bidang kolom-6">
+        <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
           <Label for="tingkatKeparahan">Tingkat keparahan</Label>
           <NativeSelect id="tingkatKeparahan" v-model="form.tingkatKeparahan">
             <option value="">Pilih tingkat</option>
@@ -204,20 +210,26 @@ onMounted(muatAwal)
               {{ o.label }}
             </option>
           </NativeSelect>
-          <span v-if="kesalahan.tingkatKeparahan" class="pesan-galat">{{
-            kesalahan.tingkatKeparahan
-          }}</span>
+          <p v-if="kesalahan.tingkatKeparahan" class="text-sm text-destructive">
+            {{ kesalahan.tingkatKeparahan }}
+          </p>
         </div>
-        <div class="bidang kolom-12">
+        <div class="grid min-w-0 content-start gap-2.5 col-span-12">
           <Label for="deskripsi">Deskripsi</Label>
           <Textarea id="deskripsi" v-model="form.deskripsi" rows="4" maxlength="1000"></Textarea>
-          <span class="bidang__catatan">{{ form.deskripsi.length }} / 1000</span>
-          <span v-if="kesalahan.deskripsi" class="pesan-galat">{{ kesalahan.deskripsi }}</span>
+          <span class="text-[0.8125rem] text-muted-foreground"
+            >{{ form.deskripsi.length }} / 1000</span
+          >
+          <p v-if="kesalahan.deskripsi" class="text-sm text-destructive">
+            {{ kesalahan.deskripsi }}
+          </p>
         </div>
       </div>
 
-      <div class="formulir__aksi">
-        <Button as-child variant="outline"><RouterLink to="/mbg2/insiden">Cancel</RouterLink></Button>
+      <div class="mt-2 flex flex-wrap justify-end gap-3">
+        <Button as-child variant="outline"
+          ><RouterLink to="/mbg2/insiden">Cancel</RouterLink></Button
+        >
         <Button type="submit" :disabled="mengirim" :aria-busy="mengirim" variant="default">
           <Spinner v-if="mengirim" />
           {{ mengirim ? 'Menyimpan...' : 'Save' }}
