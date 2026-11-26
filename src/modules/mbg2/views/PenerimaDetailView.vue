@@ -31,6 +31,11 @@ const router = useRouter()
 
 const id = computed(() => props.id)
 const data = ref<PenerimaDetail | null>(null)
+const riwayatUrut = computed(() =>
+  [...(data.value?.riwayat ?? [])].sort((a, b) =>
+    a.tanggalPerubahan.localeCompare(b.tanggalPerubahan),
+  ),
+)
 const memuat = ref(true)
 const galat = ref('')
 const tidakAda = ref(false)
@@ -214,7 +219,7 @@ onMounted(muat)
       <h2 class="jarak-atas kartu__judul">Riwayat Status</h2>
       <KeadaanLayar v-if="data.riwayat.length === 0" jenis="kosong" judul="Belum ada riwayat" />
       <ol v-else class="garis-waktu" data-uji="riwayat">
-        <li v-for="r in data.riwayat" :key="r.id" class="garis-waktu__item">
+        <li v-for="r in riwayatUrut" :key="r.id" class="garis-waktu__item">
           <span class="garis-waktu__status">
             {{ r.statusSebelumnya ? `${labelStatusPenerima[r.statusSebelumnya]} → ` : ''
             }}{{ labelStatusPenerima[r.statusBaru] }}

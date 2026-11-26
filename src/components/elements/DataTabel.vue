@@ -9,6 +9,7 @@ export interface KolomTabel<R> {
   tampil?: (baris: R) => string
   kelas?: string
   bisaUrut?: boolean
+  tersembunyi?: boolean
 }
 
 const props = defineProps<{
@@ -19,6 +20,7 @@ const props = defineProps<{
   penyaring?: (baris: T) => boolean
   teksKosong?: string
   idUji?: string
+  nomor?: boolean
 }>()
 
 const router = useRouter()
@@ -32,21 +34,36 @@ function bangun() {
     return
   }
   const penggunaan = props.kolom
+  const geser = props.nomor ? 1 : 0
+  const kolomData = penggunaan.map((k, i) => ({
+    title: k.judul,
+    className: k.kelas,
+    orderable: k.bisaUrut !== false,
+    visible: k.tersembunyi !== true,
+    data: (baris: T, tipe: string) => {
+      if (tipe === 'display') {
+        return (k.tampil ?? ((b: T) => String(k.data(b))))(baris)
+      }
+      return k.data(baris)
+    },
+    targets: i + geser,
+  }))
+  const kolomNomor = props.nomor
+    ? [
+        {
+          title: 'Nomor',
+          className: 'angka',
+          orderable: false,
+          searchable: false,
+          data: () => '',
+          targets: 0,
+        },
+      ]
+    : []
   tabel = new DataTable(elemen.value, {
     data: props.baris,
-    columns: penggunaan.map((k, i) => ({
-      title: k.judul,
-      className: k.kelas,
-      orderable: k.bisaUrut !== false,
-      data: (baris: T, tipe: string) => {
-        if (tipe === 'display') {
-          return (k.tampil ?? ((b: T) => String(k.data(b))))(baris)
-        }
-        return k.data(baris)
-      },
-      targets: i,
-    })),
-    order: [[props.urutKolom, props.urutArah]],
+    columns: [...kolomNomor, ...kolomData],
+    order: [[props.urutKolom + geser, props.urutArah]],
     pageLength: 10,
     language: {
       search: 'Cari:',
@@ -72,6 +89,11 @@ function bangun() {
     },
   })
 
+  if (props.nomor) {
+    tabel.on('draw', isiNomor)
+    isiNomor()
+  }
+
   fungsiSaring = (settings, _data, _indeks, asli) => {
     const sasaran = (settings as { table: HTMLElement }).table
     if (sasaran !== elemen.value || !props.penyaring) {
@@ -80,6 +102,19 @@ function bangun() {
     return props.penyaring(asli as T)
   }
   DataTable.ext.search.push(fungsiSaring as never)
+}
+
+function isiNomor() {
+  if (!tabel) {
+    return
+  }
+  const awal = tabel.page.info().start
+  tabel
+    .column(0, { search: 'applied', order: 'applied', page: 'current' })
+    .nodes()
+    .each((sel: unknown, i: number) => {
+      ;(sel as HTMLElement).textContent = String(awal + i + 1)
+    })
 }
 
 function hancurkan() {

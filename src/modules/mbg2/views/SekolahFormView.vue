@@ -7,7 +7,12 @@ import { Button } from '@/components/ui/button'
 
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import { ambilDetailSekolah, buatSekolah, ubahSekolah } from '@/modules/mbg2/api/sekolah'
+import {
+  ambilDetailSekolah,
+  ambilOpsiOperator,
+  buatSekolah,
+  ubahSekolah,
+} from '@/modules/mbg2/api/sekolah'
 import { ApiError, getErrorMessage } from '@/lib/errorHandler'
 import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
 import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
@@ -15,7 +20,7 @@ import ModalFeedback from '@/components/elements/ModalFeedback.vue'
 import WilayahSelect from '@/modules/mbg2/components/WilayahSelect.vue'
 import { todayJakarta } from '@/lib/format'
 import { labelJenjang, opsi } from '@/modules/mbg2/utils/format'
-import type { SekolahForm } from '@/modules/mbg2/types/api'
+import type { OpsiOperator, SekolahForm } from '@/modules/mbg2/types/api'
 
 import type { FormRouteProps } from '../types/routes'
 
@@ -38,7 +43,31 @@ const form = reactive<SekolahForm>({
   namaKepalaSekolah: '',
   teleponSekolah: '',
   tanggalBergabung: '',
+  operatorSekolahId: '',
 })
+
+const opsiOperator = ref<OpsiOperator[]>([])
+const operatorGagal = ref(false)
+const operatorMemuat = ref(true)
+const operatorSaatIni = ref<OpsiOperator | null>(null)
+
+const daftarOperator = computed(() => {
+  const saatIni = operatorSaatIni.value
+  if (saatIni && !opsiOperator.value.some((o) => o.id === saatIni.id)) {
+    return [saatIni, ...opsiOperator.value]
+  }
+  return opsiOperator.value
+})
+
+async function muatOperator() {
+  try {
+    opsiOperator.value = await ambilOpsiOperator()
+  } catch {
+    operatorGagal.value = true
+  } finally {
+    operatorMemuat.value = false
+  }
+}
 
 const memuat = ref(mode.value === 'ubah')
 const siap = ref(mode.value === 'tambah')
@@ -69,7 +98,12 @@ async function muatAwal() {
       namaKepalaSekolah: d.namaKepalaSekolah,
       teleponSekolah: d.teleponSekolah,
       tanggalBergabung: d.tanggalBergabung,
+      operatorSekolahId: d.operatorSekolahId ?? '',
     })
+    operatorSaatIni.value =
+      d.operatorSekolahId && d.namaOperator && d.namaOperator !== '-'
+        ? { id: d.operatorSekolahId, nama: d.namaOperator }
+        : null
     siap.value = true
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) {
@@ -125,6 +159,7 @@ async function kirim() {
             namaKepalaSekolah: form.namaKepalaSekolah,
             teleponSekolah: form.teleponSekolah,
             tanggalBergabung: form.tanggalBergabung,
+            operatorSekolahId: form.operatorSekolahId,
           })
     idHasil.value = hasil.id
     berhasil.value = true
@@ -139,7 +174,10 @@ function lanjut() {
   router.push(`/sekolah/${idHasil.value}`)
 }
 
-onMounted(muatAwal)
+onMounted(() => {
+  muatAwal()
+  muatOperator()
+})
 </script>
 
 <template>
@@ -238,6 +276,24 @@ onMounted(muatAwal)
           <span v-if="kesalahan.teleponSekolah" class="pesan-galat">{{
             kesalahan.teleponSekolah
           }}</span>
+        </div>
+        <div class="bidang kolom-6">
+          <Label for="operatorSekolah">Operator Sekolah (opsional)</Label>
+          <NativeSelect
+            id="operatorSekolah"
+            v-model="form.operatorSekolahId"
+            :disabled="operatorGagal || operatorMemuat"
+          >
+            <option value="">
+              {{ operatorMemuat ? 'Memuat operator...' : 'Tanpa operator' }}
+            </option>
+            <option v-for="o in daftarOperator" :key="o.id" :value="o.id">
+              {{ o.nama }} ({{ o.id }})
+            </option>
+          </NativeSelect>
+          <span v-if="operatorGagal" class="bidang__catatan" data-uji="info-operator">
+            Daftar operator sekolah tidak dapat dimuat. Sekolah tetap dapat disimpan tanpa operator.
+          </span>
         </div>
       </div>
 

@@ -123,6 +123,7 @@ watch(
             <TableHead scope="col">Nama Sekolah</TableHead>
             <TableHead scope="col">Jenjang</TableHead>
             <TableHead scope="col">Status Mitra</TableHead>
+            <TableHead scope="col">Operator</TableHead>
             <TableHead scope="col"></TableHead>
           </TableRow>
         </TableHeader>
@@ -133,6 +134,7 @@ watch(
             <TableCell>{{ s.namaSekolah }}</TableCell>
             <TableCell>{{ labelJenjang[s.jenjang] }}</TableCell>
             <TableCell><StatusBadge jenis="mitra" :nilai="s.statusMitra" /></TableCell>
+            <TableCell>{{ s.namaOperator || '-' }}</TableCell>
             <TableCell>
               <Button as-child variant="outline"
                 ><RouterLink :to="`/sekolah/${s.id}`">Detail</RouterLink></Button

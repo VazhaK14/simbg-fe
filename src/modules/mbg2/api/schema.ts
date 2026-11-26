@@ -43,6 +43,13 @@ export const sekolahRingkasanSchema = z.object({
   namaSekolah: z.string(),
   jenjang: jenjangSchema,
   statusMitra: statusMitraSchema,
+  operatorSekolahId: z.string().nullish(),
+  namaOperator: z.string().nullish(),
+})
+
+export const opsiOperatorSchema = z.object({
+  id: z.string(),
+  nama: z.string(),
 })
 
 export const rombelRingkasanSchema = z.object({

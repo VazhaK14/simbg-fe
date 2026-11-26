@@ -49,14 +49,18 @@ const kolom: KolomTabel<PenerimaRingkasan>[] = [
     data: (p) => p.nisn,
     tampil: (p) => `<span class="kode">${escapeHtml(p.nisn)}</span>`,
   },
-  { judul: 'Sekolah', data: (p) => p.namaSekolah, tampil: (p) => escapeHtml(p.namaSekolah) },
-  { judul: 'Rombel', data: (p) => p.namaRombel, tampil: (p) => escapeHtml(p.namaRombel) },
+  {
+    judul: 'Rombel/Sekolah',
+    data: (p) => `${p.namaRombel} ${p.namaSekolah}`,
+    tampil: (p) => `${escapeHtml(p.namaRombel)}<br /><small>${escapeHtml(p.namaSekolah)}</small>`,
+  },
   {
     judul: 'Kondisi Khusus',
     data: (p) => labelKondisiKhusus[p.kondisiKhusus],
   },
   {
     judul: 'Pengajuan',
+    tersembunyi: true,
     data: (p) => `${p.tanggalPengajuan}${p.id}`,
     tampil: (p) => formatDate(p.tanggalPengajuan),
   },
@@ -112,9 +116,9 @@ onMounted(muat)
         ><RouterLink to="/penerima/statistik">Statistik</RouterLink></Button
       >
       <Button v-if="bisa(ROLE_KELOLA_PENERIMA)" as-child variant="outline"
-        ><RouterLink to="/penerima/create">Tambah Penerima</RouterLink></Button
+        ><RouterLink to="/penerima/create">Tambah Penerima Baru</RouterLink></Button
       >
-      <Button v-if="bisa(ROLE_ANTRIAN_PENERIMA)" as-child variant="outline"
+      <Button v-if="bisa(ROLE_ANTRIAN_PENERIMA)" as-child variant="default"
         ><RouterLink to="/penerima/antrian-verifikasi">Antrian Verifikasi</RouterLink></Button
       >
     </KepalaHalaman>
@@ -154,8 +158,9 @@ onMounted(muat)
       v-else
       :kolom="kolom"
       :baris="diurut"
-      :urut-kolom="6"
+      :urut-kolom="5"
       :penyaring="penyaring"
+      nomor
       urut-arah="desc"
       teks-kosong="Data tidak ditemukan"
       id-uji="tabel-penerima"
