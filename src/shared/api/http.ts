@@ -18,6 +18,7 @@ interface RequestOptions<T extends ZodType> {
   query?: Params
   body?: unknown
   signal?: AbortSignal
+  token?: string
 }
 
 export function buatQuery(params?: Params): string {
@@ -35,9 +36,10 @@ export function buatHttp(baseUrl: string) {
   const base = baseUrl.replace(/\/+$/, '')
 
   return async function request<T extends ZodType>(options: RequestOptions<T>): Promise<output<T>> {
-    const { path, schema, method = 'GET', query, body, signal } = options
+    const { path, schema, method = 'GET', query, body, signal, token } = options
     const url = `${base}/${path.replace(/^\/+/, '')}${buatQuery(query)}`
     const headers = new Headers({ Accept: 'application/json' })
+    if (token) headers.set('Authorization', `Bearer ${token}`)
     const serialized = body === undefined ? undefined : JSON.stringify(body)
     if (serialized !== undefined) headers.set('Content-Type', 'application/json')
 

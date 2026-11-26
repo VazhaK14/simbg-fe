@@ -136,7 +136,7 @@ async function kirim() {
 }
 
 function lanjut() {
-  router.push(`/sekolah/${idHasil.value}`)
+  router.push(`/mbg2/sekolah/${idHasil.value}`)
 }
 
 onMounted(muatAwal)
@@ -155,7 +155,7 @@ onMounted(muatAwal)
 
     <KeadaanLayar v-if="memuat" jenis="memuat" />
     <KeadaanLayar v-else-if="tidakAda" jenis="kosong" judul="Sekolah tidak ditemukan">
-      <Button as-child variant="default"><RouterLink to="/sekolah">Kembali</RouterLink></Button>
+      <Button as-child variant="default"><RouterLink to="/mbg2/sekolah">Kembali</RouterLink></Button>
     </KeadaanLayar>
     <KeadaanLayar
       v-else-if="galatMuat"
@@ -243,7 +243,7 @@ onMounted(muatAwal)
 
       <div class="formulir__aksi">
         <Button as-child variant="outline"
-          ><RouterLink :to="mode === 'ubah' ? `/sekolah/${idUbah}` : '/sekolah'"
+          ><RouterLink :to="mode === 'ubah' ? `/mbg2/sekolah/${idUbah}` : '/mbg2/sekolah'"
             >Batal</RouterLink
           ></Button
         >

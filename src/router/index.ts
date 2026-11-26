@@ -1,181 +1,121 @@
-import {
-  createRouter,
-  createWebHistory,
-  type RouteLocationNormalized,
-  type RouteLocationNormalizedLoaded,
-} from 'vue-router'
+import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { env } from '@/lib/env'
-import type { FormRouteProps } from '@/modules/mbg2/types/routes'
+import { getErrorMessage } from '@/lib/errorHandler'
+import { moduleCatalog } from '@/modules/catalog'
+import { mbg2Routes } from '@/modules/mbg2/routes'
+import { loginDestination } from '@/shared/auth/redirect'
+import { onSessionExpired, restoreSession } from '@/shared/auth/session'
 
-const getEditFormProps = (route: RouteLocationNormalized): FormRouteProps => ({
-  mode: 'ubah',
-  id: String(route.params.id),
+const unavailable = () => import('@/views/UnavailableView.vue')
+let sessionFailure = ''
+
+const routesByModule = import.meta.glob<RouteRecordRaw[]>('../modules/*/routes.ts', {
+  eager: true,
+  import: 'default',
 })
 
-function getInitialSelection(query: unknown): string | undefined {
-  return typeof query === 'string' ? query : undefined
-}
+const moduleRoutes: RouteRecordRaw[] = moduleCatalog.map((module) => ({
+  path: `/${module.id}`,
+  component: () => import('@/layouts/ModuleLayout.vue'),
+  props: { module },
+  meta: { pageTitle: module.name },
+  children: routesByModule[`../modules/${module.id}/routes.ts`] ?? [
+    {
+      path: '',
+      name: `${module.id}-home`,
+      component: () => import('@/views/ModuleOverviewView.vue'),
+      props: { module },
+    },
+  ],
+}))
+
+const mbg2Redirects: RouteRecordRaw[] = mbg2Routes
+  .filter(({ path }) => path)
+  .map(({ path }) => ({
+    path: `/${path}`,
+    redirect: (to) => ({ path: `/mbg2${to.path}`, query: to.query, hash: to.hash }),
+  }))
 
 const router = createRouter({
   history: createWebHistory(env.appBasePath),
   routes: [
     {
       path: '/',
-      name: 'home',
-      component: () => import('@/modules/mbg2/views/HomeView.vue'),
-      meta: { pageTitle: 'Home' },
+      component: () => import('@/layouts/PublicLayout.vue'),
+      children: [
+        { path: '', name: 'home', component: () => import('@/views/LandingView.vue') },
+        {
+          path: 'login',
+          name: 'login',
+          component: () => import('@/views/LoginView.vue'),
+          meta: { pageTitle: 'Masuk' },
+        },
+        {
+          path: '403',
+          name: 'forbidden',
+          component: unavailable,
+          props: {
+            title: '403 — Akses ditolak',
+            description: 'Peranmu tidak memiliki akses ke halaman ini.',
+          },
+          meta: { pageTitle: 'Akses ditolak' },
+        },
+        {
+          path: 'layanan-tidak-tersedia',
+          name: 'session-unavailable',
+          component: unavailable,
+          props: (to) => ({
+            title: 'Layanan Profile sedang tidak tersedia',
+            description: sessionFailure || 'Sesi belum dapat diperiksa.',
+            actionTo: loginDestination(to.query.redirect),
+            actionLabel: 'Coba lagi',
+            replace: true,
+          }),
+          meta: { pageTitle: 'Layanan tidak tersedia' },
+        },
+        {
+          path: 'ds',
+          name: 'design-system',
+          component: () => import('@/views/DesignSystemView.vue'),
+          meta: { pageTitle: 'Design System' },
+        },
+        {
+          path: ':semua(.*)*',
+          name: 'tidak-ditemukan',
+          component: () => import('@/views/NotFoundView.vue'),
+          meta: { pageTitle: 'Halaman Tidak Ditemukan' },
+        },
+      ],
     },
-    {
-      path: '/sekolah',
-      name: 'sekolah',
-      component: () => import('@/modules/mbg2/views/SekolahListView.vue'),
-      meta: { pageTitle: 'Sekolah Mitra' },
-    },
-    {
-      path: '/sekolah/create',
-      name: 'sekolah-tambah',
-      component: () => import('@/modules/mbg2/views/SekolahFormView.vue'),
-      props: { mode: 'tambah' } satisfies FormRouteProps,
-      meta: { pageTitle: 'Tambah Sekolah' },
-    },
-    {
-      path: '/sekolah/:id/update',
-      name: 'sekolah-ubah',
-      component: () => import('@/modules/mbg2/views/SekolahFormView.vue'),
-      props: getEditFormProps,
-      meta: { pageTitle: 'Ubah Sekolah' },
-    },
-    {
-      path: '/sekolah/:id',
-      name: 'sekolah-detail',
-      component: () => import('@/modules/mbg2/views/SekolahDetailView.vue'),
-      props: true,
-      meta: { pageTitle: 'Detail Sekolah' },
-    },
-    {
-      path: '/rombel',
-      name: 'rombel',
-      component: () => import('@/modules/mbg2/views/RombelListView.vue'),
-      meta: { pageTitle: 'Rombongan Belajar' },
-    },
-    {
-      path: '/rombel/create',
-      name: 'rombel-tambah',
-      component: () => import('@/modules/mbg2/views/RombelFormView.vue'),
-      props: (route) => ({
-        mode: 'tambah',
-        sekolahIdAwal: getInitialSelection(route.query.sekolahId),
-      }),
-      meta: { pageTitle: 'Tambah Rombel', remountOnQuery: 'sekolahId' },
-    },
-    {
-      path: '/rombel/:id/update',
-      name: 'rombel-ubah',
-      component: () => import('@/modules/mbg2/views/RombelFormView.vue'),
-      props: getEditFormProps,
-      meta: { pageTitle: 'Ubah Rombel' },
-    },
-    {
-      path: '/rombel/:id',
-      name: 'rombel-detail',
-      component: () => import('@/modules/mbg2/views/RombelDetailView.vue'),
-      props: true,
-      meta: { pageTitle: 'Detail Rombel' },
-    },
-    {
-      path: '/penerima',
-      name: 'penerima',
-      component: () => import('@/modules/mbg2/views/PenerimaListView.vue'),
-      meta: { pageTitle: 'Penerima Manfaat' },
-    },
-    {
-      path: '/penerima/create',
-      name: 'penerima-tambah',
-      component: () => import('@/modules/mbg2/views/PenerimaFormView.vue'),
-      props: (route) => ({
-        mode: 'tambah',
-        rombelIdAwal: getInitialSelection(route.query.rombelId),
-      }),
-      meta: { pageTitle: 'Tambah Penerima', remountOnQuery: 'rombelId' },
-    },
-    {
-      path: '/penerima/antrian-verifikasi',
-      name: 'penerima-antrian',
-      component: () => import('@/modules/mbg2/views/AntrianVerifikasiView.vue'),
-      meta: { pageTitle: 'Antrian Verifikasi' },
-    },
-    {
-      path: '/penerima/statistik',
-      name: 'penerima-statistik',
-      component: () => import('@/modules/mbg2/views/StatistikView.vue'),
-      meta: { pageTitle: 'Statistik Penerima' },
-    },
-    {
-      path: '/penerima/:id/update',
-      name: 'penerima-ubah',
-      component: () => import('@/modules/mbg2/views/PenerimaFormView.vue'),
-      props: getEditFormProps,
-      meta: { pageTitle: 'Ubah Penerima' },
-    },
-    {
-      path: '/penerima/:id/verifikasi',
-      name: 'penerima-verifikasi',
-      component: () => import('@/modules/mbg2/views/PenerimaAksiView.vue'),
-      props: (route) => ({ id: String(route.params.id), aksi: 'verifikasi' }),
-      meta: { pageTitle: 'Verifikasi Penerima' },
-    },
-    {
-      path: '/penerima/:id/tolak',
-      name: 'penerima-tolak',
-      component: () => import('@/modules/mbg2/views/PenerimaAksiView.vue'),
-      props: (route) => ({ id: String(route.params.id), aksi: 'tolak' }),
-      meta: { pageTitle: 'Tolak Penerima' },
-    },
-    {
-      path: '/penerima/:id/nonaktifkan',
-      name: 'penerima-nonaktifkan',
-      component: () => import('@/modules/mbg2/views/PenerimaAksiView.vue'),
-      props: (route) => ({ id: String(route.params.id), aksi: 'nonaktifkan' }),
-      meta: { pageTitle: 'Nonaktifkan Penerima' },
-    },
-    {
-      path: '/penerima/:id/tinjau-ulang',
-      name: 'penerima-tinjau-ulang',
-      component: () => import('@/modules/mbg2/views/PenerimaAksiView.vue'),
-      props: (route) => ({ id: String(route.params.id), aksi: 'tinjau-ulang' }),
-      meta: { pageTitle: 'Tinjau Ulang Penerima' },
-    },
-    {
-      path: '/penerima/:id',
-      name: 'penerima-detail',
-      component: () => import('@/modules/mbg2/views/PenerimaDetailView.vue'),
-      props: true,
-      meta: { pageTitle: 'Detail Penerima' },
-    },
-    {
-      path: '/ds',
-      name: 'design-system',
-      component: () => import('@/views/DesignSystemView.vue'),
-      meta: { pageTitle: 'Design System' },
-    },
-    {
-      path: '/:semua(.*)*',
-      name: 'tidak-ditemukan',
-      component: () => import('@/views/NotFoundView.vue'),
-      meta: { pageTitle: 'Halaman Tidak Ditemukan' },
-    },
+    ...moduleRoutes,
+    ...mbg2Redirects,
   ],
-  scrollBehavior: () => ({ top: 0 }),
+  scrollBehavior: (to, _from, saved) => {
+    if (saved) return saved
+    const target = to.hash && document.getElementById(to.hash.slice(1))
+    return target ? { el: target, top: 88 } : { top: 0 }
+  },
+})
+
+router.beforeEach(async (to) => {
+  if (!to.meta.roles) return
+  try {
+    const user = await restoreSession()
+    if (!user) return { name: 'login', query: { redirect: to.fullPath } }
+    if (!to.meta.roles.includes(user.role)) return { name: 'forbidden' }
+  } catch (error) {
+    sessionFailure = getErrorMessage(error)
+    return { name: 'session-unavailable', query: { redirect: to.fullPath } }
+  }
+})
+
+onSessionExpired(() => {
+  const route = router.currentRoute.value
+  if (route.meta.roles) void router.replace({ name: 'login', query: { redirect: route.fullPath } })
 })
 
 router.afterEach((route, _from, failure) => {
   if (!failure) document.title = route.meta.pageTitle ? `${route.meta.pageTitle} | SIMBG` : 'SIMBG'
 })
-
-export function getPageKey(route: RouteLocationNormalizedLoaded): string {
-  const query = route.meta.remountOnQuery
-  const pilihan = query ? route.query[query] : undefined
-  return typeof pilihan === 'string' ? `${route.path}?${encodeURIComponent(pilihan)}` : route.path
-}
 
 export default router

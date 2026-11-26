@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { Spinner } from '@/components/ui/spinner'
 import { onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
+import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
+import DesignSystemSidebar from './DesignSystemSidebar.vue'
+import DesignSystemModuleSidebar from './DesignSystemModuleSidebar.vue'
 import { ArrowDown, Check, Plus } from '@lucide/vue'
 import { Button, type ButtonVariants } from '@/components/ui/button'
 import { Badge, type BadgeVariants } from '@/components/ui/badge'
@@ -42,6 +46,8 @@ import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
 import StatusBadge from '@/modules/mbg2/components/StatusBadge.vue'
 import { toast } from 'vue-sonner'
 
+const heroAsset = `${import.meta.env.BASE_URL}assets/bekal-bergizi.webp`
+
 interface Asset {
   file: string
   url: string
@@ -56,12 +62,6 @@ interface Asset {
   alt: string
   suggestedUse: string
 }
-const bagian = [
-  { id: 'fondasi', label: 'Fondasi' },
-  { id: 'komponen', label: 'Komponen' },
-  { id: 'pola', label: 'Pola aplikasi' },
-  { id: 'aset', label: 'Aset visual' },
-]
 const colorSwatches = {
   background: 'bg-background',
   foreground: 'bg-foreground',
@@ -127,12 +127,6 @@ function konfirmasiContoh() {
   konfirmasi.value = false
   toast.success('Konfirmasi contoh berhasil.')
 }
-function menuju(id: string) {
-  document.getElementById(id)?.scrollIntoView({
-    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-    block: 'start',
-  })
-}
 async function muatAset() {
   memuatAset.value = true
   galatAset.value = false
@@ -183,15 +177,14 @@ onMounted(() => {
           Jelajahi fondasi tampilan, coba komponen, dan temukan aset untuk halaman berikutnya. Semua
           contoh di sini memakai data demonstrasi.
         </p>
-        <Button class="mt-6" @click="menuju('komponen')"
-          >Jelajahi komponen
-          <ArrowDown aria-hidden="true" />
+        <Button as-child class="mt-6">
+          <RouterLink to="#komponen">Jelajahi komponen <ArrowDown aria-hidden="true" /></RouterLink>
         </Button>
       </div>
       <figure class="m-0 max-[700px]:max-w-[440px]">
         <img
           class="block aspect-4/3 w-full rounded-[40%_40%_var(--radius)_var(--radius)] object-cover"
-          src="/assets/bekal-bergizi.webp"
+          :src="heroAsset"
           alt="Bekal nasi, ayam suwir, dan sayuran segar."
           width="1600"
           height="1200"
@@ -203,38 +196,14 @@ onMounted(() => {
       </figure>
     </header>
 
-    <div
-      class="grid grid-cols-1 border-t border-border min-[701px]:grid-cols-[140px_minmax(0,1fr)] min-[701px]:gap-6 min-[1001px]:grid-cols-[176px_minmax(0,1fr)] min-[1001px]:gap-12"
+    <SidebarProvider
+      class="border-t border-border"
+      :desktop-breakpoint="768"
+      :desktop-collapsible="false"
     >
-      <aside
-        class="self-start py-4 min-[701px]:sticky min-[701px]:top-25 min-[701px]:pt-8 min-[701px]:pb-0"
-      >
-        <nav
-          class="flex flex-wrap items-stretch gap-1 min-[701px]:flex-col min-[701px]:gap-1.5"
-          aria-label="Bagian design system"
-        >
-          <p
-            class="text-[0.8125rem] leading-[1.6] text-muted-foreground mb-2! hidden pl-3 min-[701px]:block"
-          >
-            Jelajahi halaman
-          </p>
-          <Button
-            v-for="item in bagian"
-            :key="item.id"
-            variant="ghost"
-            class="justify-start"
-            @click="menuju(item.id)"
-            >{{ item.label }}</Button
-          >
-        </nav>
-        <p
-          class="hidden text-xs leading-[1.8] text-muted-foreground min-[701px]:mx-3! min-[701px]:my-8! min-[701px]:block"
-        >
-          Tema SIMBG<br />Plus Jakarta Sans<br />Light mode
-        </p>
-      </aside>
-
-      <div class="min-w-0">
+      <DesignSystemSidebar />
+      <div class="min-w-0 flex-1">
+        <SidebarTrigger class="mt-4 md:hidden">Bagian design system</SidebarTrigger>
         <section
           id="fondasi"
           class="scroll-mt-[130px] border-b border-border pt-7 pb-14 min-[701px]:scroll-mt-25 min-[701px]:pt-10"
@@ -343,6 +312,7 @@ onMounted(() => {
               Komponen yang sama dengan aplikasi, siap dicoba di sini.
             </p>
           </div>
+          <DesignSystemModuleSidebar />
           <div class="mb-9">
             <h3>Loading</h3>
             <p class="text-[0.8125rem] leading-[1.6] text-muted-foreground mt-2!">
@@ -641,6 +611,6 @@ onMounted(() => {
           SIMBG · Referensi visual untuk antarmuka yang konsisten.
         </footer>
       </div>
-    </div>
+    </SidebarProvider>
   </div>
 </template>

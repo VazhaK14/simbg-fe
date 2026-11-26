@@ -1,6 +1,6 @@
 # SIMBG Frontend
 
-Frontend SIMBG berbasis Vue 3 dan TypeScript. Repository ini memuat halaman beranda, modul Sekolah, Rombongan Belajar (Rombel), Penerima Manfaat, Design System, serta satu contoh modul MBG4. Backend berjalan terpisah.
+Frontend SIMBG berbasis Vue 3 dan TypeScript. Repository ini memuat halaman beranda, modul Sekolah, Rombongan Belajar (Rombel), Penerima Manfaat, Design System, serta beranda operasional MBG4. Backend berjalan terpisah.
 
 Dibuat untuk Tugas Individu APAP (CSIM603026), Fasilkom UI, NPM 2406496422. Backend MBG2 berada di repository terpisah (`simbg-2406496422-be`).
 
@@ -52,9 +52,9 @@ Semua URL API harus berupa URL HTTP(S), tanpa query atau hash. Jika variabel URL
 | `VITE_MBG1_API_URL`    | `http://localhost:8081` |
 | `VITE_MBG2_API_URL`    | `http://localhost:8082` |
 | `VITE_MBG3_API_URL`    | `http://localhost:8083` |
-| `VITE_MBG4_API_URL`    | `http://localhost:8084` |
+| `VITE_MBG4_API_URL`    | `http://localhost:8084/api` |
 | `VITE_MBG5_API_URL`    | `http://localhost:8085` |
-| `VITE_PROFILE_API_URL` | `http://localhost:8080` |
+| `VITE_PROFILE_API_URL` | `http://localhost:8080/api` |
 | `BASE_URL`             | `/`                     |
 
 Contoh `.env` untuk backend lokal:
@@ -168,9 +168,16 @@ Folder yang berawalan `src/components/ui/` berisi komponen dasar; `src/component
 
 ## Route dan Fitur
 
+`/` adalah portal publik. Untuk mengakses `/mbg4`, jalankan Profile dan MBG4 lalu masuk dengan akun Profile. Konfigurasi menu tiap modul ada di `module.ts`. Tambahkan rute anak melalui ekspor default `routes.ts` di direktori modul agar router memasangnya di layout modul. Logo BGN berasal dari [aset resmi Badan Gizi Nasional](https://www.bgn.go.id/logo-bgn.png).
+
 | Route                          | Kegunaan                                 |
 | ------------------------------ | ---------------------------------------- |
-| `/`                            | Beranda dan ringkasan                    |
+| `/`                            | Landing page publik dan katalog modul   |
+| `/login`                       | Masuk melalui service Profile            |
+| `/mbg2`                        | Beranda Sekolah dan Penerima Manfaat      |
+| `/mbg4`                        | Ringkasan Pengadaan dan Persediaan       |
+| `/mbg4/persediaan/masa-simpan`  | Daftar prioritas masa simpan              |
+| `/mbg4/pemakaian?status=DRAFT`  | Daftar pemakaian berfilter DRAFT          |
 | `/sekolah`                     | Daftar sekolah                           |
 | `/sekolah/create`              | Tambah sekolah                           |
 | `/sekolah/:id`                 | Detail sekolah dan rombel                |
@@ -191,6 +198,8 @@ Folder yang berawalan `src/components/ui/` berisi komponen dasar; `src/component
 | `/penerima/statistik`          | Statistik penerima                       |
 | `/ds`                          | Galeri Design System                     |
 | Route lain                     | Halaman tidak ditemukan                  |
+
+Route MBG2 lama pada tabel diteruskan ke URL dengan awalan `/mbg2`.
 
 ## Endpoint MBG2
 

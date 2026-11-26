@@ -85,7 +85,7 @@ function persen(nilai: number): string {
           aria-label="Kuota terpakai"
         />
       </Card>
-      <RouterLink to="/penerima/antrian-verifikasi" class="kartu-angka kartu-angka--sorot">
+      <RouterLink to="/mbg2/penerima/antrian-verifikasi" class="kartu-angka kartu-angka--sorot">
         <span class="kartu-angka__label">Menunggu Verifikasi</span>
         <span class="kartu-angka__nilai" data-uji="menunggu-verifikasi">{{
           data.jumlahMenungguVerifikasi
@@ -96,11 +96,11 @@ function persen(nilai: number): string {
 
     <div class="baris jarak-atas">
       <Button as-child variant="default"
-        ><RouterLink to="/sekolah">Lihat Sekolah</RouterLink></Button
+        ><RouterLink to="/mbg2/sekolah">Lihat Sekolah</RouterLink></Button
       >
-      <Button as-child variant="outline"><RouterLink to="/rombel">Lihat Rombel</RouterLink></Button>
+      <Button as-child variant="outline"><RouterLink to="/mbg2/rombel">Lihat Rombel</RouterLink></Button>
       <Button as-child variant="outline"
-        ><RouterLink to="/penerima">Lihat Penerima</RouterLink></Button
+        ><RouterLink to="/mbg2/penerima">Lihat Penerima</RouterLink></Button
       >
     </div>
   </section>

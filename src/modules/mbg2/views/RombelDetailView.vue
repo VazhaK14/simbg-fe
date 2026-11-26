@@ -58,7 +58,7 @@ onMounted(muat)
       judul="Rombel tidak ditemukan"
       :pesan="`Rombel dengan ID ${id} tidak ada di sistem.`"
     >
-      <Button type="button" @click="router.push('/rombel')" variant="default">Kembali</Button>
+      <Button type="button" @click="router.push('/mbg2/rombel')" variant="default">Kembali</Button>
     </KeadaanLayar>
     <KeadaanLayar v-else-if="galat" jenis="galat" judul="Detail rombel gagal dimuat" :pesan="galat">
       <Button type="button" @click="muat" variant="outline">Coba lagi</Button>
@@ -66,12 +66,12 @@ onMounted(muat)
 
     <template v-else-if="data">
       <KepalaHalaman :judul="data.namaRombel" :sub="`${data.id} · ${data.namaSekolah}`">
-        <Button as-child variant="outline"><RouterLink to="/rombel">Kembali</RouterLink></Button>
+        <Button as-child variant="outline"><RouterLink to="/mbg2/rombel">Kembali</RouterLink></Button>
         <Button as-child variant="outline"
-          ><RouterLink :to="`/rombel/${data.id}/update`">Ubah Rombel</RouterLink></Button
+          ><RouterLink :to="`/mbg2/rombel/${data.id}/update`">Ubah Rombel</RouterLink></Button
         >
         <Button as-child v-if="data.status === 'AKTIF' && data.sisaKuota > 0"
-          ><RouterLink :to="{ path: '/penerima/create', query: { rombelId: data.id } }">
+          ><RouterLink :to="{ path: '/mbg2/penerima/create', query: { rombelId: data.id } }">
             Tambah Penerima
           </RouterLink></Button
         >
@@ -81,7 +81,7 @@ onMounted(muat)
         <div class="pasangan__item">
           <dt>Sekolah</dt>
           <dd>
-            <RouterLink :to="`/sekolah/${data.sekolahId}`">{{ data.namaSekolah }}</RouterLink>
+            <RouterLink :to="`/mbg2/sekolah/${data.sekolahId}`">{{ data.namaSekolah }}</RouterLink>
           </dd>
         </div>
         <div class="pasangan__item">
@@ -139,7 +139,7 @@ onMounted(muat)
               <TableCell><StatusBadge jenis="penerima" :nilai="p.status" /></TableCell>
               <TableCell>
                 <Button as-child variant="outline"
-                  ><RouterLink :to="`/penerima/${p.id}`">Detail</RouterLink></Button
+                  ><RouterLink :to="`/mbg2/penerima/${p.id}`">Detail</RouterLink></Button
                 >
               </TableCell>
             </TableRow>

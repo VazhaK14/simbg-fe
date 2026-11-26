@@ -79,7 +79,7 @@ onMounted(muat)
       judul="Penerima tidak ditemukan"
       :pesan="`Penerima dengan ID ${id} tidak ada di sistem.`"
     >
-      <Button type="button" @click="router.push('/penerima')" variant="default">Kembali</Button>
+      <Button type="button" @click="router.push('/mbg2/penerima')" variant="default">Kembali</Button>
     </KeadaanLayar>
     <KeadaanLayar
       v-else-if="galat"
@@ -92,17 +92,17 @@ onMounted(muat)
 
     <template v-else-if="data">
       <KepalaHalaman :judul="data.nama" :sub="`${data.id} · NISN ${data.nisn}`">
-        <Button as-child variant="outline"><RouterLink to="/penerima">Kembali</RouterLink></Button>
+        <Button as-child variant="outline"><RouterLink to="/mbg2/penerima">Kembali</RouterLink></Button>
         <Button
           as-child
           variant="outline"
           v-if="
             data.status === 'DIAJUKAN' || data.status === 'TERVERIFIKASI' || data.status === 'AKTIF'
           "
-          ><RouterLink :to="`/penerima/${data.id}/update`"> Ubah </RouterLink></Button
+          ><RouterLink :to="`/mbg2/penerima/${data.id}/update`"> Ubah </RouterLink></Button
         >
         <Button as-child variant="default" v-if="data.status === 'DIAJUKAN'"
-          ><RouterLink :to="`/penerima/${data.id}/verifikasi`"> Verifikasi </RouterLink></Button
+          ><RouterLink :to="`/mbg2/penerima/${data.id}/verifikasi`"> Verifikasi </RouterLink></Button
         >
         <Button
           v-if="data.status === 'TERVERIFIKASI'"
@@ -113,16 +113,16 @@ onMounted(muat)
           Aktivasi
         </Button>
         <Button as-child variant="outline" v-if="data.status === 'TERVERIFIKASI'"
-          ><RouterLink :to="`/penerima/${data.id}/tinjau-ulang`"> Tinjau Ulang </RouterLink></Button
+          ><RouterLink :to="`/mbg2/penerima/${data.id}/tinjau-ulang`"> Tinjau Ulang </RouterLink></Button
         >
         <Button
           as-child
           variant="outline"
           v-if="data.status === 'DIAJUKAN' || data.status === 'TERVERIFIKASI'"
-          ><RouterLink :to="`/penerima/${data.id}/tolak`"> Tolak </RouterLink></Button
+          ><RouterLink :to="`/mbg2/penerima/${data.id}/tolak`"> Tolak </RouterLink></Button
         >
         <Button as-child variant="outline" v-if="data.status === 'AKTIF'"
-          ><RouterLink :to="`/penerima/${data.id}/nonaktifkan`"> Nonaktifkan </RouterLink></Button
+          ><RouterLink :to="`/mbg2/penerima/${data.id}/nonaktifkan`"> Nonaktifkan </RouterLink></Button
         >
         <Button v-if="data.status === 'AKTIF'" type="button" @click="cetak" variant="default">
           Cetak Kartu
@@ -153,13 +153,13 @@ onMounted(muat)
         <div class="pasangan__item">
           <dt>Rombel</dt>
           <dd>
-            <RouterLink :to="`/rombel/${data.rombelId}`">{{ data.namaRombel }}</RouterLink>
+            <RouterLink :to="`/mbg2/rombel/${data.rombelId}`">{{ data.namaRombel }}</RouterLink>
           </dd>
         </div>
         <div class="pasangan__item">
           <dt>Sekolah</dt>
           <dd>
-            <RouterLink :to="`/sekolah/${data.sekolahId}`">{{ data.namaSekolah }}</RouterLink>
+            <RouterLink :to="`/mbg2/sekolah/${data.sekolahId}`">{{ data.namaSekolah }}</RouterLink>
           </dd>
         </div>
         <div class="pasangan__item">

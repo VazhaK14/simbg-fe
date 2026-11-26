@@ -58,7 +58,7 @@ onMounted(muat)
       judul="Antrian Verifikasi"
       sub="Pengajuan yang menunggu verifikasi, dari yang paling lama. Pengajuan otomatis ditolak setelah melewati batas hari."
     >
-      <Button as-child variant="outline"><RouterLink to="/penerima">Kembali</RouterLink></Button>
+      <Button as-child variant="outline"><RouterLink to="/mbg2/penerima">Kembali</RouterLink></Button>
     </KepalaHalaman>
 
     <KeadaanLayar v-if="memuat" jenis="memuat" />
@@ -98,7 +98,7 @@ onMounted(muat)
             </TableCell>
             <TableCell>
               <Button as-child variant="default"
-                ><RouterLink :to="`/penerima/${a.id}/verifikasi`"> Verifikasi </RouterLink></Button
+                ><RouterLink :to="`/mbg2/penerima/${a.id}/verifikasi`"> Verifikasi </RouterLink></Button
               >
             </TableCell>
           </TableRow>
