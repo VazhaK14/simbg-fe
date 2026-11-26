@@ -28,4 +28,10 @@ export interface FormAkun {
   password: string
   nama: string
   role: Role | ''
+  dapurId: string
+}
+
+export interface OpsiDapur {
+  id: string
+  nama: string
 }

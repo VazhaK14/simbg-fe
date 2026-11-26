@@ -23,6 +23,12 @@ export const roleDapatDipilih: Role[] = [
   'OPERATOR_SEKOLAH',
 ]
 
+/** Role yang terikat pada satu dapur sehingga wajib memiliki dapurId. */
+export const roleTerikatDapur: Role[] = ['KEPALA_SPPG', 'AHLI_GIZI', 'PETUGAS_SPPG']
+
+export const roleButuhDapur = (role: Role | ''): boolean =>
+  role !== '' && roleTerikatDapur.includes(role)
+
 export const opsiRole = roleDapatDipilih.map((nilai) => ({ nilai, label: labelRole[nilai] }))
 
 /** Akun ADMIN berasal dari seeder, sehingga tidak boleh diubah atau dinonaktifkan. */
