@@ -18,6 +18,12 @@ function signOut() {
   clearSession()
   void router.push({ name: 'home' })
 }
+
+function pageKey(page: typeof route) {
+  const key = getPageKey(page)
+  if (page.meta.preserveFiltersOnAccountSwitch) return key
+  return JSON.stringify([key, sessionUser.value?.id, sessionUser.value?.role])
+}
 </script>
 
 <template>
@@ -67,7 +73,11 @@ function signOut() {
         class="mx-auto w-full max-w-300 px-4 pt-8 pb-16 sm:px-6 xl:px-8 xl:pt-10"
       >
         <RouterView v-slot="{ Component, route: page }">
-          <component :is="Component" :key="getPageKey(page)" />
+          <component
+            :is="Component"
+            v-if="!page.meta.roles || (sessionUser && page.meta.roles.includes(sessionUser.role))"
+            :key="pageKey(page)"
+          />
         </RouterView>
       </main>
     </div>

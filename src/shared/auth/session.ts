@@ -1,4 +1,4 @@
-import { readonly, shallowRef } from 'vue'
+import { computed, readonly, shallowRef } from 'vue'
 import { z } from 'zod'
 import { env } from '@/lib/env'
 import { ApiError } from '@/lib/errorHandler'
@@ -10,7 +10,9 @@ const loginSchema = userSchema.extend({ token: z.string().min(1) })
 type User = z.infer<typeof userSchema>
 
 const user = shallowRef<User>()
+const pendingSignIn = shallowRef<AbortController>()
 export const sessionUser = readonly(user)
+export const signInPending = computed(() => pendingSignIn.value !== undefined)
 
 const request = buatHttp(env.PROFILE_BASE_URL)
 let accessToken: string | undefined
@@ -31,16 +33,21 @@ function expiresAt(token: string) {
   }
 }
 
-export function clearSession() {
+function resetSession() {
   clearTimeout(expirationTimer)
   sessionStorage.removeItem(storageKey)
   accessToken = undefined
   user.value = undefined
 }
 
+export function clearSession() {
+  pendingSignIn.value?.abort()
+  resetSession()
+}
+
 export function expireSession(token: string) {
   if (accessToken !== token) return
-  clearSession()
+  resetSession()
   onExpired?.()
 }
 
@@ -64,18 +71,28 @@ export function currentToken() {
 }
 
 export async function signIn(username: string, password: string) {
-  const { token, ...profile } = await request({
-    path: '/auth/login',
-    method: 'POST',
-    body: { username, password },
-    schema: loginSchema,
-  })
-  if (expiresAt(token) <= Date.now()) throw new ApiError('Sesi sudah kedaluwarsa.', 401)
+  if (pendingSignIn.value) throw new ApiError('Sedang masuk. Coba lagi sebentar.', 409)
+  const controller = new AbortController()
+  pendingSignIn.value = controller
+  try {
+    const { token, ...profile } = await request({
+      path: '/auth/login',
+      method: 'POST',
+      body: { username, password },
+      schema: loginSchema,
+      signal: controller.signal,
+    })
+    controller.signal.throwIfAborted()
+    if (expiresAt(token) <= Date.now()) throw new ApiError('Sesi sudah kedaluwarsa.', 401)
 
-  sessionStorage.setItem(storageKey, token)
-  accessToken = token
-  user.value = profile
-  scheduleExpiration(token)
+    sessionStorage.setItem(storageKey, token)
+    accessToken = token
+    user.value = profile
+    scheduleExpiration(token)
+    return profile
+  } finally {
+    pendingSignIn.value = undefined
+  }
 }
 
 export async function restoreSession() {
@@ -87,7 +104,7 @@ export async function restoreSession() {
   const storedToken = sessionStorage.getItem(storageKey)
   if (!storedToken) return
   if (expiresAt(storedToken) <= Date.now()) {
-    clearSession()
+    resetSession()
     return
   }
 
@@ -105,7 +122,7 @@ export async function restoreSession() {
     .catch((error: unknown) => {
       if (accessToken !== storedToken) return user.value
       if (error instanceof ApiError && error.status === 401) {
-        clearSession()
+        resetSession()
         return undefined
       }
       throw error

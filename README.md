@@ -170,6 +170,8 @@ Folder yang berawalan `src/components/ui/` berisi komponen dasar; `src/component
 
 `/` adalah portal publik. Untuk mengakses `/mbg4`, jalankan Profile dan MBG4 lalu masuk dengan akun Profile. Konfigurasi menu tiap modul ada di `module.ts`. Tambahkan rute anak melalui ekspor default `routes.ts` di direktori modul agar router memasangnya di layout modul. Logo BGN berasal dari [aset resmi Badan Gizi Nasional](https://www.bgn.go.id/logo-bgn.png).
 
+Saat menjalankan `npm run dev`, gunakan pill **Ganti akun** di pojok kanan bawah untuk masuk sebagai akun dummy dari service Profile. Jalankan Profile dengan `APP_SEED_ENABLED=true` untuk menyiapkan keenam akun tersebut.
+
 | Route                          | Kegunaan                                 |
 | ------------------------------ | ---------------------------------------- |
 | `/`                            | Landing page publik dan katalog modul   |

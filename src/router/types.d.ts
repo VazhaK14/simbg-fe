@@ -5,5 +5,6 @@ declare module 'vue-router' {
     pageTitle?: string
     roles?: readonly string[]
     remountOnQuery?: string
+    preserveFiltersOnAccountSwitch?: boolean
   }
 }

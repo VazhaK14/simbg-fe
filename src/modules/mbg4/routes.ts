@@ -27,7 +27,11 @@ export const mbg4Routes: RouteRecordRaw[] = (Object.keys(mbg4Features) as Mbg4Fe
             title: label,
             description: 'Fitur ini sedang disiapkan.',
           },
-      meta: { pageTitle: feature === 'masaSimpan' ? 'Prioritas Masa Simpan' : label, roles },
+      meta: {
+        pageTitle: feature === 'masaSimpan' ? 'Prioritas Masa Simpan' : label,
+        roles,
+        preserveFiltersOnAccountSwitch: feature === 'pemasok' || feature === 'penerimaan',
+      },
     }
   },
 )

@@ -5,9 +5,9 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ApiError, getErrorMessage } from '@/lib/errorHandler'
+import { ApiError, getErrorMessage, isAbortError } from '@/lib/errorHandler'
 import { loginDestination } from '@/shared/auth/redirect'
-import { signIn } from '@/shared/auth/session'
+import { signIn, signInPending } from '@/shared/auth/session'
 
 const route = useRoute()
 const router = useRouter()
@@ -17,7 +17,7 @@ const pending = ref(false)
 const error = ref('')
 
 async function submit() {
-  if (pending.value) return
+  if (pending.value || signInPending.value) return
   pending.value = true
   error.value = ''
   try {
@@ -25,6 +25,7 @@ async function submit() {
     password.value = ''
     await router.replace(loginDestination(route.query.redirect))
   } catch (cause) {
+    if (isAbortError(cause)) return
     const message = getErrorMessage(cause)
     error.value =
       cause instanceof ApiError && cause.status === 503
@@ -58,7 +59,7 @@ async function submit() {
           required
         />
       </div>
-      <Button type="submit" size="lg" :disabled="pending">{{
+      <Button type="submit" size="lg" :disabled="pending || signInPending">{{
         pending ? 'Sedang masuk…' : 'Masuk'
       }}</Button>
     </form>
