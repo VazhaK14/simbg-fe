@@ -74,11 +74,11 @@ watch(
     </KepalaHalaman>
 
     <div class="alat">
-      <div class="bidang">
+      <div class="grid min-w-0 content-start gap-2.5">
         <Label for="filter-q">Cari nama atau NPSN</Label>
         <Input id="filter-q" v-model="filter.q" type="search" placeholder="Ketik untuk mencari" />
       </div>
-      <div class="bidang">
+      <div class="grid min-w-0 content-start gap-2.5">
         <Label for="filter-status">Status mitra</Label>
         <NativeSelect id="filter-status" v-model="filter.statusMitra">
           <option value="">Semua status</option>
@@ -87,7 +87,7 @@ watch(
           </option>
         </NativeSelect>
       </div>
-      <div class="bidang">
+      <div class="grid min-w-0 content-start gap-2.5">
         <Label for="filter-jenjang">Jenjang</Label>
         <NativeSelect id="filter-jenjang" v-model="filter.jenjang">
           <option value="">Semua jenjang</option>
@@ -114,35 +114,33 @@ watch(
       judul="Data tidak ditemukan"
       pesan="Tidak ada sekolah yang cocok dengan filter saat ini."
     />
-    <div v-else class="tabel-bungkus">
-      <Table class="tabel" data-uji="tabel-sekolah">
-        <TableHeader>
-          <TableRow>
-            <TableHead scope="col">ID</TableHead>
-            <TableHead scope="col">NPSN</TableHead>
-            <TableHead scope="col">Nama Sekolah</TableHead>
-            <TableHead scope="col">Jenjang</TableHead>
-            <TableHead scope="col">Status Mitra</TableHead>
-            <TableHead scope="col">Operator</TableHead>
-            <TableHead scope="col"></TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          <TableRow v-for="s in daftar" :key="s.id">
-            <TableCell class="kode">{{ s.id }}</TableCell>
-            <TableCell class="kode">{{ s.npsn }}</TableCell>
-            <TableCell>{{ s.namaSekolah }}</TableCell>
-            <TableCell>{{ labelJenjang[s.jenjang] }}</TableCell>
-            <TableCell><StatusBadge jenis="mitra" :nilai="s.statusMitra" /></TableCell>
-            <TableCell>{{ s.namaOperator || '-' }}</TableCell>
-            <TableCell>
-              <Button as-child variant="outline"
-                ><RouterLink :to="`/mbg2/sekolah/${s.id}`">Detail</RouterLink></Button
-              >
-            </TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>
-    </div>
+    <Table v-else data-uji="tabel-sekolah">
+      <TableHeader>
+        <TableRow>
+          <TableHead scope="col">ID</TableHead>
+          <TableHead scope="col">NPSN</TableHead>
+          <TableHead scope="col">Nama Sekolah</TableHead>
+          <TableHead scope="col">Jenjang</TableHead>
+          <TableHead scope="col">Status Mitra</TableHead>
+          <TableHead scope="col">Operator</TableHead>
+          <TableHead scope="col"></TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow v-for="s in daftar" :key="s.id">
+          <TableCell class="font-mono text-[0.8125rem]">{{ s.id }}</TableCell>
+          <TableCell class="font-mono text-[0.8125rem]">{{ s.npsn }}</TableCell>
+          <TableCell>{{ s.namaSekolah }}</TableCell>
+          <TableCell>{{ labelJenjang[s.jenjang] }}</TableCell>
+          <TableCell><StatusBadge jenis="mitra" :nilai="s.statusMitra" /></TableCell>
+          <TableCell>{{ s.namaOperator || '-' }}</TableCell>
+          <TableCell>
+            <Button as-child variant="outline"
+              ><RouterLink :to="`/mbg2/sekolah/${s.id}`">Detail</RouterLink></Button
+            >
+          </TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
   </section>
 </template>

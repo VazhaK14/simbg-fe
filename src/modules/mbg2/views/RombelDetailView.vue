@@ -68,7 +68,9 @@ onMounted(muat)
 
     <template v-else-if="data">
       <KepalaHalaman :judul="data.namaRombel" :sub="`${data.id} · ${data.namaSekolah}`">
-        <Button as-child variant="outline"><RouterLink to="/mbg2/rombel">Kembali</RouterLink></Button>
+        <Button as-child variant="outline"
+          ><RouterLink to="/mbg2/rombel">Kembali</RouterLink></Button
+        >
         <Button
           as-child
           variant="outline"
@@ -116,43 +118,41 @@ onMounted(muat)
         </div>
       </dl>
 
-      <h2 class="jarak-atas kartu__judul">Penerima Manfaat Berjalan</h2>
+      <h2 class="mt-8! mb-4!">Penerima Manfaat Berjalan</h2>
       <KeadaanLayar
         v-if="data.penerima.length === 0"
         jenis="kosong"
         judul="Belum ada penerima manfaat"
         pesan="Belum ada penerima yang sedang berjalan di rombel ini."
       />
-      <div v-else class="tabel-bungkus">
-        <Table class="tabel" data-uji="tabel-penerima-rombel">
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col">ID</TableHead>
-              <TableHead scope="col">Nama</TableHead>
-              <TableHead scope="col">NISN</TableHead>
-              <TableHead scope="col">Kondisi Khusus</TableHead>
-              <TableHead scope="col">Pengajuan</TableHead>
-              <TableHead scope="col">Status</TableHead>
-              <TableHead scope="col"></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <TableRow v-for="p in data.penerima" :key="p.id">
-              <TableCell class="kode">{{ p.id }}</TableCell>
-              <TableCell>{{ p.nama }}</TableCell>
-              <TableCell class="kode">{{ p.nisn }}</TableCell>
-              <TableCell>{{ labelKondisiKhusus[p.kondisiKhusus] }}</TableCell>
-              <TableCell>{{ formatDate(p.tanggalPengajuan) }}</TableCell>
-              <TableCell><StatusBadge jenis="penerima" :nilai="p.status" /></TableCell>
-              <TableCell>
-                <Button as-child variant="outline"
-                  ><RouterLink :to="`/mbg2/penerima/${p.id}`">Detail</RouterLink></Button
-                >
-              </TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
-      </div>
+      <Table v-else data-uji="tabel-penerima-rombel">
+        <TableHeader>
+          <TableRow>
+            <TableHead scope="col">ID</TableHead>
+            <TableHead scope="col">Nama</TableHead>
+            <TableHead scope="col">NISN</TableHead>
+            <TableHead scope="col">Kondisi Khusus</TableHead>
+            <TableHead scope="col">Pengajuan</TableHead>
+            <TableHead scope="col">Status</TableHead>
+            <TableHead scope="col"></TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow v-for="p in data.penerima" :key="p.id">
+            <TableCell class="font-mono text-[0.8125rem]">{{ p.id }}</TableCell>
+            <TableCell>{{ p.nama }}</TableCell>
+            <TableCell class="font-mono text-[0.8125rem]">{{ p.nisn }}</TableCell>
+            <TableCell>{{ labelKondisiKhusus[p.kondisiKhusus] }}</TableCell>
+            <TableCell>{{ formatDate(p.tanggalPengajuan) }}</TableCell>
+            <TableCell><StatusBadge jenis="penerima" :nilai="p.status" /></TableCell>
+            <TableCell>
+              <Button as-child variant="outline"
+                ><RouterLink :to="`/mbg2/penerima/${p.id}`">Detail</RouterLink></Button
+              >
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
     </template>
   </section>
 </template>

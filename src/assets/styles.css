@@ -64,45 +64,7 @@ p {
   padding: 48px 0 96px;
 }
 
-.tata-grid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 24px;
-}
-
-.kolom-3 {
-  grid-column: span 3;
-}
-
-.kolom-4 {
-  grid-column: span 4;
-}
-
-.kolom-6 {
-  grid-column: span 6;
-}
-
-.kolom-8 {
-  grid-column: span 8;
-}
-
-.kolom-12 {
-  grid-column: span 12;
-}
-
-.kolom-5 {
-  grid-column: span 5;
-}
-
 @media (max-width: 900px) {
-  .kolom-3,
-  .kolom-4,
-  .kolom-5,
-  .kolom-6,
-  .kolom-8 {
-    grid-column: span 12;
-  }
-
   h1 {
     font-size: 2rem;
   }
@@ -128,59 +90,12 @@ p {
   flex-wrap: wrap;
 }
 
-.kartu {
-  background: var(--abu-muda);
-  border-radius: var(--radius);
-  padding: 24px;
-}
-
-.kartu--putih {
-  background: var(--putih);
-  border: 1px solid var(--abu-garis);
-}
-
-.kartu__judul {
-  margin-bottom: 16px;
-}
-
-.formulir {
-  display: grid;
-  gap: 20px;
-}
-
-.bidang {
-  display: grid;
-  gap: 6px;
-}
-
-.bidang--penuh {
-  grid-column: 1 / -1;
-}
-
 .label {
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--abu-teks);
-}
-
-.bidang textarea {
-  min-height: 96px;
-  resize: vertical;
-}
-
-.bidang__catatan {
-  font-size: 0.8125rem;
-  color: var(--abu-teks);
-}
-
-.formulir__aksi {
-  display: flex;
-  gap: 12px;
-  justify-content: flex-end;
-  margin-top: 8px;
-  flex-wrap: wrap;
 }
 
 .pesan-galat {
@@ -190,13 +105,6 @@ p {
   padding: 12px 16px;
   border-radius: var(--radius);
   font-weight: 500;
-}
-
-.pesan-info {
-  border: 1px solid var(--border);
-  background: var(--abu-muda);
-  padding: 12px 16px;
-  border-radius: var(--radius);
 }
 
 .keadaan {
@@ -216,47 +124,6 @@ p {
 
 .keadaan__aksi {
   margin-top: 16px;
-}
-
-.tabel-bungkus {
-  overflow-x: auto;
-}
-
-.tabel {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9375rem;
-}
-
-.tabel th {
-  text-align: left;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--abu-teks);
-  padding: 12px;
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
-}
-
-.tabel td {
-  padding: 14px 12px;
-  border-bottom: 1px solid var(--abu-garis);
-  vertical-align: middle;
-}
-
-.tabel tbody tr:hover td {
-  background: var(--abu-muda);
-}
-
-.tabel .kode {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-}
-
-.tabel .angka {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 
 .lencana {
@@ -384,83 +251,10 @@ p {
   margin-bottom: 24px;
 }
 
-.alat .bidang {
-  min-width: 180px;
-  flex: 1 1 180px;
-}
-
-.ringkasan {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 16px;
-}
-
-@media (max-width: 1000px) {
-  .ringkasan {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 560px) {
-  .ringkasan {
-    grid-template-columns: 1fr;
-  }
-}
-
-.kartu-angka {
-  background: var(--abu-muda);
-  border-radius: var(--radius);
-  padding: 20px;
-  display: grid;
-  gap: 8px;
-  align-content: space-between;
-  text-decoration: none;
-}
-
-.kartu-angka__label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--abu-teks);
-}
-
-.kartu-angka__nilai {
-  font-size: 3rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1;
-}
-
-.kartu-angka--sorot {
-  background: var(--hitam);
-  color: var(--putih);
-}
-
-.kartu-angka--sorot .kartu-angka__label {
-  color: var(--primary-foreground);
-}
-
-.kartu-angka--sorot:hover {
-  background: color-mix(in oklch, var(--primary) 90%, black);
-}
-
-.jarak-atas {
-  margin-top: 32px;
-}
-
 .baris {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
-}
-
-.teks-redup {
-  color: var(--abu-teks);
-}
-
-.pengisi-layar {
-  min-height: 60vh;
 }
 
 .dt-container {
@@ -539,29 +333,6 @@ table.dataTable td.dt-empty {
 }
 
 /* Shared layouts and the DataTables-generated DOM use the same theme tokens. */
-.kartu-angka--sorot {
-  background: var(--primary);
-  color: var(--primary-foreground);
-}
-.kartu,
-.kartu-angka {
-  background: var(--card);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
-}
-.kartu-angka--sorot {
-  background: var(--primary);
-}
-.kartu-angka--sorot:hover {
-  background: color-mix(in oklch, var(--primary) 90%, black);
-}
-.kartu-angka__nilai {
-  font-size: clamp(1.75rem, 3vw, 2.75rem);
-  overflow-wrap: anywhere;
-}
-.kartu-angka--sorot .teks-redup {
-  color: var(--primary-foreground);
-}
 .lencana--penuh {
   background: var(--primary);
   color: var(--primary-foreground);
