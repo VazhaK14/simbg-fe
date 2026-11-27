@@ -90,7 +90,7 @@ deploy:
           flags="$flags -e UPSTREAM_$n='$(escape "$v")'"
         fi
       done
-      ssh -T -o StrictHostKeyChecking=no -p "$SSH_PORT" -i /tmp/deploy_key "$SSH_USER@$SSH_HOST" << EOF
+      ssh -T -o StrictHostKeyChecking=no -o KexAlgorithms=-mlkem768x25519-sha256 -p "$SSH_PORT" -i /tmp/deploy_key "$SSH_USER@$SSH_HOST" << EOF
       set -e
       printf '%s' '$(escape "$DOCKERHUB_PASSWORD")' | docker login docker.io -u '$DOCKERHUB_USERNAME' --password-stdin
       docker container rm -f '$CONTAINER_NAME' || true
