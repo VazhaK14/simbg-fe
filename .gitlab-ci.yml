@@ -78,13 +78,25 @@ deploy:
   script:
     - |
       escape() { printf '%s' "$1" | sed "s/'/'\\\\''/g"; }
+      flags=""
+      for n in MBG1 MBG2 MBG3 MBG4 MBG5; do
+        eval "v=\${UPSTREAM_$n:-}"
+        v=${v%/}
+        if [ -n "$v" ]; then
+          case "$v" in
+            http://*|https://*) ;;
+            *) echo "UPSTREAM_$n harus diawali http:// atau https://"; exit 1 ;;
+          esac
+          flags="$flags -e UPSTREAM_$n='$(escape "$v")'"
+        fi
+      done
       ssh -T -o StrictHostKeyChecking=no -p "$SSH_PORT" -i /tmp/deploy_key "$SSH_USER@$SSH_HOST" << EOF
       set -e
       printf '%s' '$(escape "$DOCKERHUB_PASSWORD")' | docker login docker.io -u '$DOCKERHUB_USERNAME' --password-stdin
       docker container rm -f '$CONTAINER_NAME' || true
       docker image rm \$(docker image ls --format '{{.Repository}}:{{.Tag}}' \
         --filter reference='$DOCKERHUB_USERNAME/$CONTAINER_NAME:*') || true
-      docker run --detach --pull always \
+      docker run --detach --pull always $flags \
         --name '$CONTAINER_NAME' \
         --restart unless-stopped \
         --publish '$APP_PORT:80' \
