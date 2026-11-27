@@ -79,7 +79,7 @@ deploy:
     - |
       escape() { printf '%s' "$1" | sed "s/'/'\\\\''/g"; }
       flags=""
-      for n in MBG1 MBG2 MBG3 MBG4 MBG5; do
+      for n in MBG1 MBG2 MBG3 MBG4 MBG5 PROFILE; do
         eval "v=\${UPSTREAM_$n:-}"
         v=${v%/}
         if [ -n "$v" ]; then
