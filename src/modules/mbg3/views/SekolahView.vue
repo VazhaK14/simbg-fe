@@ -1,24 +1,73 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { ambilDetailSekolah, ambilDapur, ambilSekolah, sinkronSekolah, ubahSekolah, type Dapur, type Sekolah, type SekolahDetail } from '../api'
-import { pesanGalat } from '@/shared/api/http'
+import { onMounted, reactive, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/table'
+import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
+import { ambilDapur, ambilSekolah, sinkronSekolah, type Dapur, type Sekolah } from '../api'
+import { getErrorMessage } from '@/lib/errorHandler'
 
-const sekolah = ref<Sekolah[]>([]); const dapur = ref<Dapur[]>([]); const pilihan = ref<Sekolah | null>(null)
-const detail = ref<SekolahDetail | null>(null); const user = JSON.parse(sessionStorage.getItem('simbg_user') ?? '{}'); const operator = user.role === 'OPERATOR_SEKOLAH'; const bisaAtur = ['ADMIN','KOORDINATOR_BGN','KEPALA_SPPG'].includes(user.role)
-const filter = ref(''); const statusFilter = ref(''); const jenjangFilter = ref(''); const dapurFilter = ref(''); const penugasanFilter = ref(''); const terakhirSinkron = ref(''); const galat = ref(''); const info = ref(''); const memuat = ref(false)
-async function muat() { memuat.value = true; galat.value = ''; try { sekolah.value = await ambilSekolah({ q: filter.value || undefined, status: statusFilter.value || undefined, jenjang: jenjangFilter.value || undefined, dapurId: dapurFilter.value || undefined, penugasan: penugasanFilter.value || undefined }); if (!operator) dapur.value = await ambilDapur() } catch (e) { galat.value = pesanGalat(e) } finally { memuat.value = false } }
-async function lihat(item: Sekolah) { try { detail.value = await ambilDetailSekolah(item.id) } catch (e) { galat.value = pesanGalat(e) } }
-async function sinkron() { info.value = ''; galat.value = ''; try { const hasil = await sinkronSekolah(); terakhirSinkron.value = hasil.waktuSinkron ?? new Date().toISOString(); info.value = `Sinkronisasi berhasil: ${hasil.jumlahDitambahkan} baru, ${hasil.jumlahDiperbarui} diperbarui.`; await muat() } catch (e) { galat.value = pesanGalat(e) } }
-async function simpan() { if (!pilihan.value) return; galat.value = ''; info.value = ''; try { await ubahSekolah({ id: pilihan.value.id, dapurId: pilihan.value.dapur?.id ?? '', kebutuhanPorsiHarian: pilihan.value.kebutuhanPorsiHarian ?? 1, namaKontak: pilihan.value.namaKontak ?? '', teleponKontak: pilihan.value.teleponKontak ?? '' }); pilihan.value = null; info.value = 'Penugasan sekolah berhasil disimpan.'; await muat() } catch (e) { galat.value = pesanGalat(e) } }
+const daftar = ref<Sekolah[]>([]); const dapur = ref<Dapur[]>([])
+const filter = reactive({ q: '', status: '', jenjang: '', dapurId: '', penugasan: '' })
+const role = JSON.parse(sessionStorage.getItem('simbg_user') ?? '{}').role as string | undefined
+const admin = role === 'ADMIN'
+const memuat = ref(true); const galat = ref(''); const info = ref(''); const sinkronMemuat = ref(false); const terakhirSinkron = ref('')
+let jedaCari: ReturnType<typeof setTimeout> | undefined
+
+async function muat() {
+  memuat.value = true; galat.value = ''
+  try {
+    const [schools, kitchens] = await Promise.all([
+      ambilSekolah({ q: filter.q || undefined, status: filter.status || undefined, jenjang: filter.jenjang || undefined, dapurId: filter.dapurId || undefined, penugasan: filter.penugasan || undefined }),
+      ambilDapur(),
+    ])
+    daftar.value = schools; dapur.value = kitchens
+    const sync = schools.map(s => s.terakhirSinkronAt).filter((v): v is string => Boolean(v)).sort().at(-1)
+    if (sync) terakhirSinkron.value = sync
+  } catch (error) { galat.value = getErrorMessage(error) }
+  finally { memuat.value = false }
+}
+async function sinkron() {
+  sinkronMemuat.value = true; galat.value = ''; info.value = ''
+  try { const hasil = await sinkronSekolah(); terakhirSinkron.value = hasil.waktuSinkron ?? new Date().toISOString(); info.value = `Sinkronisasi selesai: ${hasil.jumlahDitambahkan} sekolah baru dan ${hasil.jumlahDiperbarui} diperbarui.`; await muat() }
+  catch (error) { galat.value = getErrorMessage(error) }
+  finally { sinkronMemuat.value = false }
+}
+function reset() { filter.q = ''; filter.status = ''; filter.jenjang = ''; filter.dapurId = ''; filter.penugasan = '' }
 onMounted(muat)
+watch(() => [filter.status, filter.jenjang, filter.dapurId, filter.penugasan], () => void muat())
+watch(() => filter.q, () => { clearTimeout(jedaCari); jedaCari = setTimeout(() => void muat(), 350) })
 </script>
 
 <template>
-  <section><header class="kepala-halaman"><div><p class="label">MBG3 / Data replika</p><h1>Sekolah</h1><p class="kepala-halaman__sub">Identitas berasal dari MBG2; dapur dan kontak dikelola di sini.</p></div><div class="kepala-halaman__aksi"><button class="tombol" @click="muat">Muat ulang</button><button v-if="user.role === 'ADMIN'" class="tombol tombol--utama" @click="sinkron">Sinkronkan MBG2</button></div></header>
-    <p v-if="galat" class="pesan-galat" role="alert">{{ galat }}</p><p v-if="info" class="pesan-info" role="status">{{ info }}</p><p v-if="terakhirSinkron" class="teks-redup">Sinkronisasi terakhir: {{ new Date(terakhirSinkron).toLocaleString('id-ID') }}</p>
-    <div class="baris jarak-bawah"><input v-model="filter" class="masukan" placeholder="Cari nama atau NPSN" @keyup.enter="muat"><select v-model="statusFilter" class="masukan"><option value="">Semua status</option><option>AKTIF</option><option>NONAKTIF</option></select><select v-model="jenjangFilter" class="masukan"><option value="">Semua jenjang</option><option>SD</option><option>SMP</option><option>SMA_SMK</option></select><select v-model="dapurFilter" class="masukan"><option value="">Semua dapur</option><option v-for="item in dapur" :key="item.id" :value="item.id">{{ item.namaDapur }}</option></select><select v-model="penugasanFilter" class="masukan"><option value="">Semua penugasan</option><option value="SUDAH_DITUGASKAN">Sudah ditugaskan</option><option value="BELUM_DITUGASKAN">Belum ditugaskan</option></select><button class="tombol" @click="muat">Terapkan</button></div>
-    <p v-if="memuat" class="teks-redup">Memuat sekolah…</p><div v-else class="tabel-bungkus"><table class="tabel"><thead><tr><th>Sekolah</th><th>NPSN</th><th>Status</th><th>Dapur</th><th>Kebutuhan/hari</th><th>Aksi</th></tr></thead><tbody><tr v-for="item in sekolah" :key="item.id"><td>{{ item.namaSekolah }}<small>{{ item.jenjang }} · {{ item.alamat }}</small></td><td>{{ item.npsn }}</td><td>{{ item.status }}</td><td>{{ item.dapur?.namaDapur ?? 'Belum ditugaskan' }}</td><td>{{ item.kebutuhanPorsiHarian ?? '—' }}</td><td class="aksi"><button class="tombol tombol--kecil" @click="lihat(item)">Detail</button><button v-if="bisaAtur" class="tombol tombol--kecil" @click="pilihan = { ...item }">Atur</button></td></tr><tr v-if="!sekolah.length"><td colspan="6" class="teks-redup">Tidak ada sekolah untuk filter ini.</td></tr></tbody></table></div>
-    <div v-if="detail" class="latar-modal" role="dialog" aria-modal="true"><div class="modal"><h2>{{ detail.namaSekolah }}</h2><p>{{ detail.npsn }} · {{ detail.jenjang }} · {{ detail.status }}</p><p>{{ detail.alamat }}</p><div class="kartu jarak-atas"><p>Dapur: {{ detail.dapur?.namaDapur ?? 'Belum ditugaskan' }}</p><p>Kebutuhan harian: {{ detail.kebutuhanPorsiHarian ?? '—' }}</p><p>Penerima aktif MBG2: {{ detail.penerimaAktifMbg2 ?? 'Tidak tersedia' }}</p><p>Porsi tersedia setelah penerima aktif: {{ detail.penerimaAktifTersedia ?? 'Tidak tersedia' }}</p><p v-if="detail.peringatanKebutuhanNegatif" class="pesan-galat">Penerima aktif melebihi kebutuhan sekolah.</p><p v-if="!detail.rekapPenerimaTersedia" class="pesan-info">Layanan MBG2 tidak tersedia. Data penerima belum dapat diperbarui.</p></div><h3 class="jarak-atas">Riwayat pengiriman</h3><ul><li v-for="row in detail.riwayatPengiriman" :key="row.pengirimanId">{{ row.tanggalDistribusi }} · {{ row.pengirimanId }} · {{ row.status }} · {{ row.jumlahPorsiDiterima ?? 0 }}/{{ row.jumlahPorsiDikirim }}</li><li v-if="!detail.riwayatPengiriman.length">Belum ada riwayat.</li></ul><div class="formulir__aksi"><button class="tombol" @click="detail = null">Tutup</button></div></div></div>
-    <div v-if="pilihan" class="latar-modal" role="dialog" aria-modal="true" aria-labelledby="judul-atur"><form class="modal" @submit.prevent="simpan"><h2 id="judul-atur">Atur sekolah</h2><p class="teks-redup jarak-atas">{{ pilihan.namaSekolah }} · {{ pilihan.npsn }}</p><div class="bidang jarak-atas"><label>Dapur<select v-model="pilihan.dapur" class="masukan" required><option :value="null" disabled>Pilih dapur</option><option v-for="item in dapur" :key="item.id" :value="item">{{ item.namaDapur }} ({{ item.status }})</option></select></label></div><div class="bidang"><label>Kebutuhan porsi harian<input v-model.number="pilihan.kebutuhanPorsiHarian" class="masukan" type="number" min="1" required></label></div><div class="bidang"><label>Nama kontak penerima<input v-model="pilihan.namaKontak" class="masukan" required></label></div><div class="bidang"><label>Telepon kontak<input v-model="pilihan.teleponKontak" class="masukan" required></label></div><div class="formulir__aksi"><button class="tombol tombol--utama" type="submit">Simpan</button><button class="tombol" type="button" @click="pilihan = null">Tutup</button></div></form></div>
+  <section>
+    <KepalaHalaman judul="Sekolah" sub="Sekolah tersinkron dari MBG2; penugasan dapur dan kebutuhan porsi dikelola di SIMBG3.">
+      <Button v-if="admin" variant="outline" :disabled="sinkronMemuat" @click="sinkron">{{ sinkronMemuat ? 'Menyinkronkan…' : 'Sinkronkan MBG2' }}</Button>
+    </KepalaHalaman>
+    <p v-if="info" class="pesan-info mb-5" role="status">{{ info }}</p>
+    <p v-if="galat" class="pesan-galat mb-5" role="alert">{{ galat }}</p>
+    <div v-if="terakhirSinkron" class="mb-5 text-sm text-muted-foreground">Sinkronisasi terakhir: {{ new Date(terakhirSinkron).toLocaleString('id-ID') }}</div>
+    <div class="alat">
+      <div class="grid min-w-52 content-start gap-2.5"><Label for="cari-sekolah">Cari nama sekolah atau NPSN</Label><Input id="cari-sekolah" v-model="filter.q" type="search" placeholder="Ketik nama atau NPSN" /></div>
+      <div class="grid min-w-36 content-start gap-2.5"><Label for="status-sekolah">Status</Label><NativeSelect id="status-sekolah" v-model="filter.status"><option value="">Semua status</option><option value="AKTIF">Aktif</option><option value="NONAKTIF">Nonaktif</option></NativeSelect></div>
+      <div class="grid min-w-36 content-start gap-2.5"><Label for="jenjang-sekolah">Jenjang</Label><NativeSelect id="jenjang-sekolah" v-model="filter.jenjang"><option value="">Semua jenjang</option><option value="SD">SD</option><option value="SMP">SMP</option><option value="SMA_SMK">SMA/SMK</option></NativeSelect></div>
+      <div class="grid min-w-44 content-start gap-2.5"><Label for="dapur-sekolah">Dapur</Label><NativeSelect id="dapur-sekolah" v-model="filter.dapurId"><option value="">Semua dapur</option><option v-for="d in dapur" :key="d.id" :value="d.id">{{ d.namaDapur }}</option></NativeSelect></div>
+      <div class="grid min-w-44 content-start gap-2.5"><Label for="penugasan-sekolah">Penugasan</Label><NativeSelect id="penugasan-sekolah" v-model="filter.penugasan"><option value="">Semua sekolah</option><option value="SUDAH_DITUGASKAN">Sudah ditugaskan</option><option value="BELUM_DITUGASKAN">Belum ditugaskan</option></NativeSelect></div>
+      <Button variant="outline" @click="reset">Reset filter</Button>
+    </div>
+    <KeadaanLayar v-if="memuat" jenis="memuat" />
+    <KeadaanLayar v-else-if="galat && !daftar.length" jenis="galat" judul="Daftar sekolah gagal dimuat" :pesan="galat"><Button variant="outline" @click="muat">Coba lagi</Button></KeadaanLayar>
+    <KeadaanLayar v-else-if="!daftar.length" jenis="kosong" judul="Data tidak ditemukan" pesan="Tidak ada sekolah yang cocok dengan filter saat ini." />
+    <Table v-else data-uji="tabel-sekolah">
+      <TableHeader><TableRow><TableHead>ID / NPSN</TableHead><TableHead>Nama Sekolah</TableHead><TableHead>Jenjang</TableHead><TableHead>Dapur</TableHead><TableHead class="text-right">Kebutuhan/hari</TableHead><TableHead>Status</TableHead><TableHead>Aksi</TableHead></TableRow></TableHeader>
+      <TableBody><TableRow v-for="s in daftar" :key="s.id">
+        <TableCell class="font-mono text-sm">{{ s.id }}<div class="text-muted-foreground">{{ s.npsn }}</div></TableCell><TableCell class="font-medium">{{ s.namaSekolah }}<div class="text-sm text-muted-foreground">{{ s.alamat }}</div></TableCell><TableCell>{{ s.jenjang === 'SMA_SMK' ? 'SMA/SMK' : s.jenjang }}</TableCell>
+        <TableCell><span v-if="s.dapur">{{ s.dapur.namaDapur }}</span><span v-else class="lencana lencana--aksen">Belum ditugaskan</span></TableCell><TableCell class="text-right tabular-nums">{{ s.kebutuhanPorsiHarian?.toLocaleString('id-ID') ?? '—' }}</TableCell><TableCell><span class="lencana" :class="s.status === 'AKTIF' ? 'lencana--penuh' : 'lencana--redup'">{{ s.status }}</span></TableCell><TableCell><Button as-child size="sm" variant="outline"><RouterLink :to="`/mbg3/sekolah/${s.id}`">Detail</RouterLink></Button></TableCell>
+      </TableRow></TableBody>
+    </Table>
   </section>
 </template>

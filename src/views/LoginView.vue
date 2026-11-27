@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -15,6 +15,7 @@ const username = ref('')
 const password = ref('')
 const pending = ref(false)
 const error = ref('')
+const sessionExpired = computed(() => route.query.expired === '1')
 
 async function submit() {
   if (pending.value) return
@@ -40,6 +41,7 @@ async function submit() {
   <section class="mx-auto w-full max-w-md rounded-xl border border-border bg-card p-5 sm:p-8">
     <h1>Masuk ke SIMBG</h1>
     <form class="mt-6 grid gap-5" @submit.prevent="submit">
+      <Alert v-if="sessionExpired" role="status"><AlertDescription>Sesi berakhir, silakan login kembali.</AlertDescription></Alert>
       <Alert v-if="error" variant="destructive"
         ><AlertDescription>{{ error }}</AlertDescription></Alert
       >

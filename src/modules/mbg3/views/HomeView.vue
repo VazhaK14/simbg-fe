@@ -1,44 +1,68 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { ambilHome } from '../api'
-import { pesanGalat } from '@/shared/api/http'
-const user = JSON.parse(sessionStorage.getItem('simbg_user') ?? '{}') as { role?: string }
-const operator = user.role === 'OPERATOR_SEKOLAH'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
+import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import { ambilHome, type Jadwal } from '../api'
+import { getErrorMessage } from '@/lib/errorHandler'
 
-const ringkasan = ref<{ jadwalHariIni: { id: string; namaDapur: string; tanggalDistribusi: string; status: string; totalPorsiTersedia: number; totalPorsiDialokasikan: number }[]; sedangDalamPerjalanan: number; tingkatKeberhasilanBulanIni: number; pengirimanGagalKedaluwarsaBulanIni: number; porsiTerbuangBulanIni: number } | null>(null)
-const galat = ref('')
+interface Ringkasan { jadwalHariIni: Jadwal[]; sedangDalamPerjalanan: number; tingkatKeberhasilanBulanIni: number; pengirimanGagalKedaluwarsaBulanIni: number; porsiTerbuangBulanIni: number }
+const ringkasan = ref<Ringkasan | null>(null)
+const galat = ref(''); const memuat = ref(true)
+const role = JSON.parse(sessionStorage.getItem('simbg_user') ?? '{}').role as string | undefined
+const operator = role === 'OPERATOR_SEKOLAH'
+
 async function muat() {
-  galat.value = ''
+  memuat.value = true; galat.value = ''
   try { ringkasan.value = await ambilHome() }
-  catch (error) { galat.value = pesanGalat(error) }
+  catch (error) { galat.value = getErrorMessage(error) }
+  finally { memuat.value = false }
 }
+function angka(value: number) { return Number(value ?? 0).toLocaleString('id-ID') }
+function persen(value: number) { return `${Number(value ?? 0).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%` }
 onMounted(muat)
 </script>
 
 <template>
   <section>
-    <p class="label">Modul MBG3</p>
-    <h1 class="jarak-judul">Beranda</h1>
-    <p class="teks-redup jarak-atas">Kelola replika sekolah, jadwal dapur, alokasi, konfirmasi penerimaan, dan realisasi distribusi.</p>
-    <p v-if="galat" class="pesan pesan--galat jarak-atas" role="alert">{{ galat }}</p>
-    <p v-if="!ringkasan && !galat" class="teks-redup jarak-atas" role="status">Memuat ringkasan…</p>
-    <div v-if="ringkasan" class="grid jarak-atas">
-      <RouterLink v-if="!operator" to="/mbg3/pengiriman/antrian" class="kartu-angka kolom-3 tautan-kartu"><span class="kartu-angka__label">Dalam perjalanan</span><strong class="kartu-angka__nilai">{{ ringkasan.sedangDalamPerjalanan }}</strong><span class="teks-redup">Lihat antrian menunggu konfirmasi</span></RouterLink>
-      <RouterLink v-else to="/mbg3/pengiriman?view=konfirmasi" class="kartu-angka kolom-3 tautan-kartu"><span class="kartu-angka__label">Menunggu konfirmasi sekolah</span><strong class="kartu-angka__nilai">{{ ringkasan.sedangDalamPerjalanan }}</strong><span class="teks-redup">Pengiriman untuk sekolah Anda</span></RouterLink>
-      <div v-if="!operator" class="kartu-angka kolom-3"><span class="kartu-angka__label">Keberhasilan</span><strong class="kartu-angka__nilai">{{ ringkasan.tingkatKeberhasilanBulanIni.toFixed(1) }}%</strong><span class="teks-redup">Bulan berjalan</span></div>
-      <div v-if="!operator" class="kartu-angka kolom-3"><span class="kartu-angka__label">Gagal / kedaluwarsa</span><strong class="kartu-angka__nilai">{{ ringkasan.pengirimanGagalKedaluwarsaBulanIni }}</strong><span class="teks-redup">Bulan berjalan</span></div>
-      <div v-if="!operator" class="kartu-angka kolom-3"><span class="kartu-angka__label">Porsi terbuang</span><strong class="kartu-angka__nilai">{{ ringkasan.porsiTerbuangBulanIni.toLocaleString('id-ID') }}</strong><span class="teks-redup">Bulan berjalan</span></div>
-    </div>
-    <div v-if="ringkasan && !operator" class="kartu jarak-atas"><h2>Jadwal hari ini</h2><ul v-if="ringkasan.jadwalHariIni.length" class="daftar-jadwal"><li v-for="jadwal in ringkasan.jadwalHariIni" :key="jadwal.id">{{ jadwal.namaDapur }} · {{ jadwal.id }} · {{ jadwal.status }} · {{ jadwal.totalPorsiDialokasikan.toLocaleString('id-ID') }}/{{ jadwal.totalPorsiTersedia.toLocaleString('id-ID') }} porsi</li></ul><p v-else class="teks-redup jarak-atas">Tidak ada jadwal hari ini.</p></div>
-    <div v-if="!operator" class="grid jarak-atas">
-      <RouterLink to="/mbg3/sekolah" class="kartu kolom-4"><h2>Sekolah</h2><p class="teks-redup jarak-atas">Lihat replika MBG2 dan atur penugasan dapur.</p></RouterLink>
-      <RouterLink to="/mbg3/jadwal" class="kartu kolom-4"><h2>Jadwal</h2><p class="teks-redup jarak-atas">Buat, finalisasi, salin jadwal, dan cetak berita acara.</p></RouterLink>
-      <RouterLink to="/mbg3/pengiriman" class="kartu kolom-4"><h2>Pengiriman</h2><p class="teks-redup jarak-atas">Pantau perjalanan dan konfirmasi penerimaan.</p></RouterLink>
-      <RouterLink to="/mbg3/laporan" class="kartu kolom-6"><h2>Laporan realisasi</h2><p class="teks-redup jarak-atas">Rekap porsi diterima dan terbuang per periode.</p></RouterLink>
-      <RouterLink to="/mbg3/riwayat" class="kartu kolom-6"><h2>Audit trail</h2><p class="teks-redup jarak-atas">Telusuri perubahan status pengiriman beserta pelakunya.</p></RouterLink>
-    </div>
+    <KepalaHalaman judul="Beranda" :sub="operator ? 'Ringkasan pengiriman yang melayani sekolah Anda.' : 'Ringkasan distribusi porsi dan jadwal operasional hari ini.'">
+      <Button variant="outline" @click="muat">Muat ulang</Button>
+    </KepalaHalaman>
+    <KeadaanLayar v-if="memuat" jenis="memuat" judul="Memuat ringkasan distribusi…" />
+    <KeadaanLayar v-else-if="galat" jenis="galat" judul="Ringkasan gagal dimuat" :pesan="galat"><Button variant="outline" @click="muat">Coba lagi</Button></KeadaanLayar>
+    <template v-else-if="ringkasan">
+      <div v-if="operator" class="grid grid-cols-1 gap-4 min-[701px]:grid-cols-2">
+        <RouterLink to="/mbg3/pengiriman?view=konfirmasi" class="block rounded-xl border bg-primary p-6 text-primary-foreground shadow-sm transition hover:brightness-95">
+          <span class="text-xs font-semibold uppercase tracking-wider">Pengiriman menunggu konfirmasi</span>
+          <strong class="mt-3 block text-4xl font-extrabold">{{ angka(ringkasan.sedangDalamPerjalanan) }}</strong>
+          <span class="mt-2 block text-sm">Lihat pengiriman untuk sekolah Anda</span>
+        </RouterLink>
+        <Card class="grid content-between gap-2 rounded-xl p-6">
+          <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Peran Anda</span>
+          <strong class="text-2xl">Operator Sekolah</strong>
+          <span class="text-muted-foreground">Periksa pengiriman dan catat penerimaan dari halaman Pengiriman Saya.</span>
+        </Card>
+      </div>
+      <template v-else>
+        <div class="grid grid-cols-1 gap-4 min-[561px]:grid-cols-2 min-[1001px]:grid-cols-4">
+          <RouterLink to="/mbg3/pengiriman/antrian" class="grid content-between gap-2 rounded-xl border bg-primary p-5 text-primary-foreground shadow-sm transition hover:brightness-95">
+            <span class="text-xs font-semibold uppercase tracking-wider">Dalam perjalanan</span><strong class="text-4xl font-extrabold">{{ angka(ringkasan.sedangDalamPerjalanan) }}</strong><span class="text-sm">Buka antrian menunggu konfirmasi</span>
+          </RouterLink>
+          <Card class="grid content-between gap-2 rounded-xl p-5"><span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tingkat keberhasilan</span><strong class="text-4xl font-extrabold">{{ persen(ringkasan.tingkatKeberhasilanBulanIni) }}</strong><span class="text-sm text-muted-foreground">Bulan berjalan</span></Card>
+          <Card class="grid content-between gap-2 rounded-xl p-5"><span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Gagal dan kedaluwarsa</span><strong class="text-4xl font-extrabold">{{ angka(ringkasan.pengirimanGagalKedaluwarsaBulanIni) }}</strong><span class="text-sm text-muted-foreground">Bulan berjalan</span></Card>
+          <Card class="grid content-between gap-2 rounded-xl p-5"><span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Porsi terbuang</span><strong class="text-4xl font-extrabold">{{ angka(ringkasan.porsiTerbuangBulanIni) }}</strong><span class="text-sm text-muted-foreground">Porsi · bulan berjalan</span></Card>
+        </div>
+        <div class="mt-10 flex items-end justify-between gap-4"><div><h2>Jadwal distribusi hari ini</h2><p class="mt-1 text-muted-foreground">Daftar jadwal sesuai cakupan dapur akun Anda.</p></div><Button as-child variant="outline"><RouterLink to="/mbg3/jadwal">Lihat jadwal</RouterLink></Button></div>
+        <div v-if="ringkasan.jadwalHariIni.length" class="mt-4 grid grid-cols-1 gap-3 min-[701px]:grid-cols-2">
+          <Card v-for="jadwal in ringkasan.jadwalHariIni" :key="jadwal.id" class="grid gap-3 p-5">
+            <div class="flex flex-wrap items-start justify-between gap-3"><div><p class="font-mono text-sm text-muted-foreground">{{ jadwal.id }}</p><h3 class="mt-1!">{{ jadwal.namaDapur }}</h3></div><span class="lencana" :class="jadwal.status === 'FINAL' ? 'lencana--penuh' : 'lencana--garis'">{{ jadwal.status }}</span></div>
+            <div class="flex flex-wrap justify-between gap-3 text-sm"><span>{{ new Date(`${jadwal.tanggalDistribusi}T00:00:00`).toLocaleDateString('id-ID', { dateStyle: 'full' }) }}</span><span class="font-medium tabular-nums">{{ angka(jadwal.totalPorsiDialokasikan) }} / {{ angka(jadwal.totalPorsiTersedia) }} porsi dialokasikan</span></div>
+          </Card>
+        </div>
+        <KeadaanLayar v-else class="mt-4" jenis="kosong" judul="Tidak ada jadwal hari ini" pesan="Jadwal distribusi untuk hari ini akan muncul di sini." />
+      </template>
+    </template>
   </section>
 </template>
-
-<style scoped>.jarak-judul{margin-top:8px}.jarak-atas{margin-top:16px}.kartu,.tautan-kartu{color:inherit;text-decoration:none}.kartu:hover,.tautan-kartu:hover{border-color:var(--hitam)}.daftar-jadwal{padding-left:20px;line-height:2}</style>

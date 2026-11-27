@@ -1,23 +1,50 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { ambilDapur, buatDapur, nonaktifkanDapur, ubahDapur, type Dapur } from '../api'
-import { pesanGalat } from '@/shared/api/http'
+import { RouterLink } from 'vue-router'
+import { Button } from '@/components/ui/button'
+import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/table'
+import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
+import { ambilDapur, type Dapur } from '../api'
+import { getErrorMessage } from '@/lib/errorHandler'
 
-type FormDapur = { namaDapur: string; alamat: string; wilayah: string; kapasitasProduksiHarian: number; namaPenanggungJawab: string; telepon: string }
-const kosong = (): FormDapur => ({ namaDapur: '', alamat: '', wilayah: '', kapasitasProduksiHarian: 101, namaPenanggungJawab: '', telepon: '' })
-const daftar = ref<Dapur[]>([]); const form = ref<FormDapur>(kosong()); const editId = ref(''); const galat = ref(''); const info = ref('')
-const admin = JSON.parse(sessionStorage.getItem('simbg_user') ?? '{}').role === 'ADMIN'
-async function muat() { try { daftar.value = await ambilDapur() } catch (e) { galat.value = pesanGalat(e) } }
-function mulaiEdit(item: Dapur) { editId.value = item.id; form.value = { namaDapur: item.namaDapur, alamat: item.alamat ?? '', wilayah: item.wilayah ?? '', kapasitasProduksiHarian: item.kapasitasProduksiHarian ?? 101, namaPenanggungJawab: item.namaPenanggungJawab ?? '', telepon: item.telepon ?? '' } }
-async function simpan() { galat.value = ''; try { if (editId.value) await ubahDapur(editId.value, form.value); else await buatDapur(form.value); info.value = editId.value ? 'Data dapur diperbarui.' : 'Dapur dibuat.'; editId.value = ''; form.value = kosong(); await muat() } catch (e) { galat.value = pesanGalat(e) } }
-async function nonaktif(item: Dapur) { if (!window.confirm(`Nonaktifkan dapur ${item.namaDapur}?`)) return; try { await nonaktifkanDapur(item.id); info.value = 'Dapur dinonaktifkan.'; await muat() } catch (e) { galat.value = pesanGalat(e) } }
+const daftar = ref<Dapur[]>([])
+const memuat = ref(true)
+const galat = ref('')
+const role = JSON.parse(sessionStorage.getItem('simbg_user') ?? '{}').role as string | undefined
+const admin = role === 'ADMIN'
+
+async function muat() {
+  memuat.value = true
+  galat.value = ''
+  try { daftar.value = await ambilDapur() }
+  catch (error) { galat.value = getErrorMessage(error) }
+  finally { memuat.value = false }
+}
 onMounted(muat)
 </script>
 
-<template><section><header class="kepala-halaman"><div><p class="label">MBG3 / Referensi</p><h1>Dapur</h1><p class="kepala-halaman__sub">Kapasitas dapur divalidasi terhadap kebutuhan dan jadwal aktif.</p></div><button class="tombol" @click="muat">Muat ulang</button></header>
-  <p v-if="galat" class="pesan-galat" role="alert">{{ galat }}</p><p v-if="info" class="pesan-info" role="status">{{ info }}</p>
-  <form v-if="admin" class="kartu kartu--putih formulir jarak-atas" @submit.prevent="simpan"><h2>{{ editId ? `Ubah dapur ${editId}` : 'Tambah dapur' }}</h2><div class="grid"><div class="kolom-6 bidang"><label>Nama dapur<input v-model="form.namaDapur" class="masukan" required></label></div><div class="kolom-6 bidang"><label>Wilayah<input v-model="form.wilayah" class="masukan" required></label></div><div class="kolom-6 bidang"><label>Alamat<input v-model="form.alamat" class="masukan" required></label></div><div class="kolom-3 bidang"><label>Kapasitas harian<input v-model.number="form.kapasitasProduksiHarian" class="masukan" type="number" min="101" required></label></div><div class="kolom-3 bidang"><label>Penanggung jawab<input v-model="form.namaPenanggungJawab" class="masukan" required></label></div><div class="kolom-6 bidang"><label>Telepon<input v-model="form.telepon" class="masukan" required></label></div></div><button class="tombol tombol--utama" type="submit">{{ editId ? 'Simpan perubahan' : 'Buat dapur' }}</button><button v-if="editId" class="tombol" type="button" @click="editId = ''; form = kosong()">Batal</button></form>
-  <div class="tabel-bungkus jarak-atas"><table class="tabel"><thead><tr><th>Dapur</th><th>Wilayah</th><th>Kapasitas/hari</th><th>Penanggung jawab</th><th>Status</th><th v-if="admin">Aksi</th></tr></thead><tbody><tr v-for="item in daftar" :key="item.id"><td>{{ item.namaDapur }}<small>{{ item.id }} · {{ item.alamat }}</small></td><td>{{ item.wilayah }}</td><td>{{ item.kapasitasProduksiHarian?.toLocaleString('id-ID') }}</td><td>{{ item.namaPenanggungJawab }}<small>{{ item.telepon }}</small></td><td>{{ item.status }}</td><td v-if="admin" class="aksi"><button class="tombol tombol--kecil" @click="mulaiEdit(item)">Ubah</button><button v-if="item.status === 'AKTIF'" class="tombol tombol--kecil" @click="nonaktif(item)">Nonaktifkan</button></td></tr><tr v-if="!daftar.length"><td colspan="6">Belum ada data dapur.</td></tr></tbody></table></div>
-</section></template>
-
-<style scoped>.jarak-atas{margin-top:24px}.aksi{display:flex;gap:8px}</style>
+<template>
+  <section>
+    <KepalaHalaman judul="Dapur" sub="Daftar dapur, status operasional, dan kapasitas produksi harian.">
+      <Button v-if="admin" as-child><RouterLink to="/mbg3/dapur/create">Tambah Dapur</RouterLink></Button>
+      <Button variant="outline" @click="muat">Muat ulang</Button>
+    </KepalaHalaman>
+    <KeadaanLayar v-if="memuat" jenis="memuat" />
+    <KeadaanLayar v-else-if="galat" jenis="galat" judul="Daftar dapur gagal dimuat" :pesan="galat"><Button variant="outline" @click="muat">Coba lagi</Button></KeadaanLayar>
+    <KeadaanLayar v-else-if="!daftar.length" jenis="kosong" judul="Belum ada data dapur" pesan="Dapur yang tersedia akan muncul di sini." />
+    <Table v-else data-uji="tabel-dapur">
+      <TableHeader><TableRow><TableHead>ID</TableHead><TableHead>Nama Dapur</TableHead><TableHead>Wilayah dan Alamat</TableHead><TableHead class="text-right">Kapasitas/hari</TableHead><TableHead>Penanggung Jawab</TableHead><TableHead>Status</TableHead><TableHead>Aksi</TableHead></TableRow></TableHeader>
+      <TableBody>
+        <TableRow v-for="item in daftar" :key="item.id">
+          <TableCell class="font-mono">{{ item.id }}</TableCell><TableCell class="font-medium">{{ item.namaDapur }}</TableCell>
+          <TableCell>{{ item.wilayah }}<div class="text-sm text-muted-foreground">{{ item.alamat }}</div></TableCell>
+          <TableCell class="text-right tabular-nums">{{ item.kapasitasProduksiHarian?.toLocaleString('id-ID') }} porsi</TableCell>
+          <TableCell>{{ item.namaPenanggungJawab }}<div class="text-sm text-muted-foreground">{{ item.telepon }}</div></TableCell>
+          <TableCell><span class="lencana" :class="item.status === 'AKTIF' ? 'lencana--penuh' : 'lencana--redup'">{{ item.status }}</span></TableCell>
+          <TableCell><Button as-child size="sm" variant="outline"><RouterLink :to="`/mbg3/dapur/${item.id}`">Detail</RouterLink></Button></TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  </section>
+</template>

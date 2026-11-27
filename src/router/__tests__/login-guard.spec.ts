@@ -33,4 +33,14 @@ describe('login route guard', () => {
 
     expect(router.currentRoute.value.path).toBe('/')
   })
+
+  it.each(['/mbg1', '/mbg5'])(
+    'redirects anonymous users from %s to login and preserves the destination',
+    async (path) => {
+      await router.push(path)
+
+      expect(router.currentRoute.value.path).toBe('/login')
+      expect(router.currentRoute.value.query.redirect).toBe(path)
+    },
+  )
 })
