@@ -5,6 +5,7 @@ import {
   pemasokWriteRoles,
   penerimaanWriteRoles,
   pesananWriteRoles,
+  stockWriteRoles,
   type Mbg4Feature,
 } from './module'
 
@@ -15,6 +16,8 @@ const pages: Partial<Record<Mbg4Feature, () => Promise<{ default: Component }>>>
   pemasok: () => import('./views/PemasokView.vue'),
   pesanan: () => import('./views/PesananView.vue'),
   penerimaan: () => import('./views/PenerimaanView.vue'),
+  persediaan: () => import('./views/PersediaanView.vue'),
+  mutasi: () => import('./views/MutasiView.vue'),
   masaSimpan: () => import('./views/MasaSimpanView.vue'),
   pemakaian: () => import('./views/PemakaianView.vue'),
 }
@@ -99,6 +102,26 @@ mbg4Routes.push(
     component: () => import('./views/PenerimaanDetailView.vue'),
     props: true,
     meta: { pageTitle: 'Detail Penerimaan Barang', roles: mbg4Features.penerimaan.roles },
+  },
+  {
+    path: 'mutasi/penyesuaian',
+    name: 'mbg4-mutasi-penyesuaian',
+    component: () => import('./views/PenyesuaianStokView.vue'),
+    meta: { pageTitle: 'Penyesuaian Stok', roles: stockWriteRoles },
+  },
+  {
+    path: 'persediaan/batch/:id/keluarkan',
+    name: 'mbg4-batch-keluarkan',
+    component: () => import('./views/KeluarkanStokView.vue'),
+    props: true,
+    meta: { pageTitle: 'Keluarkan Stok Kedaluwarsa', roles: stockWriteRoles },
+  },
+  {
+    path: 'pemakaian/:id',
+    name: 'mbg4-pemakaian-detail',
+    component: () => import('./views/PemakaianDetailView.vue'),
+    props: true,
+    meta: { pageTitle: 'Detail Pemakaian Bahan', roles: mbg4Features.pemakaian.roles },
   },
   {
     path: 'persediaan/:dapurId/:bahanId',

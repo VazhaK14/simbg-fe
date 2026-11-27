@@ -10,6 +10,14 @@ import {
   daftarBahanBakuSchema,
   daftarPemasokSchema,
   daftarPenerimaanSchema,
+  daftarMutasiSchema,
+  daftarPersediaanSchema,
+  detailBatchKedaluwarsaSchema,
+  detailPemakaianSchema,
+  hasilPenyesuaianSchema,
+  type jenisMutasiSchema,
+  type alasanMutasiSchema,
+  type kondisiStokSchema,
   daftarPesananSchema,
   detailPesananSchema,
   hasilTambahPesananSchema,
@@ -254,5 +262,74 @@ export function tutupPesanan(id: string) {
     path: `/pesanan/${encodeURIComponent(id)}/close`,
     method: 'PUT',
     schema: z.unknown(),
+  })
+}
+
+export interface FilterPersediaan {
+  dapurId?: string
+  kategori?: string
+  kondisi?: z.infer<typeof kondisiStokSchema>
+}
+
+export function fetchPersediaan(filter: FilterPersediaan, signal: AbortSignal) {
+  return mbg4Request({
+    path: '/persediaan',
+    schema: daftarPersediaanSchema,
+    query: { ...filter },
+    signal,
+  })
+}
+
+export interface FilterMutasi {
+  jenis?: z.infer<typeof jenisMutasiSchema>
+  alasan?: z.infer<typeof alasanMutasiSchema>
+}
+
+export function fetchMutasi(filter: FilterMutasi, signal: AbortSignal) {
+  return mbg4Request({ path: '/mutasi', schema: daftarMutasiSchema, query: { ...filter }, signal })
+}
+
+export interface PenyesuaianStokPayload {
+  dapurId: string
+  bahanId: string
+  batchId: string
+  jenisPenyesuaian: z.infer<typeof jenisMutasiSchema>
+  jumlah: number
+  keterangan: string
+}
+
+export function catatPenyesuaian(body: PenyesuaianStokPayload) {
+  return mbg4Request({
+    path: '/mutasi/adjustment',
+    method: 'POST',
+    schema: hasilPenyesuaianSchema,
+    body,
+  })
+}
+
+function batchKedaluwarsaPath(id: string) {
+  return `/persediaan/batch/${encodeURIComponent(id)}/expired`
+}
+
+export function fetchBatchKedaluwarsa(id: string, signal: AbortSignal) {
+  return mbg4Request({
+    path: batchKedaluwarsaPath(id),
+    schema: detailBatchKedaluwarsaSchema,
+    signal,
+  })
+}
+
+export function keluarkanStokKedaluwarsa(
+  id: string,
+  body: { jumlahKeluar: number; keterangan: string | null },
+) {
+  return mbg4Request({ path: batchKedaluwarsaPath(id), method: 'PUT', schema: z.unknown(), body })
+}
+
+export function fetchDetailPemakaian(id: string, signal: AbortSignal) {
+  return mbg4Request({
+    path: `/pemakaian/${encodeURIComponent(id)}`,
+    schema: detailPemakaianSchema,
+    signal,
   })
 }

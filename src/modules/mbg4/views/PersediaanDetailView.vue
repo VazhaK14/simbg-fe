@@ -3,7 +3,6 @@ import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
 import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
@@ -16,12 +15,18 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { formatDate, formatDateTime } from '@/lib/format'
+import { sessionUser } from '@/shared/auth/session'
 import { fetchDetailPersediaan } from '../api/api'
-import { useMbg4Resource } from '../api/useMbg4Resource'
+import { useMbg4ScopedResource } from '../api/useMbg4Resource'
+
+import StatusStokBadge from '../components/StatusStokBadge.vue'
+import MutasiStokTable from '../components/MutasiStokTable.vue'
+import { stockWriteRoles } from '../module'
+import { dapatKeluarkanStok, formatJumlahStok as number } from '../stok'
 
 const props = defineProps<{ dapurId: string; bahanId: string }>()
 const route = useRoute()
-const { data, pending, error, retry } = useMbg4Resource((signal) =>
+const { data, pending, error, retry } = useMbg4ScopedResource((signal) =>
   fetchDetailPersediaan(props.dapurId, props.bahanId, signal),
 )
 const detail = computed(() =>
@@ -32,7 +37,7 @@ const detail = computed(() =>
 )
 const batchId = computed(() => (typeof route.query.batchId === 'string' ? route.query.batchId : ''))
 const selectedBatch = computed(() => detail.value?.batch.find(({ id }) => id === batchId.value))
-const number = new Intl.NumberFormat('id-ID', { maximumSignificantDigits: 17 })
+const canWrite = computed(() => stockWriteRoles.includes(sessionUser.value?.role ?? ''))
 const columns = [
   'ID Batch',
   'Kode Batch',
@@ -55,7 +60,13 @@ watch(
 
 <template>
   <section class="space-y-5">
-    <KepalaHalaman judul="Detail Persediaan" :sub="detail?.persediaan.namaDapur" />
+    <KepalaHalaman judul="Detail Persediaan" :sub="detail?.persediaan.namaDapur">
+      <Button v-if="detail && canWrite" as-child>
+        <RouterLink :to="{ name: 'mbg4-mutasi-penyesuaian', query: { dapurId, bahanId } }"
+          >Penyesuaian Stok</RouterLink
+        >
+      </Button>
+    </KepalaHalaman>
     <KeadaanLayar v-if="pending && !detail" jenis="memuat" />
     <KeadaanLayar v-else-if="error" jenis="galat" :judul="error.title" :pesan="error.message">
       <Button variant="outline" @click="retry">Coba lagi</Button>
@@ -84,9 +95,7 @@ watch(
             <div>
               <dt class="mb-1 text-sm text-muted-foreground">Kondisi Stok</dt>
               <dd>
-                <Badge variant="outline">{{
-                  detail.persediaan.kondisiStok.replaceAll('_', ' ')
-                }}</Badge>
+                <StatusStokBadge :status="detail.persediaan.kondisiStok" />
               </dd>
             </div>
           </dl>
@@ -106,15 +115,18 @@ watch(
           <Table>
             <TableCaption class="sr-only">Batch persediaan</TableCaption>
             <TableHeader>
-              <TableRow
-                ><TableHead v-for="column in columns" :key="column" scope="col">{{
+              <TableRow>
+                <TableHead v-for="column in columns" :key="column" scope="col">{{
                   column
-                }}</TableHead></TableRow
-              >
+                }}</TableHead>
+                <TableHead v-if="canWrite" scope="col">Aksi</TableHead>
+              </TableRow>
             </TableHeader>
             <TableBody>
               <TableRow v-if="!detail.batch.length">
-                <TableCell :colspan="columns.length" class="py-6 text-center text-muted-foreground"
+                <TableCell
+                  :colspan="columns.length + Number(canWrite)"
+                  class="py-6 text-center text-muted-foreground"
                   >Tidak ada batch persediaan.</TableCell
                 >
               </TableRow>
@@ -130,16 +142,35 @@ watch(
                 <TableCell>{{ formatDate(batch.tanggalKadaluarsa) }}</TableCell>
                 <TableCell>{{ number.format(batch.stokAwal) }}</TableCell>
                 <TableCell>{{ number.format(batch.stokTersedia) }}</TableCell>
-                <TableCell
-                  ><Badge variant="outline">{{
-                    batch.statusMasaSimpan.replaceAll('_', ' ')
-                  }}</Badge></TableCell
-                >
+                <TableCell><StatusStokBadge :status="batch.statusMasaSimpan" /></TableCell>
+                <TableCell v-if="canWrite">
+                  <Button v-if="dapatKeluarkanStok(batch)" as-child size="sm" variant="outline">
+                    <RouterLink
+                      :to="{ name: 'mbg4-batch-keluarkan', params: { id: batch.id } }"
+                      :aria-label="`Keluarkan Stok Kedaluwarsa ${batch.kodeBatch}`"
+                      >Keluarkan Stok Kedaluwarsa</RouterLink
+                    >
+                  </Button>
+                </TableCell>
               </TableRow>
             </TableBody>
           </Table>
         </CardContent>
       </Card>
+      <Card>
+        <CardHeader><CardTitle>Histori Mutasi Stok</CardTitle></CardHeader>
+        <CardContent>
+          <MutasiStokTable
+            v-if="detail.historiMutasi.length"
+            :rows="detail.historiMutasi"
+            ringkas
+          />
+          <p v-else class="text-sm text-muted-foreground">Belum ada mutasi stok.</p>
+        </CardContent>
+      </Card>
     </template>
+    <Button as-child variant="outline">
+      <RouterLink :to="{ name: 'mbg4-persediaan' }">Kembali ke Daftar Persediaan</RouterLink>
+    </Button>
   </section>
 </template>

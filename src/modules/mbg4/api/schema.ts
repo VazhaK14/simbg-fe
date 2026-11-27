@@ -27,7 +27,12 @@ export const homeSummarySchema = z
   .nullish()
   .transform((items) => homeMetrics.parse(items?.[0] ?? {}))
 
-const statusMasaSimpanSchema = z.enum(['AMAN', 'MENDEKATI_KEDALUWARSA', 'KEDALUWARSA', 'HABIS'])
+export const statusMasaSimpanSchema = z.enum([
+  'AMAN',
+  'MENDEKATI_KEDALUWARSA',
+  'KEDALUWARSA',
+  'HABIS',
+])
 
 export const masaSimpanSchema = z.array(
   z.object({
@@ -239,32 +244,88 @@ export const pesananUntukPenerimaanSchema = z
   ])
   .transform(([detail]) => detail)
 
+export const kondisiStokSchema = z.enum(['AMAN', 'STOK_RENDAH'])
+export const jenisMutasiSchema = z.enum(['MASUK', 'KELUAR'])
+export const alasanMutasiSchema = z.enum(['PENERIMAAN', 'PENYESUAIAN', 'KEDALUWARSA', 'PEMAKAIAN'])
+
+const persediaanSchema = z.object({
+  dapurId: z.string(),
+  bahanBakuId: z.string(),
+  namaDapur: z.string(),
+  namaBahan: z.string(),
+  satuan: z.string(),
+  totalStokTersedia: z.number(),
+  stokMinimum: z.number(),
+  kondisiStok: kondisiStokSchema,
+})
+export const daftarPersediaanSchema = persediaanSchema.extend({ kategori: z.string() }).array()
+
+const batchPersediaanSchema = z.object({
+  id: z.string(),
+  kodeBatch: z.string(),
+  tanggalMasuk: tanggalWaktuLokal,
+  tanggalKadaluarsa: z.iso.date(),
+  stokAwal: z.number(),
+  stokTersedia: z.number(),
+  statusMasaSimpan: statusMasaSimpanSchema,
+})
+
+const mutasiStokSchema = z.object({
+  id: z.string(),
+  batchId: z.string(),
+  dapurId: z.string(),
+  namaDapur: z.string(),
+  bahanBakuId: z.string(),
+  namaBahan: z.string(),
+  tanggalMutasi: tanggalWaktuLokal,
+  jenis: jenisMutasiSchema,
+  jumlah: z.number(),
+  alasan: alasanMutasiSchema,
+  referensiId: z.string().nullish(),
+  pemakaianId: z.string().min(1).nullish(),
+  keterangan: z.string().nullish(),
+  dilakukanOleh: z.string().nullish(),
+  namaPelaku: z.string().nullish(),
+})
+
+export const daftarMutasiSchema = mutasiStokSchema.array()
+export const hasilPenyesuaianSchema = z.tuple([mutasiStokSchema]).transform(([mutasi]) => mutasi)
+
 export const detailPersediaanSchema = z
   .tuple([
     z.object({
-      persediaan: z.object({
-        dapurId: z.string(),
-        bahanBakuId: z.string(),
-        namaDapur: z.string(),
-        namaBahan: z.string(),
-        satuan: z.string(),
-        totalStokTersedia: z.number(),
-        stokMinimum: z.number(),
-        kondisiStok: z.enum(['AMAN', 'STOK_RENDAH']),
-      }),
-      batch: z.array(
+      persediaan: persediaanSchema,
+      batch: batchPersediaanSchema.array(),
+      historiMutasi: daftarMutasiSchema,
+    }),
+  ])
+  .transform(([detail]) => detail)
+
+export const detailBatchKedaluwarsaSchema = z
+  .tuple([batchPersediaanSchema.extend({ bahanBaku: bahanIdentitasSchema, dapur: itemSchema })])
+  .transform(([batch]) => batch)
+
+export const detailPemakaianSchema = z
+  .tuple([
+    pemakaianSchema.element.extend({
+      alasanPembatalan: z.string().nullish(),
+      namaPengonfirmasi: z.string().nullish(),
+      dikonfirmasiAt: tanggalWaktuLokal.nullish(),
+      detail: z.array(
         z.object({
           id: z.string(),
-          kodeBatch: z.string(),
-          tanggalMasuk: tanggalWaktuLokal,
-          tanggalKadaluarsa: z.iso.date(),
-          stokAwal: z.number(),
-          stokTersedia: z.number(),
-          statusMasaSimpan: statusMasaSimpanSchema,
+          namaBahan: z.string(),
+          satuan: z.string(),
+          jumlahKebutuhan: z.number(),
+          jumlahDipakai: z.number(),
+          stokLayak: z.number(),
+          kekurangan: z.number(),
         }),
       ),
     }),
   ])
   .transform(([detail]) => detail)
+
+export type MutasiStok = z.output<typeof mutasiStokSchema>
 
 export type PesananUntukPenerimaan = z.output<typeof pesananUntukPenerimaanSchema>

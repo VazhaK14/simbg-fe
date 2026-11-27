@@ -163,6 +163,7 @@ async function mockPenerimaan(page: Page, { role = 'ADMIN', expired = false } = 
                 kondisiStok: 'AMAN',
               },
               batch: [{ ...batch, id: 'BCH0002' }, batch],
+              historiMutasi: [],
             },
           ]
           break

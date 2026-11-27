@@ -19,6 +19,7 @@ export const pemasokWriteRoles = ['ADMIN', 'KEPALA_SPPG']
 export const penerimaanWriteRoles = ['ADMIN', 'PETUGAS_SPPG']
 export const pesananWriteRoles = ['ADMIN', 'KEPALA_SPPG', 'PETUGAS_SPPG']
 export const pesananFinalizeRoles = ['ADMIN', 'KEPALA_SPPG']
+export const stockWriteRoles = ['ADMIN', 'PETUGAS_SPPG']
 export const filterDapurRoles = ['ADMIN', 'KOORDINATOR_BGN']
 const masterDataPermissions = {
   sinkron: ['ADMIN'],

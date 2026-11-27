@@ -1,3 +1,4 @@
+import { useRouter } from 'vue-router'
 import { ref, shallowRef, triggerRef, watchEffect } from 'vue'
 import { ApiError, getErrorMessage } from '@/lib/errorHandler'
 import { sessionUser } from '@/shared/auth/session'
@@ -41,4 +42,18 @@ export function useMbg4Resource<T>(load: (signal: AbortSignal) => Promise<T>) {
   }
 
   return { data, error, pending, retry }
+}
+
+export function useMbg4ScopedResource<T>(load: (signal: AbortSignal) => Promise<T>) {
+  const router = useRouter()
+  return useMbg4Resource(async (signal) => {
+    try {
+      return await load(signal)
+    } catch (error) {
+      if (!signal.aborted && error instanceof ApiError && error.status === 403) {
+        void router.replace({ name: 'forbidden' })
+      }
+      throw error
+    }
+  })
 }

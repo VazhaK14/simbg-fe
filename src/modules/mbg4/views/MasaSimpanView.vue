@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Table,
@@ -12,11 +12,19 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { formatDate, formatDateTime } from '@/lib/format'
+import { sessionUser } from '@/shared/auth/session'
 import { fetchMasaSimpan } from '../api/api'
-import { useMbg4Resource } from '../api/useMbg4Resource'
+import { useMbg4ScopedResource } from '../api/useMbg4Resource'
 
-const { data, pending, error, retry } = useMbg4Resource(fetchMasaSimpan)
-const number = new Intl.NumberFormat('id-ID')
+import StatusStokBadge from '../components/StatusStokBadge.vue'
+import { stockWriteRoles } from '../module'
+import { dapatKeluarkanStok, formatJumlahStok as number } from '../stok'
+
+const { data, pending, error, retry } = useMbg4ScopedResource(fetchMasaSimpan)
+const rows = computed(
+  () => data.value?.filter(({ statusMasaSimpan }) => statusMasaSimpan !== 'HABIS') ?? [],
+)
+const canWrite = computed(() => stockWriteRoles.includes(sessionUser.value?.role ?? ''))
 const columns = [
   'Dapur',
   'Bahan',
@@ -27,12 +35,6 @@ const columns = [
   'Stok',
   'Status',
 ]
-const labels = {
-  AMAN: 'Aman',
-  MENDEKATI_KEDALUWARSA: 'Mendekati kedaluwarsa',
-  KEDALUWARSA: 'Kedaluwarsa',
-  HABIS: 'Habis',
-}
 </script>
 
 <template>
@@ -46,7 +48,7 @@ const labels = {
       <Button variant="outline" @click="retry">Coba lagi</Button>
     </KeadaanLayar>
     <KeadaanLayar
-      v-else-if="!data?.length"
+      v-else-if="!rows.length"
       jenis="kosong"
       judul="Belum ada batch untuk ditampilkan"
     />
@@ -54,14 +56,13 @@ const labels = {
       <Table>
         <TableCaption class="sr-only">Prioritas masa simpan batch</TableCaption>
         <TableHeader>
-          <TableRow
-            ><TableHead v-for="column in columns" :key="column" scope="col">{{
-              column
-            }}</TableHead></TableRow
-          >
+          <TableRow>
+            <TableHead v-for="column in columns" :key="column" scope="col">{{ column }}</TableHead>
+            <TableHead v-if="canWrite" scope="col">Aksi</TableHead>
+          </TableRow>
         </TableHeader>
         <TableBody>
-          <TableRow v-for="batch in data" :key="batch.batchId">
+          <TableRow v-for="batch in rows" :key="batch.batchId">
             <TableCell>{{ batch.namaDapur }}</TableCell>
             <TableCell>{{ batch.namaBahan }}</TableCell>
             <TableCell>{{ batch.kodeBatch }}</TableCell>
@@ -69,18 +70,15 @@ const labels = {
             <TableCell>{{ formatDate(batch.tanggalKedaluwarsa) }}</TableCell>
             <TableCell>{{ number.format(batch.sisaHari) }}</TableCell>
             <TableCell>{{ number.format(batch.stokTersedia) }}</TableCell>
-            <TableCell>
-              <Badge
-                :variant="
-                  batch.statusMasaSimpan === 'KEDALUWARSA'
-                    ? 'destructive'
-                    : batch.statusMasaSimpan === 'MENDEKATI_KEDALUWARSA'
-                      ? 'secondary'
-                      : 'outline'
-                "
-              >
-                {{ labels[batch.statusMasaSimpan] }}
-              </Badge>
+            <TableCell><StatusStokBadge :status="batch.statusMasaSimpan" /></TableCell>
+            <TableCell v-if="canWrite">
+              <Button v-if="dapatKeluarkanStok(batch)" as-child size="sm" variant="outline">
+                <RouterLink
+                  :to="{ name: 'mbg4-batch-keluarkan', params: { id: batch.batchId } }"
+                  :aria-label="`Keluarkan Stok ${batch.kodeBatch}`"
+                  >Keluarkan Stok</RouterLink
+                >
+              </Button>
             </TableCell>
           </TableRow>
         </TableBody>
