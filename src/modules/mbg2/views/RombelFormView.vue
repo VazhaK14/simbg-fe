@@ -1,25 +1,39 @@
 <script setup lang="ts">
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Spinner } from '@/components/ui/spinner'
+import { Label } from '@/components/ui/label'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+
 import { computed, onMounted, reactive, ref } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { ambilDaftarSekolah } from '@/modules/mbg2/api/sekolah'
 import { ambilDetailRombel, buatRombel, ubahRombel } from '@/modules/mbg2/api/rombel'
-import { ApiError, pesanGalat } from '@/shared/api/http'
-import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
-import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
-import ModalFeedback from '@/shared/components/ModalFeedback.vue'
-import ModalKonfirmasi from '@/shared/components/ModalKonfirmasi.vue'
+import { ApiError, getErrorMessage } from '@/lib/errorHandler'
+import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
+import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import ModalFeedback from '@/components/elements/ModalFeedback.vue'
+import ModalKonfirmasi from '@/components/elements/ModalKonfirmasi.vue'
 import { labelStatusRombel, opsi } from '@/modules/mbg2/utils/format'
-import type { RombelDetail, RombelForm, SekolahRingkasan, StatusRombel } from '@/modules/mbg2/types/api'
+import type {
+  RombelDetail,
+  RombelForm,
+  SekolahRingkasan,
+  StatusRombel,
+} from '@/modules/mbg2/types/api'
 
-const route = useRoute()
+import type { FormRouteProps } from '../types/routes'
+
+const props = defineProps<FormRouteProps & { sekolahIdAwal?: string }>()
 const router = useRouter()
 
-const idUbah = computed(() => (route.params.id ? String(route.params.id) : ''))
-const mode = computed(() => (idUbah.value ? 'ubah' : 'tambah'))
-const sekolahTerkunci = computed(() => mode.value === 'tambah' && typeof route.query.sekolahId === 'string')
+const idUbah = computed(() => props.id ?? '')
+const mode = computed(() => props.mode)
+const sekolahTerkunci = computed(() => mode.value === 'tambah' && props.sekolahIdAwal !== undefined)
 
 const form = reactive<RombelForm>({
-  sekolahId: typeof route.query.sekolahId === 'string' ? route.query.sekolahId : '',
+  sekolahId: props.sekolahIdAwal ?? '',
   namaRombel: '',
   tingkat: null,
   tahunAjaran: '',
@@ -57,7 +71,7 @@ async function muatAwal() {
     if (e instanceof ApiError && e.status === 404) {
       tidakAda.value = true
     } else {
-      galatMuat.value = pesanGalat(e)
+      galatMuat.value = getErrorMessage(e)
     }
   } finally {
     memuat.value = false
@@ -73,10 +87,12 @@ function validasi(): boolean {
     if (!form.namaRombel.trim()) kesalahan.namaRombel = 'Nama rombel wajib diisi.'
     if (form.tingkat === null || form.tingkat < 1 || form.tingkat > 12)
       kesalahan.tingkat = 'Tingkat harus antara 1 sampai 12.'
-    if (!/^\d{4}\/\d{4}$/.test(form.tahunAjaran)) kesalahan.tahunAjaran = 'Format tahun ajaran 2026/2027.'
+    if (!/^\d{4}\/\d{4}$/.test(form.tahunAjaran))
+      kesalahan.tahunAjaran = 'Format tahun ajaran 2026/2027.'
     else {
       const [awal, akhir] = form.tahunAjaran.split('/').map(Number)
-      if (akhir !== awal! + 1) kesalahan.tahunAjaran = 'Tahun akhir harus satu tahun setelah tahun awal.'
+      if (akhir !== awal! + 1)
+        kesalahan.tahunAjaran = 'Tahun akhir harus satu tahun setelah tahun awal.'
     }
   }
   if (form.kuotaPenerima === null || form.kuotaPenerima < 1)
@@ -95,7 +111,11 @@ function ajukan() {
   if (!validasi()) {
     return
   }
-  if (mode.value === 'ubah' && statusBaru.value === 'DITUTUP' && rombelLama.value?.status === 'AKTIF') {
+  if (
+    mode.value === 'ubah' &&
+    statusBaru.value === 'DITUTUP' &&
+    rombelLama.value?.status === 'AKTIF'
+  ) {
     konfirmasiTutup.value = true
     return
   }
@@ -113,14 +133,14 @@ async function kirim() {
     idHasil.value = hasil.id
     berhasil.value = true
   } catch (e) {
-    galatKirim.value = pesanGalat(e)
+    galatKirim.value = getErrorMessage(e)
   } finally {
     mengirim.value = false
   }
 }
 
 function lanjut() {
-  router.push(`/rombel/${idHasil.value}`)
+  router.push(`/mbg2/rombel/${idHasil.value}`)
 }
 
 onMounted(muatAwal)
@@ -130,73 +150,104 @@ onMounted(muatAwal)
   <section>
     <KepalaHalaman
       :judul="mode === 'tambah' ? 'Tambah Rombel' : 'Ubah Rombel'"
-      :sub="mode === 'tambah' ? 'Buat rombongan belajar baru.' : `Perbarui kuota dan status rombel ${idUbah}.`"
+      :sub="
+        mode === 'tambah'
+          ? 'Buat rombongan belajar baru.'
+          : `Perbarui kuota dan status rombel ${idUbah}.`
+      "
     />
 
     <KeadaanLayar v-if="memuat" jenis="memuat" />
     <KeadaanLayar v-else-if="tidakAda" jenis="kosong" judul="Rombel tidak ditemukan">
-      <RouterLink to="/rombel" class="tombol tombol--utama">Kembali</RouterLink>
+      <Button as-child variant="default"><RouterLink to="/mbg2/rombel">Kembali</RouterLink></Button>
     </KeadaanLayar>
-    <KeadaanLayar v-else-if="galatMuat" jenis="galat" judul="Data gagal dimuat" :pesan="galatMuat" />
+    <KeadaanLayar
+      v-else-if="galatMuat"
+      jenis="galat"
+      judul="Data gagal dimuat"
+      :pesan="galatMuat"
+    />
 
-    <form v-else class="formulir" novalidate @submit.prevent="ajukan">
-      <p v-if="galatKirim" class="pesan-galat" role="alert" data-uji="galat-form">{{ galatKirim }}</p>
+    <form v-else class="grid gap-5" novalidate @submit.prevent="ajukan">
+      <Alert v-if="galatKirim" role="alert" data-uji="galat-form" variant="destructive"
+        ><AlertDescription>{{ galatKirim }}</AlertDescription></Alert
+      >
 
-      <div class="grid">
+      <div class="grid grid-cols-12 gap-6">
         <template v-if="mode === 'tambah'">
-          <div class="bidang kolom-6">
-            <label for="sekolahId">Sekolah</label>
-            <select id="sekolahId" v-model="form.sekolahId" :disabled="sekolahTerkunci">
+          <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
+            <Label for="sekolahId">Sekolah</Label>
+            <NativeSelect id="sekolahId" v-model="form.sekolahId" :disabled="sekolahTerkunci">
               <option value="">Pilih sekolah</option>
-              <option v-for="s in daftarSekolah" :key="s.id" :value="s.id">{{ s.namaSekolah }} ({{ s.id }})</option>
-            </select>
-            <span v-if="kesalahan.sekolahId" class="pesan-galat">{{ kesalahan.sekolahId }}</span>
+              <option v-for="s in daftarSekolah" :key="s.id" :value="s.id">
+                {{ s.namaSekolah }} ({{ s.id }})
+              </option>
+            </NativeSelect>
+            <p v-if="kesalahan.sekolahId" class="text-sm text-destructive">
+              {{ kesalahan.sekolahId }}
+            </p>
           </div>
-          <div class="bidang kolom-6">
-            <label for="namaRombel">Nama rombel</label>
-            <input id="namaRombel" v-model="form.namaRombel" />
-            <span v-if="kesalahan.namaRombel" class="pesan-galat">{{ kesalahan.namaRombel }}</span>
+          <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
+            <Label for="namaRombel">Nama rombel</Label>
+            <Input id="namaRombel" v-model="form.namaRombel" />
+            <p v-if="kesalahan.namaRombel" class="text-sm text-destructive">
+              {{ kesalahan.namaRombel }}
+            </p>
           </div>
-          <div class="bidang kolom-6">
-            <label for="tingkat">Tingkat (1-12)</label>
-            <input id="tingkat" v-model.number="form.tingkat" type="number" min="1" max="12" />
-            <span v-if="kesalahan.tingkat" class="pesan-galat">{{ kesalahan.tingkat }}</span>
+          <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
+            <Label for="tingkat">Tingkat (1-12)</Label>
+            <Input id="tingkat" v-model.number="form.tingkat" type="number" min="1" max="12" />
+            <p v-if="kesalahan.tingkat" class="text-sm text-destructive">{{ kesalahan.tingkat }}</p>
           </div>
-          <div class="bidang kolom-6">
-            <label for="tahunAjaran">Tahun ajaran</label>
-            <input id="tahunAjaran" v-model="form.tahunAjaran" placeholder="2026/2027" />
-            <span v-if="kesalahan.tahunAjaran" class="pesan-galat">{{ kesalahan.tahunAjaran }}</span>
+          <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
+            <Label for="tahunAjaran">Tahun ajaran</Label>
+            <Input id="tahunAjaran" v-model="form.tahunAjaran" placeholder="2026/2027" />
+            <p v-if="kesalahan.tahunAjaran" class="text-sm text-destructive">
+              {{ kesalahan.tahunAjaran }}
+            </p>
           </div>
         </template>
         <template v-else>
-          <div class="bidang kolom-6">
-            <label for="nama-tetap">Nama rombel</label>
-            <input id="nama-tetap" :value="form.namaRombel" disabled />
+          <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
+            <Label for="nama-tetap">Nama rombel</Label>
+            <Input id="nama-tetap" :value="form.namaRombel" disabled />
           </div>
-          <div class="bidang kolom-6">
-            <label for="tahun-tetap">Tahun ajaran</label>
-            <input id="tahun-tetap" :value="form.tahunAjaran" disabled />
+          <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
+            <Label for="tahun-tetap">Tahun ajaran</Label>
+            <Input id="tahun-tetap" :value="form.tahunAjaran" disabled />
           </div>
         </template>
 
-        <div class="bidang kolom-6">
-          <label for="kuotaPenerima">Kuota penerima</label>
-          <input id="kuotaPenerima" v-model.number="form.kuotaPenerima" type="number" min="1" />
-          <span v-if="kesalahan.kuotaPenerima" class="pesan-galat">{{ kesalahan.kuotaPenerima }}</span>
+        <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
+          <Label for="kuotaPenerima">Kuota penerima</Label>
+          <Input id="kuotaPenerima" v-model.number="form.kuotaPenerima" type="number" min="1" />
+          <p v-if="kesalahan.kuotaPenerima" class="text-sm text-destructive">
+            {{ kesalahan.kuotaPenerima }}
+          </p>
         </div>
-        <div v-if="mode === 'ubah'" class="bidang kolom-6">
-          <label for="status">Status</label>
-          <select id="status" v-model="statusBaru">
-            <option v-for="o in opsi(labelStatusRombel)" :key="o.nilai" :value="o.nilai">{{ o.label }}</option>
-          </select>
+        <div
+          v-if="mode === 'ubah'"
+          class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6"
+        >
+          <Label for="status">Status</Label>
+          <NativeSelect id="status" v-model="statusBaru">
+            <option v-for="o in opsi(labelStatusRombel)" :key="o.nilai" :value="o.nilai">
+              {{ o.label }}
+            </option>
+          </NativeSelect>
         </div>
       </div>
 
-      <div class="formulir__aksi">
-        <RouterLink :to="mode === 'ubah' ? `/rombel/${idUbah}` : '/rombel'" class="tombol">Batal</RouterLink>
-        <button type="submit" class="tombol tombol--utama" :disabled="mengirim">
+      <div class="mt-2 flex flex-wrap justify-end gap-3">
+        <Button as-child variant="outline"
+          ><RouterLink :to="mode === 'ubah' ? `/mbg2/rombel/${idUbah}` : '/mbg2/rombel'"
+            >Batal</RouterLink
+          ></Button
+        >
+        <Button type="submit" :disabled="mengirim" :aria-busy="mengirim" variant="default">
+          <Spinner v-if="mengirim" />
           {{ mengirim ? 'Menyimpan...' : 'Simpan' }}
-        </button>
+        </Button>
       </div>
     </form>
 
@@ -213,7 +264,9 @@ onMounted(muatAwal)
     <ModalFeedback
       :tampil="berhasil"
       judul="Berhasil"
-      :pesan="mode === 'tambah' ? 'Rombel baru berhasil ditambahkan.' : 'Rombel berhasil diperbarui.'"
+      :pesan="
+        mode === 'tambah' ? 'Rombel baru berhasil ditambahkan.' : 'Rombel berhasil diperbarui.'
+      "
       label-tombol="Lihat detail"
       @tutup="lanjut"
     />

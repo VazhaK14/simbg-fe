@@ -1,14 +1,29 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { Badge } from '@/components/ui/badge'
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table'
+
+import { Button } from '@/components/ui/button'
+
+import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ambilAntrianVerifikasi } from '@/modules/mbg2/api/penerima'
-import { pesanGalat } from '@/shared/api/http'
-import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
-import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
-import { formatWaktu } from '@/modules/mbg2/utils/format'
+import { getErrorMessage } from '@/lib/errorHandler'
+import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
+import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import { formatDateTime } from '@/lib/format'
 import type { AntrianVerifikasi } from '@/modules/mbg2/types/api'
 
 const daftar = ref<AntrianVerifikasi[]>([])
+const diurut = computed(() =>
+  [...daftar.value].sort((a, b) => a.tanggalPengajuan.localeCompare(b.tanggalPengajuan)),
+)
 const memuat = ref(true)
 const galat = ref('')
 
@@ -18,7 +33,7 @@ async function muat() {
   try {
     daftar.value = await ambilAntrianVerifikasi()
   } catch (e) {
-    galat.value = pesanGalat(e)
+    galat.value = getErrorMessage(e)
   } finally {
     memuat.value = false
   }
@@ -46,12 +61,14 @@ onMounted(muat)
       judul="Antrian Verifikasi"
       sub="Pengajuan yang menunggu verifikasi, dari yang paling lama. Pengajuan otomatis ditolak setelah melewati batas hari."
     >
-      <RouterLink to="/penerima" class="tombol">Kembali</RouterLink>
+      <Button as-child variant="outline"
+        ><RouterLink to="/mbg2/penerima">Kembali</RouterLink></Button
+      >
     </KepalaHalaman>
 
     <KeadaanLayar v-if="memuat" jenis="memuat" />
     <KeadaanLayar v-else-if="galat" jenis="galat" judul="Antrian gagal dimuat" :pesan="galat">
-      <button type="button" class="tombol" @click="muat">Coba lagi</button>
+      <Button type="button" @click="muat" variant="outline">Coba lagi</Button>
     </KeadaanLayar>
     <KeadaanLayar
       v-else-if="daftar.length === 0"
@@ -59,39 +76,37 @@ onMounted(muat)
       judul="Antrian kosong"
       pesan="Tidak ada pengajuan yang menunggu verifikasi."
     />
-    <div v-else class="tabel-bungkus">
-      <table class="tabel" data-uji="tabel-antrian">
-        <thead>
-          <tr>
-            <th scope="col">ID</th>
-            <th scope="col">Nama</th>
-            <th scope="col">Sekolah</th>
-            <th scope="col">Rombel</th>
-            <th scope="col">Diajukan</th>
-            <th scope="col">Menunggu</th>
-            <th scope="col"></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="a in daftar" :key="a.id" :data-tingkat="tingkat(a)">
-            <td class="kode">{{ a.id }}</td>
-            <td>{{ a.nama }}</td>
-            <td>{{ a.namaSekolah }}</td>
-            <td>{{ a.namaRombel }}</td>
-            <td>{{ formatWaktu(a.tanggalPengajuan) }}</td>
-            <td>
-              <span class="lencana" :class="kelasLencana[tingkat(a)]">
-                {{ a.hariMenunggu }} dari {{ a.batasHari }} hari
-              </span>
-            </td>
-            <td>
-              <RouterLink :to="`/penerima/${a.id}/verifikasi`" class="tombol tombol--kecil tombol--utama">
-                Verifikasi
-              </RouterLink>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <Table v-else data-uji="tabel-antrian">
+      <TableHeader>
+        <TableRow>
+          <TableHead scope="col">Nomor</TableHead>
+          <TableHead scope="col">ID</TableHead>
+          <TableHead scope="col">Nama</TableHead>
+          <TableHead scope="col">Sekolah/Rombel</TableHead>
+          <TableHead scope="col">Tanggal Pengajuan</TableHead>
+          <TableHead scope="col">Jumlah Hari Menunggu</TableHead>
+          <TableHead scope="col"></TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow v-for="(a, i) in diurut" :key="a.id" :data-tingkat="tingkat(a)">
+          <TableCell class="text-right tabular-nums">{{ i + 1 }}</TableCell>
+          <TableCell class="font-mono text-[0.8125rem]">{{ a.id }}</TableCell>
+          <TableCell>{{ a.nama }}</TableCell>
+          <TableCell>{{ a.namaSekolah }} / {{ a.namaRombel }}</TableCell>
+          <TableCell>{{ formatDateTime(a.tanggalPengajuan) }}</TableCell>
+          <TableCell>
+            <Badge class="lencana" :class="kelasLencana[tingkat(a)]">
+              {{ a.hariMenunggu }} dari {{ a.batasHari }} hari
+            </Badge>
+          </TableCell>
+          <TableCell>
+            <Button as-child variant="outline"
+              ><RouterLink :to="`/mbg2/penerima/${a.id}`">Detail</RouterLink></Button
+            >
+          </TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
   </section>
 </template>

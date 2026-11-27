@@ -1,135 +1,252 @@
-# SIMBG MBG2: Frontend Sekolah dan Penerima Manfaat
+# SIMBG Frontend
 
-Frontend Vue 3 untuk modul Sekolah dan Penerima Manfaat pada Sistem Informasi Program Makan Bergizi Gratis (SIMBG). Aplikasi ini mengelola sekolah mitra, rombongan belajar, pendataan dan verifikasi penerima manfaat, kartu penerima dalam PDF, dan statistik pendataan.
+Frontend SIMBG berbasis Vue 3 dan TypeScript. Repository ini memuat halaman beranda, modul Sekolah, Rombongan Belajar (Rombel), Penerima Manfaat, Design System, serta beranda operasional MBG4. Backend berjalan terpisah.
 
-Dibuat untuk Tugas Individu APAP (CSIM603026), Fasilkom UI, NPM 2406496422. Backend ada di repositori terpisah (`simbg-2406496422-be`).
+Dibuat untuk Tugas Individu APAP (CSIM603026), Fasilkom UI, NPM 2406496422. Backend MBG2 berada di repository terpisah (`simbg-2406496422-be`).
 
 ## Daftar Isi
 
-1. [Teknologi](#teknologi)
-2. [Prasyarat](#prasyarat)
-3. [Cara Menjalankan](#cara-menjalankan)
-4. [Arsitektur](#arsitektur)
-5. [Rute Halaman](#rute-halaman)
-6. [API yang Dipakai](#api-yang-dipakai)
-7. [Alur Status Penerima](#alur-status-penerima)
-8. [Catatan Implementasi](#catatan-implementasi)
-9. [Pengujian](#pengujian)
-
-## Teknologi
-
-- Vue 3 (Composition API, `<script setup>`), TypeScript, Vue Router, Pinia
-- DataTables (`datatables.net-dt` dengan jQuery) untuk tabel Rombel dan Penerima
-- Chart.js untuk grafik statistik, jsPDF untuk kartu penerima
-- Vitest dan Vue Test Utils untuk tes unit, Playwright untuk tes end to end
-- Desain bergaya Swiss Modernism 2.0: hitam, putih, abu, satu warna aksen merah, dan tipografi tegas
+- [Prasyarat](#prasyarat)
+- [Menyiapkan dan Menjalankan](#menyiapkan-dan-menjalankan)
+- [Konfigurasi Environment](#konfigurasi-environment)
+- [Perintah yang Tersedia](#perintah-yang-tersedia)
+- [Struktur Repository](#struktur-repository)
+- [Route dan Fitur](#route-dan-fitur)
+- [Integrasi API](#integrasi-api)
+- [Endpoint MBG2](#endpoint-mbg2)
+- [Alur Status Penerima](#alur-status-penerima)
+- [Catatan Implementasi](#catatan-implementasi)
+- [Membuat Modul](#membuat-modul)
+- [Pengujian](#pengujian)
+- [Build dan Deployment](#build-dan-deployment)
 
 ## Prasyarat
 
-- Node.js 22.18 atau lebih baru (atau 24.12+) dan npm
-- Backend SIMBG berjalan di `http://localhost:8080` (lihat README repositori backend)
+- Node.js `22.18+` atau `24.12+` dan npm.
+- Backend yang dibutuhkan oleh fitur yang akan digunakan. Secara default, API MBG2 berada di `http://localhost:8082`.
 
-## Cara Menjalankan
+## Teknologi
+
+- Vue 3 Composition API, TypeScript, Vue Router, dan Tailwind CSS.
+- DataTables untuk tabel, Chart.js untuk grafik statistik, serta jsPDF untuk kartu penerima.
+- Zod untuk validasi data API; Vitest dan Playwright tersedia sebagai runner pengujian.
+
+## Menyiapkan dan Menjalankan
 
 ```bash
+git clone <url-repository>
+cd simbg-fe
 npm install
+cp .env.example .env
 npm run dev
 ```
 
-Aplikasi berjalan di `http://localhost:5173`. Alamat backend diatur lewat `.env`:
+Buka alamat yang dicetak Vite (default `http://localhost:5173`). Sesuaikan `.env` bila backend berjalan di host atau port berbeda. Vite membaca environment saat server dimulai; jalankan ulang server setelah mengubah `.env`.
 
-```
-VITE_API_BASE_URL=http://localhost:8082/api
-```
+## Konfigurasi Environment
 
-Perintah lain:
+Semua URL API harus berupa URL HTTP(S), tanpa query atau hash. Jika variabel URL tidak diisi, aplikasi menggunakan default berikut:
 
-| Perintah | Kegunaan |
-| --- | --- |
-| `npm run build` | Build produksi, termasuk type-check |
-| `npm run type-check` | Pemeriksaan tipe TypeScript |
-| `npm run lint` | ESLint dan Oxlint |
-| `npm run test:unit -- --run` | Tes unit Vitest |
-| `npm run test:e2e` | Tes end to end Playwright (butuh backend hidup) |
+| Variabel               | Default                 |
+| ---------------------- | ----------------------- |
+| `VITE_MBG1_API_URL`    | `http://localhost:8081` |
+| `VITE_MBG2_API_URL`    | `http://localhost:8082` |
+| `VITE_MBG3_API_URL`    | `http://localhost:8083` |
+| `VITE_MBG4_API_URL`    | `http://localhost:8084/api` |
+| `VITE_MBG5_API_URL`    | `http://localhost:8085` |
+| `VITE_PROFILE_API_URL` | `http://localhost:8080/api` |
+| `BASE_URL`             | `/`                     |
 
-## Arsitektur
+Contoh `.env` untuk backend lokal:
 
-```mermaid
-flowchart TD
-    Browser["Browser"] --> Router["Vue Router<br/>src/router"]
-    Router --> Views["Views<br/>src/views<br/>halaman penuh: daftar, detail, form, aksi"]
-    Views --> Components["Components<br/>src/components<br/>DataTabel, WilayahSelect, modal, lencana"]
-    Views --> Api["API client<br/>src/api<br/>satu modul per sumber daya"]
-    Views --> Store["Pinia store<br/>src/stores<br/>notifikasi toast"]
-    Views --> Utils["Utils<br/>src/utils<br/>format tanggal, label, kartu PDF"]
-    Api --> Http["http.ts<br/>fetch dan pembuka BaseResponse"]
-    Http -->|HTTP JSON| Backend["Backend Spring Boot<br/>/api/..."]
-    Types["Types<br/>src/types/api.ts<br/>kontrak sama dengan DTO backend"] -.-> Api
-    Types -.-> Views
+```dotenv
+VITE_MBG2_API_URL=http://localhost:8082/api
+VITE_PROFILE_API_URL=http://localhost:8080/api
+BASE_URL=/
 ```
 
-Prinsip yang dipakai:
+`BASE_URL` adalah path dasar aplikasi, bukan URL server. Gunakan path yang diawali `/`, misalnya `/simbg/`, jika aplikasi disajikan di subpath. Konfigurasi ini dipakai oleh Vue Router.
 
-- View hanya mengurus tampilan dan alur. Semua pemanggilan HTTP lewat `src/api`, jadi hanya ada satu tempat untuk mengganti URL atau cara penanganan galat.
-- `http.ts` membuka amplop `BaseResponse` backend dan melempar `ApiError` berisi pesan dari server, sehingga form bisa menampilkan pesan validasi asli dari backend.
-- Setiap halaman punya empat keadaan yang jelas: memuat, galat dengan tombol coba lagi, kosong, dan data.
-- Aksi yang mengubah data penting memakai modal konfirmasi, dan hasil sukses memakai modal atau toast.
-- Tipe data di `src/types/api.ts` mengikuti DTO backend, sehingga perubahan kontrak langsung terlihat saat type-check.
+## Perintah yang Tersedia
 
-## Rute Halaman
+| Perintah                                    | Kegunaan                                               |
+| ------------------------------------------- | ------------------------------------------------------ |
+| `npm run dev`                               | Menjalankan server development Vite                    |
+| `npm run build`                             | Menjalankan type-check dan build produksi              |
+| `npm run preview`                           | Menyajikan hasil build untuk pratinjau lokal           |
+| `npm run type-check`                        | Memeriksa tipe TypeScript dan Vue                      |
+| `npm run lint-ci`                           | Menjalankan Oxlint dan ESLint tanpa mode perbaikan     |
+| `npm run test:unit -- --run`                | Menjalankan Vitest sekali                              |
+| `npm run test:e2e`                          | Menjalankan Playwright dengan Chromium                 |
+| `npm run module:create -- <nama> --dry-run` | Menampilkan rencana pembuatan modul tanpa menulis file |
+| `npm run module:create -- <nama>`           | Membuat scaffold modul baru                            |
 
-| Rute | Halaman |
-| --- | --- |
-| `/` | Home, lima kartu ringkasan |
-| `/sekolah` | Daftar sekolah, filter status mitra, jenjang, dan pencarian |
-| `/sekolah/create` | Tambah sekolah |
-| `/sekolah/:id` | Detail sekolah dan daftar rombel |
-| `/sekolah/:id/update` | Ubah sekolah |
-| `/rombel` | Daftar rombel (DataTables), filter status dan rentang kuota |
-| `/rombel/create?sekolahId=` | Tambah rombel |
-| `/rombel/:id` | Detail rombel dan penerima berjalan |
-| `/rombel/:id/update` | Ubah kuota dan status rombel |
-| `/penerima` | Daftar penerima (DataTables), filter status dan kondisi khusus |
-| `/penerima/create?rombelId=` | Tambah penerima |
-| `/penerima/:id` | Detail penerima, aksi status, riwayat, kartu PDF |
-| `/penerima/:id/update` | Ubah penerima |
-| `/penerima/:id/verifikasi` | Verifikasi dengan petugas dan catatan |
-| `/penerima/:id/tolak` | Tolak dengan alasan |
-| `/penerima/:id/nonaktifkan` | Nonaktifkan dengan alasan |
-| `/penerima/:id/tinjau-ulang` | Kembalikan ke Diajukan dengan alasan |
-| `/penerima/antrian-verifikasi` | Antrian verifikasi dengan penanda batas hari |
-| `/penerima/statistik` | Grafik dan tabel statistik |
+## Struktur Repository
 
-## API yang Dipakai
+```text
+.
+├── public/
+│   ├── assets/                       # Aset statis yang disajikan langsung
+│   │   ├── *.svg, *.webp             # Ilustrasi/ikon untuk halaman dan design system
+│   │   ├── credits.json               # Kredit, lisensi, dimensi, dan metadata aset
+│   │   ├── README.md                  # Catatan sumber/kredit aset
+│   │   ├── LICENSE-lucide.txt         # Lisensi aset Lucide
+│   │   └── LICENSE-pexels.txt         # Lisensi foto Pexels
+│   └── favicon.ico                    # Ikon tab browser
+├── scripts/
+│   └── create-module.mjs              # Generator scaffold modul
+├── src/
+│   ├── assets/
+│   │   ├── styles.css                 # Gaya global aplikasi dan utilitas lama
+│   │   └── tailwind.css               # Import Tailwind dan design tokens/theme
+│   ├── components/
+│   │   ├── elements/                  # Komponen level aplikasi yang reusable
+│   │   │   ├── AppFooter.vue          # Footer bersama
+│   │   │   ├── AppNavbar.vue          # Navbar desktop/mobile
+│   │   │   ├── DataTabel.vue          # Integrasi tabel DataTables
+│   │   │   ├── KeadaanLayar.vue       # State loading, kosong, dan error
+│   │   │   ├── KepalaHalaman.vue      # Header/judul halaman
+│   │   │   ├── ModalFeedback.vue      # Modal feedback
+│   │   │   ├── ModalKonfirmasi.vue    # Modal konfirmasi aksi
+│   │   │   ├── ToastHost.vue          # Host notifikasi toast
+│   │   │   ├── index.ts               # Barrel export elemen bersama
+│   │   │   └── navigation.ts          # Tipe, grup, dan item navigasi
+│   │   └── ui/                        # Komponen dasar UI
+│   │       ├── alert/                 # Alert, judul/deskripsi, dan export
+│   │       ├── badge/                 # Badge dan export
+│   │       ├── button/                # Button dan export
+│   │       ├── card/                  # Card, header, content, footer, action
+│   │       ├── dialog/                # Dialog dan subkomponen modal
+│   │       ├── input/                 # Input teks
+│   │       ├── label/                 # Label form
+│   │       ├── native-select/         # Select native, option, optgroup
+│   │       ├── progress/              # Progress bar
+│   │       ├── spinner/               # Indikator loading
+│   │       ├── table/                 # Table dan subkomponen semantik
+│   │       └── textarea/              # Textarea
+│   ├── lib/
+│   │   ├── env.ts                    # Validasi dan default environment
+│   │   ├── errorHandler.ts            # Error API/network dan pesan pengguna
+│   │   ├── format.ts                 # Format nilai/tanggal umum
+│   │   ├── schema.ts                 # Schema envelope respons API
+│   │   └── utils.ts                  # Utilitas bersama, termasuk class helper
+│   ├── modules/
+│   │   └── mbg4/                     # Contoh implementasi modul hasil scaffold
+│   │       ├── api/api.ts            # Contoh fungsi request daftar
+│   │       ├── api/schema.ts         # Schema item dan daftar contoh
+│   │       ├── components/Mbg4Item.vue
+│   │       ├── sections/Mbg4ListSection.vue
+│   │       ├── const.ts              # Konstanta nama/path API modul
+│   │       ├── index.vue             # Entry halaman modul
+│   │       └── interface.ts          # Tipe hasil inferensi schema
+│   ├── router/
+│   │   ├── index.ts                  # History, route, props, judul halaman
+│   │   └── types.d.ts                # Perluasan tipe metadata route
+│   ├── shared/api/
+│   │   └── http.ts                   # Klien fetch bersama, query, validasi respons
+│   ├── views/
+│   │   ├── DesignSystemView.vue      # Dokumentasi visual/komponen UI
+│   │   └── NotFoundView.vue          # Halaman route tidak ditemukan
+│   ├── App.vue                       # Shell navbar, router view, footer, toast
+│   └── main.ts                       # Entry aplikasi, plugin dan stylesheet
+├── .env.example                      # Contoh konfigurasi API lokal
+├── components.json                  # Konfigurasi generator komponen UI
+├── Dockerfile                        # Image Nginx untuk hasil build dist
+├── env.d.ts                          # Tipe variabel import.meta.env
+├── eslint.config.ts                  # Konfigurasi ESLint
+├── index.html                        # Dokumen HTML entry Vite
+├── nginx.conf                        # SPA fallback dan cache aset produksi
+├── package.json                      # Script, dependency, dan versi Node
+├── package-lock.json                 # Lockfile dependency npm
+├── playwright.config.ts              # Konfigurasi runner E2E Chromium
+├── tsconfig*.json                     # Konfigurasi TypeScript per konteks
+├── vite.config.ts                    # Plugin Vite, alias @, Vue, Tailwind
+└── vitest.config.ts                  # Konfigurasi runner unit test
+```
 
-Semua respons dibungkus `{ status, message, timestamp, data }`. Dokumentasi lengkap endpoint, contoh request, dan aturan bisnis ada di README repositori backend.
+Folder yang berawalan `src/components/ui/` berisi komponen dasar; `src/components/elements/` berisi elemen aplikasi yang menggabungkan komponen dasar dan perilaku produk. Tiap folder modul mengelompokkan view, API, tipe, dan komponen berdasarkan domain. Daftar route berada di `src/router/index.ts`, sedangkan `src/components/elements/navigation.ts` menyediakan `navigationGroups` untuk navbar dan footer. File konfigurasi root mengatur toolchain, environment, testing, dan deployment.
 
-| Method | Endpoint | Kegunaan |
-| --- | --- | --- |
-| GET | `/home` | Ringkasan Home |
-| GET | `/sekolah?statusMitra=&jenjang=&q=` | Daftar sekolah |
-| GET | `/sekolah/{id}` | Detail sekolah beserta rombel |
-| POST | `/sekolah/create` | Tambah sekolah |
-| PUT | `/sekolah/update` | Ubah sekolah |
-| DELETE | `/sekolah/{id}/nonaktifkan` | Nonaktifkan mitra |
-| GET | `/rombel?status=` | Daftar rombel |
-| GET | `/rombel/tersedia` | Rombel Aktif yang masih punya sisa kuota |
-| GET | `/rombel/{id}` | Detail rombel |
-| POST | `/rombel/create` | Tambah rombel |
-| PUT | `/rombel/update` | Ubah kuota dan status |
-| GET | `/penerima?status=&kondisiKhusus=&q=` | Daftar penerima |
-| GET | `/penerima/{id}` | Detail penerima dan riwayat |
-| POST | `/penerima/create` | Ajukan penerima |
-| PUT | `/penerima/update` | Ubah penerima |
-| PUT | `/penerima/verifikasi` | Verifikasi |
-| PUT | `/penerima/{id}/aktivasi` | Aktivasi |
-| PUT | `/penerima/tolak` | Tolak |
-| PUT | `/penerima/nonaktifkan` | Nonaktifkan |
-| PUT | `/penerima/tinjau-ulang` | Tinjau ulang |
-| GET | `/penerima/antrian-verifikasi` | Antrian verifikasi |
-| GET | `/penerima/statistik?period=&year=` | Statistik |
-| GET | `/petugas` | Daftar petugas verifikasi |
-| GET | `/wilayah/provinces`, `/regencies/{code}`, `/districts/{code}`, `/villages/{code}` | Data wilayah untuk dropdown bertingkat |
+## Route dan Fitur
+
+`/` adalah portal publik. Untuk mengakses `/mbg4`, jalankan Profile dan MBG4 lalu masuk dengan akun Profile. Konfigurasi menu tiap modul ada di `module.ts`. Tambahkan rute anak melalui ekspor default `routes.ts` di direktori modul agar router memasangnya di layout modul. Logo BGN berasal dari [aset resmi Badan Gizi Nasional](https://www.bgn.go.id/logo-bgn.png).
+
+| Route                          | Kegunaan                                 |
+| ------------------------------ | ---------------------------------------- |
+| `/`                            | Landing page publik dan katalog modul   |
+| `/login`                       | Masuk melalui service Profile            |
+| `/mbg2`                        | Beranda Sekolah dan Penerima Manfaat      |
+| `/mbg4`                        | Ringkasan Pengadaan dan Persediaan       |
+| `/mbg4/persediaan/masa-simpan`  | Daftar prioritas masa simpan              |
+| `/mbg4/pemakaian?status=DRAFT`  | Daftar pemakaian berfilter DRAFT          |
+| `/sekolah`                     | Daftar sekolah                           |
+| `/sekolah/create`              | Tambah sekolah                           |
+| `/sekolah/:id`                 | Detail sekolah dan rombel                |
+| `/sekolah/:id/update`          | Ubah sekolah                             |
+| `/rombel`                      | Daftar rombel                            |
+| `/rombel/create?sekolahId=`    | Tambah rombel, opsional memilih sekolah  |
+| `/rombel/:id`                  | Detail rombel dan penerima               |
+| `/rombel/:id/update`           | Ubah rombel                              |
+| `/penerima`                    | Daftar penerima manfaat                  |
+| `/penerima/create?rombelId=`   | Tambah penerima, opsional memilih rombel |
+| `/penerima/:id`                | Detail, riwayat, dan kartu PDF           |
+| `/penerima/:id/update`         | Ubah penerima                            |
+| `/penerima/:id/verifikasi`     | Verifikasi penerima                      |
+| `/penerima/:id/tolak`          | Tolak pengajuan                          |
+| `/penerima/:id/nonaktifkan`    | Nonaktifkan penerima                     |
+| `/penerima/:id/tinjau-ulang`   | Kembalikan status untuk ditinjau         |
+| `/penerima/antrian-verifikasi` | Antrian verifikasi                       |
+| `/penerima/statistik`          | Statistik penerima                       |
+| `/login`                       | Halaman masuk (khusus yang belum login)  |
+| `/profil`                      | Profil sendiri: data akun, ubah nama, ganti password |
+| `/akun`                        | Daftar akun, tambah, ubah, nonaktifkan (ADMIN) |
+| `/akun/:id`                    | Detail akun (ADMIN)                      |
+| `/403`                         | Halaman akses ditolak                    |
+| `/ds`                          | Galeri Design System                     |
+| Route lain                     | Halaman tidak ditemukan                  |
+
+Route MBG2 lama pada tabel diteruskan ke URL dengan awalan `/mbg2`.
+
+## Autentikasi dan Akun (Profile)
+
+Login memakai `src/shared/auth/session.ts`: `POST /auth/login` pada layanan Profile, lalu token disimpan di `sessionStorage` dan data pengguna dipulihkan lewat `GET /auth/me`. Klien HTTP mengirim token sebagai header `Authorization: Bearer`. Token yang sudah kedaluwarsa atau ditolak server (401) menghapus sesi dan mengarahkan pengguna ke halaman login. Modul `src/modules/profile/` memuat halaman profil dan manajemen akun, serta `session.ts` sebagai lapisan tipis di atas sesi bersama tersebut. Respons `PUT /akun/{id}` berupa daftar berisi satu akun tanpa `status`, `email`, dan `telepon`, sedangkan `DELETE /akun/{id}` berupa daftar kosong. Klien di `api/akun.ts` menyesuaikan keduanya. Mengubah role ke Kepala SPPG, Ahli Gizi, atau Petugas SPPG ditolak backend jika akun belum punya dapur (Operator Sekolah butuh sekolah), dan pesannya ditampilkan pada form.
+
+Route dapat dibatasi lewat `meta` pada `src/router/index.ts` dan `src/modules/*/routes.ts`: `roles` (hanya role tertentu, selain itu diarahkan ke `/403`) dan `requiresAuth` (cukup sudah login). Halaman MBG2 dibatasi per role memakai daftar di `src/modules/mbg2/utils/akses.ts`, dan menu modul memakai daftar yang sama. Halaman `/profil` dapat dibuka semua pengguna yang sudah login, sedangkan menu **Akun** hanya muncul untuk role ADMIN.
+
+## Endpoint MBG2
+
+Modul MBG2 memanggil API melalui fungsi di `src/modules/mbg2/api/`. Klien bersama di `src/shared/api/http.ts` memvalidasi respons dengan schema Zod. Semua respons diharapkan dibungkus dalam format `{ status, message, timestamp, data }`.
+
+| Method | Endpoint                              | Kegunaan                        |
+| ------ | ------------------------------------- | ------------------------------- |
+| GET    | `/home`                               | Ringkasan beranda               |
+| GET    | `/sekolah?statusMitra=&jenjang=&q=`   | Daftar sekolah dengan filter    |
+| GET    | `/sekolah/{id}`                       | Detail sekolah beserta rombel   |
+| POST   | `/sekolah/create`                     | Tambah sekolah                  |
+| PUT    | `/sekolah/update`                     | Ubah sekolah                    |
+| DELETE | `/sekolah/{id}/nonaktifkan`           | Nonaktifkan mitra               |
+| GET    | `/rombel?status=`                     | Daftar rombel                   |
+| GET    | `/rombel/tersedia`                    | Rombel aktif dengan sisa kuota  |
+| GET    | `/rombel/{id}`                        | Detail rombel                   |
+| POST   | `/rombel/create`                      | Tambah rombel                   |
+| PUT    | `/rombel/update`                      | Ubah kuota dan status           |
+| GET    | `/penerima?status=&kondisiKhusus=&q=` | Daftar penerima dengan filter   |
+| GET    | `/penerima/{id}`                      | Detail penerima dan riwayat     |
+| POST   | `/penerima/create`                    | Ajukan penerima                 |
+| PUT    | `/penerima/update`                    | Ubah penerima                   |
+| PUT    | `/penerima/verifikasi`                | Verifikasi penerima             |
+| PUT    | `/penerima/{id}/aktivasi`             | Aktivasi penerima               |
+| PUT    | `/penerima/tolak`                     | Tolak pengajuan                 |
+| PUT    | `/penerima/nonaktifkan`               | Nonaktifkan penerima            |
+| PUT    | `/penerima/tinjau-ulang`              | Kembalikan untuk ditinjau ulang |
+| GET    | `/penerima/antrian-verifikasi`        | Antrian verifikasi              |
+| GET    | `/penerima/statistik?period=&year=`   | Statistik penerima              |
+| GET    | `/petugas`                            | Daftar petugas verifikasi       |
+| GET    | `/wilayah/provinces`                  | Daftar provinsi                 |
+| GET    | `/wilayah/regencies/{code}`           | Daftar kota/kabupaten           |
+| GET    | `/wilayah/districts/{code}`           | Daftar kecamatan                |
+| GET    | `/wilayah/villages/{code}`            | Daftar desa/kelurahan           |
+
+Untuk endpoint, payload, dan aturan bisnis terbaru, lihat dokumentasi backend terkait. Kartu penerima dibuat di browser sebagai PDF. Status penerima dan operasi yang memengaruhi data mengikuti aturan backend.
 
 ## Alur Status Penerima
 
@@ -137,47 +254,48 @@ Semua respons dibungkus `{ status, message, timestamp, data }`. Dokumentasi leng
 stateDiagram-v2
     [*] --> Diajukan: pendataan baru
     Diajukan --> Terverifikasi: verifikasi
-    Diajukan --> Ditolak: tolak atau otomatis lewat 14 hari
+    Diajukan --> Ditolak: ditolak atau otomatis lewat 14 hari
     Terverifikasi --> Aktif: aktivasi
     Terverifikasi --> Diajukan: tinjau ulang
-    Terverifikasi --> Ditolak: tolak
-    Aktif --> Diajukan: ubah data
-    Aktif --> Nonaktif: nonaktifkan atau rombel ditutup
+    Terverifikasi --> Ditolak: ditolak
+    Aktif --> Diajukan: data diubah
+    Aktif --> Nonaktif: dinonaktifkan atau rombel ditutup
     Ditolak --> [*]
     Nonaktif --> [*]
 ```
 
-Pengajuan yang menunggu lebih dari 14 hari ditolak otomatis oleh scheduler backend. Menutup rombel menonaktifkan semua penerima yang masih berjalan, sehingga form ubah rombel meminta konfirmasi lebih dulu.
+Pengajuan yang menunggu lebih dari 14 hari dapat ditolak otomatis oleh scheduler backend. Menutup rombel menonaktifkan penerima yang masih berjalan; form ubah rombel meminta konfirmasi sebelum tindakan tersebut.
 
 ## Catatan Implementasi
 
-- Dropdown wilayah bertingkat (provinsi, kota, kecamatan, desa) memuat data lewat proxy backend. Saat ubah sekolah, nilai lama dicocokkan ke daftar wilayah, dan jika tidak ditemukan muncul peringatan tanpa menghapus nilai lama.
-- Filter rentang kuota rombel dan filter status serta kondisi khusus penerima memakai `DataTable.ext.search`, sehingga bekerja bersama pencarian bawaan DataTables tanpa memuat ulang data dari server.
-- Daftar penerima diurutkan dari pengajuan terbaru. Waktu pengajuan yang sama diurutkan lagi berdasarkan ID agar urutannya selalu tetap.
-- Label bawaan DataTables diterjemahkan ke Bahasa Indonesia, termasuk label aksesibilitas pengurutan dan halaman.
-- Kartu penerima dibuat di sisi browser dengan jsPDF dan diunduh sebagai `Kartu-{id}.pdf`.
+- Dropdown wilayah bertingkat memuat data melalui API. Saat mengubah sekolah, nilai lama dicocokkan ke daftar wilayah; jika tidak ditemukan, aplikasi memberi peringatan.
+- Filter tabel Rombel dan Penerima bekerja bersama pencarian DataTables.
+- Daftar penerima mengurutkan pengajuan terbaru lebih dulu; ID menjadi penentu urutan jika waktu pengajuan sama.
+- Kartu penerima dibuat di browser menggunakan jsPDF dan diunduh sebagai `Kartu-{id}.pdf`.
 
-## Pengujian
+## Membuat Modul
 
-Tes unit (Vitest) mencakup utilitas format, klien HTTP, komponen bersama, dan pembuat kartu PDF:
+Jalankan generator dengan nama modul format kebab-case:
 
 ```bash
-npm run test:unit -- --run
+npm run module:create -- mbgx --dry-run
+npm run module:create -- mbgx
 ```
 
-Tes end to end memakai Playwright dan berjalan ke backend asli (113 tes). Tes mencakup navigasi, Home, Sekolah, Rombel, Penerima beserta alur status dan kartu PDF, Antrian Verifikasi, dan Statistik.
+Generator membuat `index.vue`, folder `components/`, `sections/`, `api/`, serta `interface.ts` dan `const.ts` di `src/modules/<nama>/`. Setelah scaffold dibuat:
 
-1. Hidupkan backend di `http://localhost:8080` (lihat README backend).
-2. Pasang browser sekali saja:
+1. Daftarkan route yang dicetak generator di `src/router/index.ts`.
+2. Sesuaikan endpoint dan schema di folder `api/` dengan backend modul.
+3. Jika modul perlu muncul di navbar/footer, tambahkan item ke `navigationGroups` di `src/components/elements/navigation.ts`.
+4. Tambahkan atau sesuaikan komponen, loading/error state, dan tipe sesuai kebutuhan fitur.
 
-   ```bash
-   npx playwright install chromium
-   ```
+Scaffold API awal memakai base URL `/api`; ubah agar menggunakan konfigurasi backend modul yang sesuai sebelum mengandalkannya.
 
-3. Jalankan tes. Server frontend dinyalakan otomatis oleh Playwright:
+## Build dan Deployment
 
-   ```bash
-   npm run test:e2e
-   ```
+```bash
+npm run build
+npm run preview
+```
 
-Opsi yang berguna: `npx playwright test --headed` untuk melihat browser, `npx playwright test --ui` untuk mode interaktif, dan `npx playwright show-report` untuk membuka laporan HTML. Jika backend memakai alamat lain, isi variabel `API_URL`, misalnya `API_URL=http://localhost:9090/api`. Tes menambah data baru ke database dengan penanda acak pada namanya, sehingga bisa dijalankan berulang kali.
+Build produksi berada di `dist/`. Dockerfile repository menyalin hasil build tersebut ke Nginx; jalankan `npm run build` sebelum membangun image. Konfigurasi Nginx menyediakan fallback ke `index.html` agar route Vue Router dapat dibuka langsung.

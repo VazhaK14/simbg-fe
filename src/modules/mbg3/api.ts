@@ -1,7 +1,28 @@
-import { buatHttp } from '@/shared/api/http'
+import { z } from 'zod'
+import { env } from '@/lib/env'
+import { buatHttp as buatPermintaan } from '@/shared/api/http'
+import { currentToken } from '@/shared/auth/session'
+import { tolakSesi } from '@/modules/profile/session'
 
-const api = buatHttp(import.meta.env.VITE_MBG3_API_URL ?? 'http://localhost:8083/api')
-const profileApi = buatHttp(import.meta.env.VITE_PROFILE_API_URL ?? 'http://localhost:8080/api')
+function buatKlien(baseUrl: string, authenticated = true) {
+  const request = buatPermintaan(baseUrl, authenticated
+    ? { token: () => currentToken() ?? null, saatTidakSah: tolakSesi }
+    : {})
+  return {
+    get: <T>(path: string, query?: Record<string, string | number | null | undefined>) =>
+      request({ path, query, schema: z.unknown() }) as Promise<T>,
+    post: <T>(path: string, body: unknown) =>
+      request({ path, method: 'POST', body, schema: z.unknown() }) as Promise<T>,
+    put: <T>(path: string, body?: unknown) =>
+      request({ path, method: 'PUT', body: body ?? {}, schema: z.unknown() }) as Promise<T>,
+    delete: <T>(path: string) =>
+      request({ path, method: 'DELETE', schema: z.unknown() }) as Promise<T>,
+  }
+}
+
+const api = buatKlien(import.meta.env.VITE_MBG3_API_URL ?? `${env.MBG3_BASE_URL}/api`)
+const profileApi = buatKlien(env.PROFILE_BASE_URL)
+const profilePublicApi = buatKlien(env.PROFILE_BASE_URL, false)
 
 export interface Dapur { id: string; namaDapur: string; alamat?: string; wilayah?: string; kapasitasProduksiHarian?: number; namaPenanggungJawab?: string; telepon?: string; status: string }
 export interface Sekolah { id: string; npsn: string; namaSekolah: string; jenjang: string; alamat: string; status: string; dapur: Dapur | null; kebutuhanPorsiHarian: number | null; namaKontak: string | null; teleponKontak: string | null }
@@ -46,6 +67,6 @@ export const cekKonfirmasi = (id: string, kodeKonfirmasi: string) => api.post<{ 
 export const ambilRealisasi = (dari: string, sampai: string, dapurId?: string, sekolahId?: string) => api.get<Realisasi>('/laporan/realisasi', { dari, sampai, dapurId, sekolahId })
 export const ambilRiwayat = (params: Record<string, string | number | undefined>) => api.get<HalamanRiwayat>('/riwayat', params)
 export const ambilStatistik = (period: string, year: number) => api.get<{ period: string; year: number; items: StatistikItem[] }>('/pengiriman/statistik', { period, year })
-export const login = (username: string, password: string) => profileApi.post<{ token: string; tokenType: string; id: string; username: string; nama: string; role: string; roleLabel: string }>('/auth/login', { username, password })
+export const login = (username: string, password: string) => profilePublicApi.post<{ token: string; tokenType: string; id: string; username: string; nama: string; role: string; roleLabel: string }>('/auth/login', { username, password })
 export const me = () => profileApi.get<{ id: string; username: string; nama: string; role: string; dapurId?: string; sekolahId?: string }>('/auth/me')
 export const ambilHome = () => api.get<{ jadwalHariIni: Jadwal[]; sedangDalamPerjalanan: number; tingkatKeberhasilanBulanIni: number; pengirimanGagalKedaluwarsaBulanIni: number; porsiTerbuangBulanIni: number }>('/home')

@@ -1,16 +1,37 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
-import ModalKonfirmasi from '@/shared/components/ModalKonfirmasi.vue'
-import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
+import ModalKonfirmasi from '@/components/elements/ModalKonfirmasi.vue'
+import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
 
 describe('ModalKonfirmasi', () => {
+  const dialogStubs = {
+    Dialog: { props: ['open'], template: '<div v-if="open"><slot /></div>' },
+    DialogContent: { template: '<div role="dialog"><slot /></div>' },
+    DialogHeader: { template: '<div><slot /></div>' },
+    DialogTitle: { template: '<h2><slot /></h2>' },
+    DialogDescription: { template: '<p><slot /></p>' },
+    DialogFooter: { template: '<div><slot /></div>' },
+    Button: {
+      props: ['disabled', 'variant', 'type'],
+      emits: ['click'],
+      template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+    },
+    Spinner: { template: '<span />' },
+  }
+
   it('tidak dirender saat tidak tampil', () => {
-    const wrapper = mount(ModalKonfirmasi, { props: { tampil: false, judul: 'Judul', pesan: 'Pesan' } })
+    const wrapper = mount(ModalKonfirmasi, {
+      props: { tampil: false, judul: 'Judul', pesan: 'Pesan' },
+      global: { stubs: dialogStubs },
+    })
     expect(wrapper.find('[role=dialog]').exists()).toBe(false)
   })
 
   it('memancarkan konfirmasi dan batal', async () => {
-    const wrapper = mount(ModalKonfirmasi, { props: { tampil: true, judul: 'Judul', pesan: 'Pesan' } })
+    const wrapper = mount(ModalKonfirmasi, {
+      props: { tampil: true, judul: 'Judul', pesan: 'Pesan' },
+      global: { stubs: dialogStubs },
+    })
     const tombol = wrapper.findAll('button')
     await tombol[0]!.trigger('click')
     await tombol[1]!.trigger('click')
@@ -21,8 +42,11 @@ describe('ModalKonfirmasi', () => {
   it('menonaktifkan tombol saat memproses', () => {
     const wrapper = mount(ModalKonfirmasi, {
       props: { tampil: true, judul: 'Judul', pesan: 'Pesan', memproses: true },
+      global: { stubs: dialogStubs },
     })
-    wrapper.findAll('button').forEach((tombol) => expect(tombol.attributes('disabled')).toBeDefined())
+    wrapper
+      .findAll('button')
+      .forEach((tombol) => expect(tombol.attributes('disabled')).toBeDefined())
   })
 })
 

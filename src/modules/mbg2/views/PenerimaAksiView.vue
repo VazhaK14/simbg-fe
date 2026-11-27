@@ -1,24 +1,34 @@
 <script setup lang="ts">
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Spinner } from '@/components/ui/spinner'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { Button } from '@/components/ui/button'
+
 import { computed, onMounted, ref } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import {
-  ambilDaftarPetugas,
   ambilDetailPenerima,
   nonaktifkanPenerima,
   tinjauUlangPenerima,
   tolakPenerima,
   verifikasiPenerima,
 } from '@/modules/mbg2/api/penerima'
-import { ApiError, pesanGalat } from '@/shared/api/http'
-import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
-import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
-import ModalFeedback from '@/shared/components/ModalFeedback.vue'
+import { ApiError, getErrorMessage } from '@/lib/errorHandler'
+import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
+import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import ModalFeedback from '@/components/elements/ModalFeedback.vue'
 import StatusBadge from '@/modules/mbg2/components/StatusBadge.vue'
-import type { PenerimaDetail, Petugas } from '@/modules/mbg2/types/api'
+import { useSesi } from '@/modules/profile/session'
+import type { PenerimaDetail } from '@/modules/mbg2/types/api'
 
-type Aksi = 'verifikasi' | 'tolak' | 'nonaktifkan' | 'tinjau-ulang'
+import type { AksiPenerima } from '../types/routes'
 
-const konfigurasi: Record<Aksi, { judul: string; label: string; tombol: string; bahaya: boolean; sukses: string }> = {
+const konfigurasi: Record<
+  AksiPenerima,
+  { judul: string; label: string; tombol: string; bahaya: boolean; sukses: string }
+> = {
   verifikasi: {
     judul: 'Verifikasi Penerima',
     label: 'Catatan verifikasi',
@@ -49,16 +59,15 @@ const konfigurasi: Record<Aksi, { judul: string; label: string; tombol: string; 
   },
 }
 
-const route = useRoute()
+const props = defineProps<{ id: string; aksi: AksiPenerima }>()
 const router = useRouter()
+const { pengguna } = useSesi()
 
-const id = computed(() => String(route.params.id))
-const aksi = computed(() => route.meta.aksi as Aksi)
+const id = computed(() => props.id)
+const aksi = computed(() => props.aksi)
 const tampilan = computed(() => konfigurasi[aksi.value])
 
 const data = ref<PenerimaDetail | null>(null)
-const daftarPetugas = ref<Petugas[]>([])
-const petugasId = ref('')
 const teks = ref('')
 
 const memuat = ref(true)
@@ -72,14 +81,11 @@ const berhasil = ref(false)
 async function muatAwal() {
   try {
     data.value = await ambilDetailPenerima(id.value)
-    if (aksi.value === 'verifikasi') {
-      daftarPetugas.value = await ambilDaftarPetugas()
-    }
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) {
       tidakAda.value = true
     } else {
-      galatMuat.value = pesanGalat(e)
+      galatMuat.value = getErrorMessage(e)
     }
   } finally {
     memuat.value = false
@@ -89,9 +95,6 @@ async function muatAwal() {
 async function kirim() {
   galatKirim.value = ''
   kesalahan.value = {}
-  if (aksi.value === 'verifikasi' && !petugasId.value) {
-    kesalahan.value.petugas = 'Petugas verifikasi wajib dipilih.'
-  }
   if (!teks.value.trim()) {
     kesalahan.value.teks = `${tampilan.value.label} wajib diisi.`
   }
@@ -102,7 +105,7 @@ async function kirim() {
   try {
     switch (aksi.value) {
       case 'verifikasi':
-        await verifikasiPenerima(id.value, petugasId.value, teks.value.trim())
+        await verifikasiPenerima(id.value, teks.value.trim())
         break
       case 'tolak':
         await tolakPenerima(id.value, teks.value.trim())
@@ -115,7 +118,7 @@ async function kirim() {
     }
     berhasil.value = true
   } catch (e) {
-    galatKirim.value = pesanGalat(e)
+    galatKirim.value = getErrorMessage(e)
   } finally {
     mengirim.value = false
   }
@@ -130,44 +133,74 @@ onMounted(muatAwal)
 
     <KeadaanLayar v-if="memuat" jenis="memuat" />
     <KeadaanLayar v-else-if="tidakAda" jenis="kosong" judul="Penerima tidak ditemukan">
-      <RouterLink to="/penerima" class="tombol tombol--utama">Kembali</RouterLink>
+      <Button as-child variant="default"
+        ><RouterLink to="/mbg2/penerima">Kembali</RouterLink></Button
+      >
     </KeadaanLayar>
-    <KeadaanLayar v-else-if="galatMuat" jenis="galat" judul="Data gagal dimuat" :pesan="galatMuat" />
+    <KeadaanLayar
+      v-else-if="galatMuat"
+      jenis="galat"
+      judul="Data gagal dimuat"
+      :pesan="galatMuat"
+    />
 
-    <form v-else-if="data" class="formulir" novalidate @submit.prevent="kirim">
-      <div class="pesan-info">
-        <strong>{{ data.nama }}</strong> · NISN {{ data.nisn }} · {{ data.namaSekolah }} ·
-        <StatusBadge jenis="penerima" :nilai="data.status" />
+    <form v-else-if="data" class="grid gap-5" novalidate @submit.prevent="kirim">
+      <dl class="pasangan" data-uji="info-penerima">
+        <div class="pasangan__item">
+          <dt>ID</dt>
+          <dd class="font-mono text-[0.8125rem]">{{ data.id }}</dd>
+        </div>
+        <div class="pasangan__item">
+          <dt>Nama</dt>
+          <dd>{{ data.nama }}</dd>
+        </div>
+        <div class="pasangan__item">
+          <dt>NISN</dt>
+          <dd class="font-mono text-[0.8125rem]">{{ data.nisn }}</dd>
+        </div>
+        <div class="pasangan__item">
+          <dt>Rombel/Sekolah</dt>
+          <dd>{{ data.namaRombel }} / {{ data.namaSekolah }}</dd>
+        </div>
+        <div class="pasangan__item">
+          <dt>Status</dt>
+          <dd><StatusBadge jenis="penerima" :nilai="data.status" /></dd>
+        </div>
+      </dl>
+      <Alert v-if="galatKirim" role="alert" data-uji="galat-form" variant="destructive"
+        ><AlertDescription>{{ galatKirim }}</AlertDescription></Alert
+      >
+
+      <div v-if="aksi === 'verifikasi'" class="grid min-w-0 content-start gap-2.5">
+        <Label for="verifikator">Nama verifikator</Label>
+        <Input
+          id="verifikator"
+          :model-value="pengguna?.nama ?? ''"
+          readonly
+          disabled
+          data-uji="verifikator"
+        />
       </div>
-      <p v-if="galatKirim" class="pesan-galat" role="alert" data-uji="galat-form">{{ galatKirim }}</p>
 
-      <div v-if="aksi === 'verifikasi'" class="bidang">
-        <label for="petugas">Petugas verifikasi</label>
-        <select id="petugas" v-model="petugasId">
-          <option value="">Pilih petugas</option>
-          <option v-for="p in daftarPetugas" :key="p.id" :value="p.id">
-            {{ p.nama }} · {{ p.nip }} · {{ p.wilayahTugas }}
-          </option>
-        </select>
-        <span v-if="kesalahan.petugas" class="pesan-galat">{{ kesalahan.petugas }}</span>
+      <div class="grid min-w-0 content-start gap-2.5">
+        <Label for="teks">{{ tampilan.label }}</Label>
+        <Textarea id="teks" v-model="teks" rows="4"></Textarea>
+        <p v-if="kesalahan.teks" class="text-sm text-destructive">{{ kesalahan.teks }}</p>
       </div>
 
-      <div class="bidang">
-        <label for="teks">{{ tampilan.label }}</label>
-        <textarea id="teks" v-model="teks" rows="4"></textarea>
-        <span v-if="kesalahan.teks" class="pesan-galat">{{ kesalahan.teks }}</span>
-      </div>
-
-      <div class="formulir__aksi">
-        <RouterLink :to="`/penerima/${id}`" class="tombol">Batal</RouterLink>
-        <button
-          type="submit"
-          class="tombol"
-          :class="tampilan.bahaya ? 'tombol--aksen' : 'tombol--utama'"
-          :disabled="mengirim"
+      <div class="mt-2 flex flex-wrap justify-end gap-3">
+        <Button as-child variant="outline"
+          ><RouterLink :to="`/mbg2/penerima/${id}`">Batal</RouterLink></Button
         >
+        <Button
+          type="submit"
+          :variant="tampilan.bahaya ? 'destructive' : 'default'"
+          :disabled="mengirim"
+          :aria-busy="mengirim"
+        >
+          <Spinner v-if="mengirim" />
           {{ mengirim ? 'Memproses...' : tampilan.tombol }}
-        </button>
+        </Button>
       </div>
     </form>
 
@@ -176,7 +209,7 @@ onMounted(muatAwal)
       judul="Berhasil"
       :pesan="tampilan.sukses"
       label-tombol="Lihat detail"
-      @tutup="router.push(`/penerima/${id}`)"
+      @tutup="router.push(`/mbg2/penerima/${id}`)"
     />
   </section>
 </template>

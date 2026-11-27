@@ -1,0 +1,8 @@
+export { default as AppFooter } from './AppFooter.vue'
+export { default as AppNavbar } from './AppNavbar.vue'
+export { default as DataTabel } from './DataTabel.vue'
+export { default as KeadaanLayar } from './KeadaanLayar.vue'
+export { default as KepalaHalaman } from './KepalaHalaman.vue'
+export { default as ModalFeedback } from './ModalFeedback.vue'
+export { default as ModalKonfirmasi } from './ModalKonfirmasi.vue'
+export { default as ToastHost } from './ToastHost.vue'

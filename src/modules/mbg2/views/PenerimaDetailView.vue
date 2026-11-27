@@ -1,29 +1,41 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { aktivasiPenerima, ambilDetailPenerima } from '@/modules/mbg2/api/penerima'
-import { ApiError, pesanGalat } from '@/shared/api/http'
-import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
-import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
-import ModalKonfirmasi from '@/shared/components/ModalKonfirmasi.vue'
-import StatusBadge from '@/modules/mbg2/components/StatusBadge.vue'
-import { useNotifikasiStore } from '@/shared/stores/notifikasi'
-import { unduhKartu } from '@/modules/mbg2/utils/kartu'
+import { Button } from '@/components/ui/button'
 import {
-  formatTanggal,
-  formatWaktu,
+  useAkses,
+  ROLE_AKTIVASI_PENERIMA,
+  ROLE_KELOLA_PENERIMA,
+  ROLE_VERIFIKASI_PENERIMA,
+} from '@/modules/mbg2/utils/akses'
+
+import { computed, onMounted, ref } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
+import { aktivasiPenerima, ambilDetailPenerima } from '@/modules/mbg2/api/penerima'
+import { ApiError, getErrorMessage } from '@/lib/errorHandler'
+import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
+import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import ModalKonfirmasi from '@/components/elements/ModalKonfirmasi.vue'
+import StatusBadge from '@/modules/mbg2/components/StatusBadge.vue'
+import { toast } from 'vue-sonner'
+import { unduhKartu } from '@/modules/mbg2/utils/kartu'
+import { formatDate, formatDateTime } from '@/lib/format'
+import {
   labelJenisKelamin,
   labelKondisiKhusus,
   labelStatusPenerima,
 } from '@/modules/mbg2/utils/format'
 import type { PenerimaDetail } from '@/modules/mbg2/types/api'
 
-const route = useRoute()
+const { bisa } = useAkses()
+const props = defineProps<{ id: string }>()
 const router = useRouter()
-const notifikasi = useNotifikasiStore()
 
-const id = computed(() => String(route.params.id))
+const id = computed(() => props.id)
 const data = ref<PenerimaDetail | null>(null)
+const riwayatUrut = computed(() =>
+  [...(data.value?.riwayat ?? [])].sort((a, b) =>
+    a.tanggalPerubahan.localeCompare(b.tanggalPerubahan),
+  ),
+)
 const memuat = ref(true)
 const galat = ref('')
 const tidakAda = ref(false)
@@ -40,7 +52,7 @@ async function muat() {
     if (e instanceof ApiError && e.status === 404) {
       tidakAda.value = true
     } else {
-      galat.value = pesanGalat(e)
+      galat.value = getErrorMessage(e)
     }
   } finally {
     memuat.value = false
@@ -52,10 +64,10 @@ async function aktifkan() {
   try {
     data.value = await aktivasiPenerima(id.value)
     konfirmasiAktivasi.value = false
-    notifikasi.sukses('Penerima berhasil diaktivasi.')
+    toast.success('Penerima berhasil diaktivasi.')
   } catch (e) {
     konfirmasiAktivasi.value = false
-    notifikasi.galat(pesanGalat(e))
+    toast.error(getErrorMessage(e), { duration: 7000 })
   } finally {
     memproses.value = false
   }
@@ -79,49 +91,79 @@ onMounted(muat)
       judul="Penerima tidak ditemukan"
       :pesan="`Penerima dengan ID ${id} tidak ada di sistem.`"
     >
-      <button type="button" class="tombol tombol--utama" @click="router.push('/penerima')">Kembali</button>
+      <Button type="button" @click="router.push('/mbg2/penerima')" variant="default"
+        >Kembali</Button
+      >
     </KeadaanLayar>
-    <KeadaanLayar v-else-if="galat" jenis="galat" judul="Detail penerima gagal dimuat" :pesan="galat">
-      <button type="button" class="tombol" @click="muat">Coba lagi</button>
+    <KeadaanLayar
+      v-else-if="galat"
+      jenis="galat"
+      judul="Detail penerima gagal dimuat"
+      :pesan="galat"
+    >
+      <Button type="button" @click="muat" variant="outline">Coba lagi</Button>
     </KeadaanLayar>
 
     <template v-else-if="data">
       <KepalaHalaman :judul="data.nama" :sub="`${data.id} · NISN ${data.nisn}`">
-        <RouterLink to="/penerima" class="tombol">Kembali</RouterLink>
-        <RouterLink
-          v-if="data.status === 'DIAJUKAN' || data.status === 'TERVERIFIKASI' || data.status === 'AKTIF'"
-          :to="`/penerima/${data.id}/update`"
-          class="tombol"
+        <Button as-child variant="outline"
+          ><RouterLink to="/mbg2/penerima">Kembali</RouterLink></Button
         >
-          Ubah
-        </RouterLink>
-        <RouterLink v-if="data.status === 'DIAJUKAN'" :to="`/penerima/${data.id}/verifikasi`" class="tombol tombol--utama">
-          Verifikasi
-        </RouterLink>
-        <button
-          v-if="data.status === 'TERVERIFIKASI'"
+        <Button
+          as-child
+          variant="outline"
+          v-if="
+            bisa(ROLE_KELOLA_PENERIMA) &&
+            (data.status === 'DIAJUKAN' ||
+              data.status === 'TERVERIFIKASI' ||
+              data.status === 'AKTIF')
+          "
+          ><RouterLink :to="`/mbg2/penerima/${data.id}/update`"> Ubah Data </RouterLink></Button
+        >
+        <Button
+          as-child
+          variant="default"
+          v-if="bisa(ROLE_VERIFIKASI_PENERIMA) && data.status === 'DIAJUKAN'"
+          ><RouterLink :to="`/mbg2/penerima/${data.id}/verifikasi`">
+            Verifikasi
+          </RouterLink></Button
+        >
+        <Button
+          v-if="bisa(ROLE_AKTIVASI_PENERIMA) && data.status === 'TERVERIFIKASI'"
           type="button"
-          class="tombol tombol--utama"
           @click="konfirmasiAktivasi = true"
+          variant="default"
         >
           Aktivasi
-        </button>
-        <RouterLink v-if="data.status === 'TERVERIFIKASI'" :to="`/penerima/${data.id}/tinjau-ulang`" class="tombol">
-          Tinjau Ulang
-        </RouterLink>
-        <RouterLink
-          v-if="data.status === 'DIAJUKAN' || data.status === 'TERVERIFIKASI'"
-          :to="`/penerima/${data.id}/tolak`"
-          class="tombol tombol--aksen"
+        </Button>
+        <Button
+          as-child
+          variant="outline"
+          v-if="bisa(ROLE_KELOLA_PENERIMA) && data.status === 'TERVERIFIKASI'"
+          ><RouterLink :to="`/mbg2/penerima/${data.id}/tinjau-ulang`">
+            Tinjau Ulang
+          </RouterLink></Button
         >
-          Tolak
-        </RouterLink>
-        <RouterLink v-if="data.status === 'AKTIF'" :to="`/penerima/${data.id}/nonaktifkan`" class="tombol tombol--aksen">
-          Nonaktifkan
-        </RouterLink>
-        <button v-if="data.status === 'AKTIF'" type="button" class="tombol tombol--utama" @click="cetak">
-          Cetak Kartu
-        </button>
+        <Button
+          as-child
+          variant="outline"
+          v-if="
+            bisa(ROLE_KELOLA_PENERIMA) &&
+            (data.status === 'DIAJUKAN' || data.status === 'TERVERIFIKASI')
+          "
+          ><RouterLink :to="`/mbg2/penerima/${data.id}/tolak`"> Tolak </RouterLink></Button
+        >
+        <Button
+          as-child
+          variant="outline"
+          v-if="bisa(ROLE_KELOLA_PENERIMA) && data.status === 'AKTIF'"
+          ><RouterLink :to="`/mbg2/penerima/${data.id}/nonaktifkan`">
+            Nonaktifkan
+          </RouterLink></Button
+        >
+        <Button v-if="data.status === 'AKTIF'" type="button" @click="cetak" variant="default">
+          Unduh Kartu
+        </Button>
       </KepalaHalaman>
 
       <dl class="pasangan">
@@ -135,7 +177,7 @@ onMounted(muat)
         </div>
         <div class="pasangan__item">
           <dt>Tanggal Lahir</dt>
-          <dd>{{ formatTanggal(data.tanggalLahir) }}</dd>
+          <dd>{{ formatDate(data.tanggalLahir) }}</dd>
         </div>
         <div class="pasangan__item">
           <dt>Kondisi Khusus</dt>
@@ -148,51 +190,53 @@ onMounted(muat)
         <div class="pasangan__item">
           <dt>Rombel</dt>
           <dd>
-            <RouterLink :to="`/rombel/${data.rombelId}`">{{ data.namaRombel }}</RouterLink>
+            <RouterLink :to="`/mbg2/rombel/${data.rombelId}`">{{ data.namaRombel }}</RouterLink>
           </dd>
         </div>
         <div class="pasangan__item">
           <dt>Sekolah</dt>
           <dd>
-            <RouterLink :to="`/sekolah/${data.sekolahId}`">{{ data.namaSekolah }}</RouterLink>
+            <RouterLink :to="`/mbg2/sekolah/${data.sekolahId}`">{{ data.namaSekolah }}</RouterLink>
           </dd>
         </div>
         <div class="pasangan__item">
           <dt>Tanggal Pengajuan</dt>
-          <dd>{{ formatWaktu(data.tanggalPengajuan) }}</dd>
+          <dd>{{ formatDateTime(data.tanggalPengajuan) }}</dd>
         </div>
         <div class="pasangan__item">
           <dt>Tanggal Verifikasi</dt>
-          <dd>{{ formatWaktu(data.tanggalVerifikasi) }}</dd>
+          <dd>{{ formatDateTime(data.tanggalVerifikasi) }}</dd>
         </div>
         <div class="pasangan__item">
           <dt>Tanggal Aktivasi</dt>
-          <dd>{{ formatWaktu(data.tanggalAktivasi) }}</dd>
+          <dd>{{ formatDateTime(data.tanggalAktivasi) }}</dd>
         </div>
         <div class="pasangan__item">
           <dt>Petugas Verifikasi</dt>
           <dd>
             <template v-if="data.petugasVerifikasi">
-              {{ data.petugasVerifikasi.nama }} ({{ data.petugasVerifikasi.nip }})
+              {{ data.petugasVerifikasi.nama }}
             </template>
             <template v-else>-</template>
           </dd>
         </div>
         <div class="pasangan__item">
           <dt>Diperbarui</dt>
-          <dd>{{ formatWaktu(data.updatedAt) }}</dd>
+          <dd>{{ formatDateTime(data.updatedAt) }}</dd>
         </div>
       </dl>
 
-      <h2 class="jarak-atas kartu__judul">Riwayat Status</h2>
+      <h2 class="mt-8! mb-4!">Riwayat Status</h2>
       <KeadaanLayar v-if="data.riwayat.length === 0" jenis="kosong" judul="Belum ada riwayat" />
       <ol v-else class="garis-waktu" data-uji="riwayat">
-        <li v-for="r in data.riwayat" :key="r.id" class="garis-waktu__item">
+        <li v-for="r in riwayatUrut" :key="r.id" class="garis-waktu__item">
           <span class="garis-waktu__status">
-            {{ r.statusSebelumnya ? `${labelStatusPenerima[r.statusSebelumnya]} → ` : '' }}{{ labelStatusPenerima[r.statusBaru] }}
+            {{ r.statusSebelumnya ? `${labelStatusPenerima[r.statusSebelumnya]} → ` : ''
+            }}{{ labelStatusPenerima[r.statusBaru] }}
           </span>
-          <span class="garis-waktu__waktu">{{ formatWaktu(r.tanggalPerubahan) }}</span>
+          <span class="garis-waktu__waktu">{{ formatDateTime(r.tanggalPerubahan) }}</span>
           <p>{{ r.keterangan }}</p>
+          <p v-if="r.namaPelaku" class="garis-waktu__pelaku">Oleh {{ r.namaPelaku }}</p>
         </li>
       </ol>
 

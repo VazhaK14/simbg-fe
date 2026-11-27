@@ -1,4 +1,4 @@
-import { http } from '@/shared/api/http'
-import type { Home } from '@/modules/mbg2/types/api'
+import { requestMbg2 } from './client'
+import { homeSchema } from './schema'
 
-export const ambilRingkasanHome = () => http.get<Home>('/home')
+export const ambilRingkasanHome = () => requestMbg2({ path: '/home', schema: homeSchema })

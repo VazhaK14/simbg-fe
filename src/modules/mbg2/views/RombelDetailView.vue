@@ -1,17 +1,31 @@
 <script setup lang="ts">
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table'
+
+import { Button } from '@/components/ui/button'
+import { useAkses, ROLE_KELOLA_ROMBEL, ROLE_KELOLA_PENERIMA } from '@/modules/mbg2/utils/akses'
+
 import { computed, onMounted, ref } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { ambilDetailRombel } from '@/modules/mbg2/api/rombel'
-import { ApiError, pesanGalat } from '@/shared/api/http'
-import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
-import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
+import { ApiError, getErrorMessage } from '@/lib/errorHandler'
+import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
+import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
 import StatusBadge from '@/modules/mbg2/components/StatusBadge.vue'
-import { formatTanggal, formatWaktu, labelKondisiKhusus } from '@/modules/mbg2/utils/format'
+import { formatDate, formatDateTime } from '@/lib/format'
+import { labelKondisiKhusus } from '@/modules/mbg2/utils/format'
 import type { RombelDetail } from '@/modules/mbg2/types/api'
 
-const route = useRoute()
+const { bisa } = useAkses()
+const props = defineProps<{ id: string }>()
 const router = useRouter()
-const id = computed(() => String(route.params.id))
+const id = computed(() => props.id)
 const data = ref<RombelDetail | null>(null)
 const memuat = ref(true)
 const galat = ref('')
@@ -27,7 +41,7 @@ async function muat() {
     if (e instanceof ApiError && e.status === 404) {
       tidakAda.value = true
     } else {
-      galat.value = pesanGalat(e)
+      galat.value = getErrorMessage(e)
     }
   } finally {
     memuat.value = false
@@ -46,30 +60,37 @@ onMounted(muat)
       judul="Rombel tidak ditemukan"
       :pesan="`Rombel dengan ID ${id} tidak ada di sistem.`"
     >
-      <button type="button" class="tombol tombol--utama" @click="router.push('/rombel')">Kembali</button>
+      <Button type="button" @click="router.push('/mbg2/rombel')" variant="default">Kembali</Button>
     </KeadaanLayar>
     <KeadaanLayar v-else-if="galat" jenis="galat" judul="Detail rombel gagal dimuat" :pesan="galat">
-      <button type="button" class="tombol" @click="muat">Coba lagi</button>
+      <Button type="button" @click="muat" variant="outline">Coba lagi</Button>
     </KeadaanLayar>
 
     <template v-else-if="data">
       <KepalaHalaman :judul="data.namaRombel" :sub="`${data.id} · ${data.namaSekolah}`">
-        <RouterLink to="/rombel" class="tombol">Kembali</RouterLink>
-        <RouterLink :to="`/rombel/${data.id}/update`" class="tombol">Ubah Rombel</RouterLink>
-        <RouterLink
-          v-if="data.status === 'AKTIF' && data.sisaKuota > 0"
-          :to="{ path: '/penerima/create', query: { rombelId: data.id } }"
-          class="tombol tombol--utama"
+        <Button as-child variant="outline"
+          ><RouterLink to="/mbg2/rombel">Kembali</RouterLink></Button
         >
-          Tambah Penerima
-        </RouterLink>
+        <Button
+          as-child
+          variant="outline"
+          v-if="bisa(ROLE_KELOLA_ROMBEL) && data.status === 'AKTIF'"
+          ><RouterLink :to="`/mbg2/rombel/${data.id}/update`">Ubah Rombel</RouterLink></Button
+        >
+        <Button
+          as-child
+          v-if="bisa(ROLE_KELOLA_PENERIMA) && data.status === 'AKTIF' && data.sisaKuota > 0"
+          ><RouterLink :to="{ path: '/mbg2/penerima/create', query: { rombelId: data.id } }">
+            Tambah Penerima
+          </RouterLink></Button
+        >
       </KepalaHalaman>
 
       <dl class="pasangan">
         <div class="pasangan__item">
           <dt>Sekolah</dt>
           <dd>
-            <RouterLink :to="`/sekolah/${data.sekolahId}`">{{ data.namaSekolah }}</RouterLink>
+            <RouterLink :to="`/mbg2/sekolah/${data.sekolahId}`">{{ data.namaSekolah }}</RouterLink>
           </dd>
         </div>
         <div class="pasangan__item">
@@ -86,49 +107,52 @@ onMounted(muat)
         </div>
         <div class="pasangan__item">
           <dt>Kuota</dt>
-          <dd>{{ data.jumlahPenerimaTerdaftar }} terisi dari {{ data.kuotaPenerima }} (sisa {{ data.sisaKuota }})</dd>
+          <dd>
+            {{ data.jumlahPenerimaTerdaftar }} terisi dari {{ data.kuotaPenerima }} (sisa
+            {{ data.sisaKuota }})
+          </dd>
         </div>
         <div class="pasangan__item">
           <dt>Diperbarui</dt>
-          <dd>{{ formatWaktu(data.updatedAt) }}</dd>
+          <dd>{{ formatDateTime(data.updatedAt) }}</dd>
         </div>
       </dl>
 
-      <h2 class="jarak-atas kartu__judul">Penerima Manfaat Berjalan</h2>
+      <h2 class="mt-8! mb-4!">Penerima Manfaat Berjalan</h2>
       <KeadaanLayar
         v-if="data.penerima.length === 0"
         jenis="kosong"
         judul="Belum ada penerima manfaat"
         pesan="Belum ada penerima yang sedang berjalan di rombel ini."
       />
-      <div v-else class="tabel-bungkus">
-        <table class="tabel" data-uji="tabel-penerima-rombel">
-          <thead>
-            <tr>
-              <th scope="col">ID</th>
-              <th scope="col">Nama</th>
-              <th scope="col">NISN</th>
-              <th scope="col">Kondisi Khusus</th>
-              <th scope="col">Pengajuan</th>
-              <th scope="col">Status</th>
-              <th scope="col"></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="p in data.penerima" :key="p.id">
-              <td class="kode">{{ p.id }}</td>
-              <td>{{ p.nama }}</td>
-              <td class="kode">{{ p.nisn }}</td>
-              <td>{{ labelKondisiKhusus[p.kondisiKhusus] }}</td>
-              <td>{{ formatTanggal(p.tanggalPengajuan) }}</td>
-              <td><StatusBadge jenis="penerima" :nilai="p.status" /></td>
-              <td>
-                <RouterLink :to="`/penerima/${p.id}`" class="tombol tombol--kecil">Detail</RouterLink>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <Table v-else data-uji="tabel-penerima-rombel">
+        <TableHeader>
+          <TableRow>
+            <TableHead scope="col">ID</TableHead>
+            <TableHead scope="col">Nama</TableHead>
+            <TableHead scope="col">NISN</TableHead>
+            <TableHead scope="col">Kondisi Khusus</TableHead>
+            <TableHead scope="col">Pengajuan</TableHead>
+            <TableHead scope="col">Status</TableHead>
+            <TableHead scope="col"></TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow v-for="p in data.penerima" :key="p.id">
+            <TableCell class="font-mono text-[0.8125rem]">{{ p.id }}</TableCell>
+            <TableCell>{{ p.nama }}</TableCell>
+            <TableCell class="font-mono text-[0.8125rem]">{{ p.nisn }}</TableCell>
+            <TableCell>{{ labelKondisiKhusus[p.kondisiKhusus] }}</TableCell>
+            <TableCell>{{ formatDate(p.tanggalPengajuan) }}</TableCell>
+            <TableCell><StatusBadge jenis="penerima" :nilai="p.status" /></TableCell>
+            <TableCell>
+              <Button as-child variant="outline"
+                ><RouterLink :to="`/mbg2/penerima/${p.id}`">Detail</RouterLink></Button
+              >
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
     </template>
   </section>
 </template>

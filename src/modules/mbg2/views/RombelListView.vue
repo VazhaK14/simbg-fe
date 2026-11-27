@@ -1,14 +1,21 @@
 <script setup lang="ts">
+import { Label } from '@/components/ui/label'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Input } from '@/components/ui/input'
+import { buttonVariants, Button } from '@/components/ui/button'
+import { useAkses, ROLE_KELOLA_ROMBEL } from '@/modules/mbg2/utils/akses'
+
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ambilDaftarRombel } from '@/modules/mbg2/api/rombel'
-import { pesanGalat } from '@/shared/api/http'
-import DataTabel, { type KolomTabel } from '@/shared/components/DataTabel.vue'
-import KeadaanLayar from '@/shared/components/KeadaanLayar.vue'
-import KepalaHalaman from '@/shared/components/KepalaHalaman.vue'
+import { getErrorMessage } from '@/lib/errorHandler'
+import DataTabel, { type KolomTabel } from '@/components/elements/DataTabel.vue'
+import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
+import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
 import { escapeHtml, labelStatusRombel, opsi } from '@/modules/mbg2/utils/format'
 import type { RombelRingkasan, StatusRombel } from '@/modules/mbg2/types/api'
 
+const { bisa } = useAkses()
 const semua = ref<RombelRingkasan[]>([])
 const memuat = ref(true)
 const galat = ref('')
@@ -20,17 +27,17 @@ const filter = reactive<{ status: StatusRombel | ''; kuotaMin: string; kuotaMaks
 })
 
 const kolom: KolomTabel<RombelRingkasan>[] = [
-  { judul: 'ID', data: (r) => r.id, tampil: (r) => `<span class="kode">${escapeHtml(r.id)}</span>` },
-  { judul: 'Rombel', data: (r) => r.namaRombel, tampil: (r) => escapeHtml(r.namaRombel) },
-  { judul: 'Sekolah', data: (r) => r.namaSekolah, tampil: (r) => escapeHtml(r.namaSekolah) },
+  {
+    judul: 'ID',
+    data: (r) => r.id,
+    tampil: (r) => `<span class="font-mono text-[0.8125rem]">${escapeHtml(r.id)}</span>`,
+  },
+  { judul: 'Nama Sekolah', data: (r) => r.namaSekolah, tampil: (r) => escapeHtml(r.namaSekolah) },
+  { judul: 'Nama Rombel', data: (r) => r.namaRombel, tampil: (r) => escapeHtml(r.namaRombel) },
   { judul: 'Tahun Ajaran', data: (r) => r.tahunAjaran },
   { judul: 'Kuota', data: (r) => r.kuotaPenerima, kelas: 'angka' },
-  {
-    judul: 'Terisi',
-    data: (r) => r.jumlahPenerimaTerdaftar,
-    tampil: (r) => `${r.jumlahPenerimaTerdaftar} / ${r.kuotaPenerima}`,
-    kelas: 'angka',
-  },
+  { judul: 'Terpakai', data: (r) => r.jumlahPenerimaTerdaftar, kelas: 'angka' },
+  { judul: 'Sisa Kuota', data: (r) => r.sisaKuota, kelas: 'angka' },
   {
     judul: 'Status',
     data: (r) => r.status,
@@ -41,7 +48,8 @@ const kolom: KolomTabel<RombelRingkasan>[] = [
     judul: '',
     data: () => '',
     bisaUrut: false,
-    tampil: (r) => `<a class="tombol tombol--kecil" href="/rombel/${r.id}" data-rute="/rombel/${r.id}">Detail</a>`,
+    tampil: (r) =>
+      `<a class="${buttonVariants({ variant: 'outline', size: 'sm' })}" href="/mbg2/rombel/${r.id}" data-rute="/mbg2/rombel/${r.id}">Detail</a>`,
   },
 ]
 
@@ -65,7 +73,7 @@ async function muat() {
   try {
     semua.value = await ambilDaftarRombel()
   } catch (e) {
-    galat.value = pesanGalat(e)
+    galat.value = getErrorMessage(e)
   } finally {
     memuat.value = false
   }
@@ -82,32 +90,45 @@ onMounted(muat)
 
 <template>
   <section>
-    <KepalaHalaman judul="Rombongan Belajar" sub="Kelas atau kelompok belajar penerima manfaat di sekolah mitra.">
-      <RouterLink to="/rombel/create" class="tombol tombol--utama">Tambah Rombel</RouterLink>
+    <KepalaHalaman
+      judul="Rombongan Belajar"
+      sub="Kelas atau kelompok belajar penerima manfaat di sekolah mitra."
+    >
+      <Button v-if="bisa(ROLE_KELOLA_ROMBEL)" as-child variant="default"
+        ><RouterLink to="/mbg2/rombel/create">Tambah Rombel</RouterLink></Button
+      >
     </KepalaHalaman>
 
     <div class="alat">
-      <div class="bidang">
-        <label for="filter-status">Status</label>
-        <select id="filter-status" v-model="filter.status">
+      <div class="grid min-w-0 content-start gap-2.5">
+        <Label for="filter-status">Status</Label>
+        <NativeSelect id="filter-status" v-model="filter.status">
           <option value="">Semua status</option>
-          <option v-for="o in opsi(labelStatusRombel)" :key="o.nilai" :value="o.nilai">{{ o.label }}</option>
-        </select>
+          <option v-for="o in opsi(labelStatusRombel)" :key="o.nilai" :value="o.nilai">
+            {{ o.label }}
+          </option>
+        </NativeSelect>
       </div>
-      <div class="bidang">
-        <label for="kuota-min">Kuota minimum</label>
-        <input id="kuota-min" v-model="filter.kuotaMin" type="number" min="0" placeholder="0" />
+      <div class="grid min-w-0 content-start gap-2.5">
+        <Label for="kuota-min">Kuota minimum</Label>
+        <Input id="kuota-min" v-model="filter.kuotaMin" type="number" min="0" placeholder="0" />
       </div>
-      <div class="bidang">
-        <label for="kuota-maks">Kuota maksimum</label>
-        <input id="kuota-maks" v-model="filter.kuotaMaks" type="number" min="0" placeholder="Tanpa batas" />
+      <div class="grid min-w-0 content-start gap-2.5">
+        <Label for="kuota-maks">Kuota maksimum</Label>
+        <Input
+          id="kuota-maks"
+          v-model="filter.kuotaMaks"
+          type="number"
+          min="0"
+          placeholder="Tanpa batas"
+        />
       </div>
-      <button type="button" class="tombol" @click="reset">Reset</button>
+      <Button type="button" @click="reset" variant="outline">Reset</Button>
     </div>
 
     <KeadaanLayar v-if="memuat" jenis="memuat" />
     <KeadaanLayar v-else-if="galat" jenis="galat" judul="Daftar rombel gagal dimuat" :pesan="galat">
-      <button type="button" class="tombol" @click="muat">Coba lagi</button>
+      <Button type="button" @click="muat" variant="outline">Coba lagi</Button>
     </KeadaanLayar>
     <DataTabel
       v-else
@@ -116,6 +137,7 @@ onMounted(muat)
       :urut-kolom="0"
       urut-arah="asc"
       :penyaring="penyaring"
+      nomor
       teks-kosong="Data tidak ditemukan"
       id-uji="tabel-rombel"
     />

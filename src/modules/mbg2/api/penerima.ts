@@ -1,14 +1,11 @@
-import { http } from '@/shared/api/http'
-import type {
-  AntrianVerifikasi,
-  KondisiKhusus,
-  PenerimaDetail,
-  PenerimaForm,
-  PenerimaRingkasan,
-  Petugas,
-  Statistik,
-  StatusPenerima,
-} from '@/modules/mbg2/types/api'
+import { requestMbg2 } from './client'
+import {
+  penerimaRingkasanSchema,
+  penerimaDetailSchema,
+  antrianVerifikasiSchema,
+  statistikSchema,
+} from './schema'
+import type { KondisiKhusus, PenerimaForm, StatusPenerima } from '../types/api'
 
 export interface FilterPenerima {
   status: StatusPenerima | ''
@@ -17,48 +14,84 @@ export interface FilterPenerima {
 }
 
 export const ambilDaftarPenerima = (filter: FilterPenerima) =>
-  http.get<PenerimaRingkasan[]>('/penerima', { ...filter })
+  requestMbg2({ path: '/penerima', schema: penerimaRingkasanSchema.array(), query: { ...filter } })
 
-export const ambilDetailPenerima = (id: string) => http.get<PenerimaDetail>(`/penerima/${id}`)
+export const ambilDetailPenerima = (id: string) =>
+  requestMbg2({ path: `/penerima/${id}`, schema: penerimaDetailSchema })
 
 export const buatPenerima = (form: PenerimaForm) =>
-  http.post<PenerimaDetail>('/penerima/create', {
-    rombelId: form.rombelId,
-    nama: form.nama,
-    nisn: form.nisn,
-    jenisKelamin: form.jenisKelamin,
-    tanggalLahir: form.tanggalLahir,
-    kondisiKhusus: form.kondisiKhusus,
-    keterangan: form.keterangan.trim() === '' ? null : form.keterangan,
+  requestMbg2({
+    path: '/penerima/create',
+    schema: penerimaDetailSchema,
+    method: 'POST',
+    body: {
+      rombelId: form.rombelId,
+      nama: form.nama,
+      nisn: form.nisn,
+      jenisKelamin: form.jenisKelamin,
+      tanggalLahir: form.tanggalLahir,
+      kondisiKhusus: form.kondisiKhusus,
+      keterangan: form.keterangan.trim() === '' ? null : form.keterangan,
+    },
   })
 
 export const ubahPenerima = (id: string, form: Omit<PenerimaForm, 'rombelId' | 'nisn'>) =>
-  http.put<PenerimaDetail>('/penerima/update', {
-    id,
-    nama: form.nama,
-    jenisKelamin: form.jenisKelamin,
-    tanggalLahir: form.tanggalLahir,
-    kondisiKhusus: form.kondisiKhusus,
-    keterangan: form.keterangan.trim() === '' ? null : form.keterangan,
+  requestMbg2({
+    path: '/penerima/update',
+    schema: penerimaDetailSchema,
+    method: 'PUT',
+    body: {
+      id,
+      nama: form.nama,
+      jenisKelamin: form.jenisKelamin,
+      tanggalLahir: form.tanggalLahir,
+      kondisiKhusus: form.kondisiKhusus,
+      keterangan: form.keterangan.trim() === '' ? null : form.keterangan,
+    },
   })
 
-export const verifikasiPenerima = (id: string, petugasVerifikasiId: string, catatan: string) =>
-  http.put<PenerimaDetail>('/penerima/verifikasi', { id, petugasVerifikasiId, catatan })
+export const verifikasiPenerima = (id: string, catatan: string) =>
+  requestMbg2({
+    path: '/penerima/verifikasi',
+    schema: penerimaDetailSchema,
+    method: 'PUT',
+    body: { id, catatan },
+  })
 
-export const aktivasiPenerima = (id: string) => http.put<PenerimaDetail>(`/penerima/${id}/aktivasi`)
+export const aktivasiPenerima = (id: string) =>
+  requestMbg2({
+    path: `/penerima/${id}/aktivasi`,
+    schema: penerimaDetailSchema,
+    method: 'PUT',
+    body: {},
+  })
 
 export const tolakPenerima = (id: string, alasan: string) =>
-  http.put<PenerimaDetail>('/penerima/tolak', { id, alasan })
+  requestMbg2({
+    path: '/penerima/tolak',
+    schema: penerimaDetailSchema,
+    method: 'PUT',
+    body: { id, alasan },
+  })
 
 export const nonaktifkanPenerima = (id: string, alasan: string) =>
-  http.put<PenerimaDetail>('/penerima/nonaktifkan', { id, alasan })
+  requestMbg2({
+    path: '/penerima/nonaktifkan',
+    schema: penerimaDetailSchema,
+    method: 'PUT',
+    body: { id, alasan },
+  })
 
 export const tinjauUlangPenerima = (id: string, alasan: string) =>
-  http.put<PenerimaDetail>('/penerima/tinjau-ulang', { id, alasan })
+  requestMbg2({
+    path: '/penerima/tinjau-ulang',
+    schema: penerimaDetailSchema,
+    method: 'PUT',
+    body: { id, alasan },
+  })
 
-export const ambilAntrianVerifikasi = () => http.get<AntrianVerifikasi[]>('/penerima/antrian-verifikasi')
+export const ambilAntrianVerifikasi = () =>
+  requestMbg2({ path: '/penerima/antrian-verifikasi', schema: antrianVerifikasiSchema.array() })
 
 export const ambilStatistik = (period: string, year: number) =>
-  http.get<Statistik>('/penerima/statistik', { period, year })
-
-export const ambilDaftarPetugas = () => http.get<Petugas[]>('/petugas')
+  requestMbg2({ path: '/penerima/statistik', schema: statistikSchema, query: { period, year } })

@@ -1,7 +1,11 @@
 <script setup lang="ts">
+import { Spinner } from '@/components/ui/spinner'
+import { Label } from '@/components/ui/label'
+import { NativeSelect } from '@/components/ui/native-select'
+
 import { onMounted, reactive } from 'vue'
 import { ambilDesa, ambilKecamatan, ambilKota, ambilProvinsi } from '@/modules/mbg2/api/wilayah'
-import { pesanGalat } from '@/shared/api/http'
+import { getErrorMessage } from '@/lib/errorHandler'
 import type { Wilayah } from '@/modules/mbg2/types/api'
 
 type Tingkat = 'provinsi' | 'kota' | 'kecamatan' | 'desa'
@@ -29,9 +33,19 @@ const tingkat: { kunci: Tingkat; label: string }[] = [
 
 const nilai = { provinsi, kota, kecamatan, desa }
 
-const daftar = reactive<Record<Tingkat, Wilayah[]>>({ provinsi: [], kota: [], kecamatan: [], desa: [] })
+const daftar = reactive<Record<Tingkat, Wilayah[]>>({
+  provinsi: [],
+  kota: [],
+  kecamatan: [],
+  desa: [],
+})
 const kode = reactive<Record<Tingkat, string>>({ provinsi: '', kota: '', kecamatan: '', desa: '' })
-const memuat = reactive<Record<Tingkat, boolean>>({ provinsi: false, kota: false, kecamatan: false, desa: false })
+const memuat = reactive<Record<Tingkat, boolean>>({
+  provinsi: false,
+  kota: false,
+  kecamatan: false,
+  desa: false,
+})
 
 function muatTingkat(indeks: number, kodeInduk: string): Promise<Wilayah[]> {
   switch (indeks) {
@@ -55,7 +69,7 @@ async function isiDaftar(indeks: number, kodeInduk: string): Promise<Wilayah[]> 
     return hasil
   } catch (e) {
     daftar[kunci] = []
-    emit('galat', pesanGalat(e))
+    emit('galat', getErrorMessage(e))
     return []
   } finally {
     memuat[kunci] = false
@@ -101,7 +115,8 @@ async function cocokkan() {
     if (!tersimpan) {
       return
     }
-    const daftarTingkat = i === 0 ? daftar.provinsi : await isiDaftar(i, kode[tingkat[i - 1]!.kunci])
+    const daftarTingkat =
+      i === 0 ? daftar.provinsi : await isiDaftar(i, kode[tingkat[i - 1]!.kunci])
     const ketemu = daftarTingkat.find((item) => normal(item.name) === normal(tersimpan))
     if (!ketemu) {
       emit(
@@ -145,18 +160,25 @@ function nonaktif(indeks: number): boolean {
 </script>
 
 <template>
-  <div v-for="(item, indeks) in tingkat" :key="item.kunci" class="bidang kolom-6">
-    <label :for="`wilayah-${item.kunci}`">{{ item.label }}</label>
-    <select
+  <div
+    v-for="(item, indeks) in tingkat"
+    :key="item.kunci"
+    class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6"
+  >
+    <Label :for="`wilayah-${item.kunci}`"
+      >{{ item.label }}<Spinner v-if="memuat[item.kunci]" class="text-primary"
+    /></Label>
+    <NativeSelect
       :id="`wilayah-${item.kunci}`"
-      :value="kode[item.kunci]"
-      :disabled="nonaktif(indeks)"
+      :model-value="kode[item.kunci]"
+      :disabled="nonaktif(indeks) || memuat[item.kunci]"
+      :aria-busy="memuat[item.kunci]"
       @change="pilih(indeks, ($event.target as HTMLSelectElement).value)"
     >
       <option value="">{{ labelKosong(indeks) }}</option>
       <option v-for="wilayah in daftar[item.kunci]" :key="wilayah.code" :value="wilayah.code">
         {{ wilayah.name }}
       </option>
-    </select>
+    </NativeSelect>
   </div>
 </template>

@@ -1,23 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import {
   escapeHtml,
-  formatTanggal,
-  formatWaktu,
   labelJenjang,
   labelKondisiKhusus,
   opsi,
 } from '@/modules/mbg2/utils/format'
 import { buatQuery } from '@/shared/api/http'
+import { formatDate, formatDateTime } from '@/lib/format'
 
 describe('format', () => {
   it('memformat tanggal dan waktu zona Jakarta', () => {
-    expect(formatTanggal('2026-07-01')).toBe('1 Jul 2026')
-    expect(formatWaktu('2026-09-22T10:00:00+07:00')).toContain('10:00')
+    expect(formatDate('2026-07-01')).toBe('1 Jul 2026')
+    expect(formatDateTime('2026-09-22T10:00:00+07:00')).toContain('10:00')
   })
 
   it('mengembalikan tanda strip untuk nilai kosong atau tidak valid', () => {
-    expect(formatTanggal(null)).toBe('-')
-    expect(formatWaktu('bukan-tanggal')).toBe('-')
+    expect(formatDate(null)).toBe('-')
+    expect(formatDateTime('bukan-tanggal')).toBe('-')
   })
 
   it('menampilkan label ramah untuk enum', () => {

@@ -1,91 +1,82 @@
-import type { BaseResponse } from '@/shared/types/base'
+import type { output, ZodType } from 'zod'
+import {
+  ApiError,
+  isAbortError,
+  createHttpError,
+  createNetworkError,
+  INVALID_RESPONSE_MESSAGE,
+} from '@/lib/errorHandler'
+import { responseEnvelopeSchema } from '@/lib/schema'
 
-
-export class ApiError extends Error {
-  readonly status: number
-
-  constructor(message: string, status: number) {
-    super(message)
-    this.name = 'ApiError'
-    this.status = status
-  }
-}
+export { getErrorMessage as pesanGalat } from '@/lib/errorHandler'
 
 type Method = 'GET' | 'POST' | 'PUT' | 'DELETE'
 type Params = Record<string, string | number | null | undefined>
 
+interface RequestOptions<T extends ZodType> {
+  path: string
+  schema: T
+  method?: Method
+  query?: Params
+  body?: unknown
+  signal?: AbortSignal
+  token?: string
+}
+
 export function buatQuery(params?: Params): string {
-  if (!params) {
-    return ''
-  }
   const query = new URLSearchParams()
-  for (const [kunci, nilai] of Object.entries(params)) {
-    if (nilai !== null && nilai !== undefined && String(nilai).trim() !== '') {
-      query.set(kunci, String(nilai).trim())
-    }
+  for (const [key, value] of Object.entries(params ?? {})) {
+    if (value === null || value === undefined) continue
+    const text = String(value).trim()
+    if (text !== '') query.set(key, text)
   }
-  const hasil = query.toString()
-  return hasil ? `?${hasil}` : ''
+  const result = query.toString()
+  return result ? `?${result}` : ''
 }
 
-async function kirim<T>(baseUrl: string, method: Method, path: string, body?: unknown): Promise<T> {
-  let respons: Response
-  try {
-    const token = typeof window !== 'undefined' ? window.sessionStorage.getItem('simbg_token') : null
-    respons = await fetch(`${baseUrl}${path}`, {
-      method,
-      credentials: 'include',
-      headers: {
-        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    })
-  } catch {
-    throw new ApiError('Server tidak dapat dihubungi. Periksa koneksi lalu coba lagi.', 0)
-  }
-  let isi: BaseResponse<T> | null = null
-  try {
-    isi = (await respons.json()) as BaseResponse<T>
-  } catch {
-    isi = null
-  }
-  if (!respons.ok || isi === null) {
-    const message = isi?.message ?? 'Terjadi kesalahan pada server.'
-    if (typeof window !== 'undefined') {
-      const port = new URL(baseUrl, window.location.origin).port
-      const requestMbg3 = port === '8083'
-      if (respons.status === 401 && !path.endsWith('/auth/login')) {
-        window.sessionStorage.removeItem('simbg_token')
-        window.sessionStorage.removeItem('simbg_user')
-        window.dispatchEvent(new CustomEvent('simbg:unauthorized'))
-      } else if (respons.status === 403) {
-        window.dispatchEvent(new CustomEvent('simbg:forbidden', { detail: { message } }))
-      } else if (respons.status === 503) {
-        const namedService = message.match(/MBG[124]|Profile/i)?.[0]
-        const service = namedService ?? (port === '8082' ? 'MBG2' : port === '8083' ? 'MBG3' : ['8080', '8086'].includes(port) ? 'Profile' : /(sekolah|penerima)/i.test(message) ? 'MBG2' : /(menu|resep)/i.test(message) ? 'MBG1' : requestMbg3 ? 'MBG3' : 'Service')
-        window.dispatchEvent(new CustomEvent('simbg:service-unavailable', { detail: { service, message } }))
+export interface OpsiHttp {
+  /** Mengambil token bearer yang akan dikirim pada header Authorization. */
+  token?: () => string | null
+  /** Dipanggil saat server menolak token yang dikirim (401), misalnya untuk menghapus sesi. */
+  saatTidakSah?: () => void
+}
+
+export function buatHttp(baseUrl: string, opsi: OpsiHttp = {}) {
+  const base = baseUrl.replace(/\/+$/, '')
+
+  return async function request<T extends ZodType>(options: RequestOptions<T>): Promise<output<T>> {
+    const { path, schema, method = 'GET', query, body, signal } = options
+    const url = `${base}/${path.replace(/^\/+/, '')}${buatQuery(query)}`
+    const headers = new Headers({ Accept: 'application/json' })
+    const serialized = body === undefined ? undefined : JSON.stringify(body)
+    if (serialized !== undefined) headers.set('Content-Type', 'application/json')
+    const token = options.token ?? opsi.token?.() ?? null
+    if (token) headers.set('Authorization', `Bearer ${token}`)
+
+    let response: Response
+    try {
+      response = await fetch(url, { method, headers, body: serialized, signal })
+    } catch (error) {
+      if (signal?.aborted || isAbortError(error)) throw error
+      throw createNetworkError()
+    }
+
+    let payload: unknown
+    try {
+      payload = await response.json()
+    } catch (error) {
+      if (signal?.aborted || isAbortError(error)) throw error
+      if (!response.ok) {
+        if (response.status === 401 && token) opsi.saatTidakSah?.()
+        throw createHttpError(response.status, undefined)
       }
+      throw new ApiError(INVALID_RESPONSE_MESSAGE, response.status)
     }
-    throw new ApiError(message, respons.status)
-  }
-  return isi.data
-}
 
-export function buatHttp(baseUrl: string) {
-  return {
-    get: <T>(path: string, params?: Params) => kirim<T>(baseUrl, 'GET', `${path}${buatQuery(params)}`),
-    post: <T>(path: string, body: unknown) => kirim<T>(baseUrl, 'POST', path, body),
-    put: <T>(path: string, body?: unknown) => kirim<T>(baseUrl, 'PUT', path, body ?? {}),
-    delete: <T>(path: string) => kirim<T>(baseUrl, 'DELETE', path),
+    if (!response.ok) {
+      if (response.status === 401 && token) opsi.saatTidakSah?.()
+      throw createHttpError(response.status, payload)
+    }
+    return schema.parse(responseEnvelopeSchema.parse(payload).data)
   }
-}
-
-export const http = buatHttp(import.meta.env.VITE_MBG2_API_URL ?? 'http://localhost:8082/api')
-
-export function pesanGalat(galat: unknown): string {
-  if (galat instanceof ApiError) {
-    return galat.message
-  }
-  return 'Terjadi kesalahan yang tidak terduga.'
 }
