@@ -302,6 +302,6 @@ Build produksi berada di `dist/`. Dockerfile repository menyalin hasil build ter
 
 ### Alamat backend di Nginx
 
-Nginx di dalam image meneruskan `/proxy/mbg1/` sampai `/proxy/mbg5/` ke backend masing-masing. Alamat tujuannya dibaca dari variabel environment `UPSTREAM_MBG1` sampai `UPSTREAM_MBG5` (contoh `http://54.198.37.238:8082`, tanpa garis miring di akhir). Nilai bawaannya sudah ditulis di `Dockerfile`.
+Nginx di dalam image meneruskan `/proxy/mbg1/` sampai `/proxy/mbg5/` dan `/proxy/profile/` ke backend masing-masing. Alamat tujuannya dibaca dari variabel environment `UPSTREAM_MBG1` sampai `UPSTREAM_MBG5` dan `UPSTREAM_PROFILE` (contoh `http://54.198.37.238:8082`, tanpa garis miring di akhir). Nilai bawaannya sudah ditulis di `Dockerfile`.
 
-Kalau IP atau port sebuah backend berubah, tidak perlu mengubah kode. Buat atau ubah variabel CI/CD dengan nama yang sama di GitLab (misalnya `UPSTREAM_MBG4`), lalu jalankan ulang job `deploy`. Job `deploy` meneruskan hanya variabel yang terisi ke container, dan menolak nilai yang tidak diawali `http://` atau `https://`. Blok `/proxy/profile/` masih menjawab 503 sampai alamat Profile tersedia.
+Kalau IP atau port sebuah backend berubah, tidak perlu mengubah kode. Buat atau ubah variabel CI/CD dengan nama yang sama di GitLab (misalnya `UPSTREAM_MBG4`), lalu jalankan ulang job `deploy`. Job `deploy` meneruskan hanya variabel yang terisi ke container, dan menolak nilai yang tidak diawali `http://` atau `https://`. `UPSTREAM_PROFILE` berisi alamat Profile tanpa `/api` (bawaan `http://18.205.125.141`), karena `/api` sudah ada di `VITE_PROFILE_API_URL=/proxy/profile/api`.
