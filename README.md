@@ -155,7 +155,7 @@ BASE_URL=/
 ├── env.d.ts                          # Tipe variabel import.meta.env
 ├── eslint.config.ts                  # Konfigurasi ESLint
 ├── index.html                        # Dokumen HTML entry Vite
-├── nginx.conf                        # SPA fallback dan cache aset produksi
+├── nginx.conf                        # Template Nginx: SPA fallback, cache aset, dan proxy /proxy/mbgN/
 ├── package.json                      # Script, dependency, dan versi Node
 ├── package-lock.json                 # Lockfile dependency npm
 ├── playwright.config.ts              # Konfigurasi runner E2E Chromium
@@ -299,3 +299,9 @@ npm run preview
 ```
 
 Build produksi berada di `dist/`. Dockerfile repository menyalin hasil build tersebut ke Nginx; jalankan `npm run build` sebelum membangun image. Konfigurasi Nginx menyediakan fallback ke `index.html` agar route Vue Router dapat dibuka langsung.
+
+### Alamat backend di Nginx
+
+Nginx di dalam image meneruskan `/proxy/mbg1/` sampai `/proxy/mbg5/` ke backend masing-masing. Alamat tujuannya dibaca dari variabel environment `UPSTREAM_MBG1` sampai `UPSTREAM_MBG5` (contoh `http://54.198.37.238:8082`, tanpa garis miring di akhir). Nilai bawaannya sudah ditulis di `Dockerfile`.
+
+Kalau IP atau port sebuah backend berubah, tidak perlu mengubah kode. Buat atau ubah variabel CI/CD dengan nama yang sama di GitLab (misalnya `UPSTREAM_MBG4`), lalu jalankan ulang job `deploy`. Job `deploy` meneruskan hanya variabel yang terisi ke container, dan menolak nilai yang tidak diawali `http://` atau `https://`. Blok `/proxy/profile/` masih menjawab 503 sampai alamat Profile tersedia.
