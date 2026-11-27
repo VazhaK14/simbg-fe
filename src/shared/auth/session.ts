@@ -12,6 +12,11 @@ type User = z.infer<typeof userSchema>
 const user = shallowRef<User>()
 const pendingSignIn = shallowRef<AbortController>()
 export const sessionUser = readonly(user)
+export const sessionDapurId = computed(() => {
+  if (!user.value || !accessToken) return undefined
+  return z.object({ dapurId: z.string().min(1) }).safeParse(readTokenPayload(accessToken)).data
+    ?.dapurId
+})
 export const signInPending = computed(() => pendingSignIn.value !== undefined)
 
 const request = buatHttp(env.PROFILE_BASE_URL)
@@ -20,17 +25,18 @@ let expirationTimer: ReturnType<typeof setTimeout> | undefined
 let pendingRestore: Promise<User | undefined> | undefined
 let onExpired: (() => void) | undefined
 
-function expiresAt(token: string) {
+function readTokenPayload(token: string): unknown {
   try {
     const payload = token.split('.')[1]
-    if (!payload) return 0
-    const { exp } = z
-      .object({ exp: z.number().finite() })
-      .parse(JSON.parse(atob(payload.replaceAll('-', '+').replaceAll('_', '/'))))
-    return exp * 1000
+    return payload ? JSON.parse(atob(payload.replaceAll('-', '+').replaceAll('_', '/'))) : undefined
   } catch {
-    return 0
+    return undefined
   }
+}
+
+function expiresAt(token: string) {
+  const result = z.object({ exp: z.number().finite() }).safeParse(readTokenPayload(token))
+  return result.success ? result.data.exp * 1000 : 0
 }
 
 function resetSession() {

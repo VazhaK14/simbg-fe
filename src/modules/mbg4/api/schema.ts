@@ -105,7 +105,7 @@ const pemasokSchema = itemSchema.extend({
 export const daftarPemasokSchema = pemasokSchema.array()
 export const hasilTambahPemasokSchema = z.tuple([pemasokSchema]).transform(([pemasok]) => pemasok)
 
-const statusPesananSchema = z.enum([
+export const statusPesananSchema = z.enum([
   'DIPESAN',
   'SEBAGIAN_DITERIMA',
   'SELESAI',
@@ -192,20 +192,49 @@ const pesananPenerimaanSchema = z.object({
   status: statusPesananSchema,
 })
 
+const ringkasanPesananSchema = pesananPenerimaanSchema.extend({
+  estimasiTiba: z.iso.date(),
+  totalPesanan: z.number().int().nonnegative(),
+  catatan: z.string().nullish(),
+})
+
+const barisPesananSchema = z.object({
+  id: z.string(),
+  bahanBaku: bahanIdentitasSchema,
+  jumlahDipesan: z.number(),
+  jumlahDiterima: z.number(),
+  sisaJumlah: z.number(),
+})
+
+export const daftarPesananSchema = ringkasanPesananSchema.array()
+export const hasilTambahPesananSchema = z
+  .tuple([itemSchema.pick({ id: true })])
+  .transform(([pesanan]) => pesanan)
+
+export const detailPesananSchema = z
+  .tuple([
+    z.object({
+      pesanan: ringkasanPesananSchema,
+      detailPesanan: barisPesananSchema
+        .extend({
+          hargaSatuan: z.number().int().nonnegative(),
+          subtotal: z.number().int().nonnegative(),
+        })
+        .array(),
+      penerimaan: penerimaanSchema.array(),
+    }),
+  ])
+  .transform(([detail]) => detail)
+
+export type DetailPesanan = z.output<typeof detailPesananSchema>
+export type StatusPesanan = z.infer<typeof statusPesananSchema>
+
 export const pilihanPesananSchema = pesananPenerimaanSchema.array()
 export const pesananUntukPenerimaanSchema = z
   .tuple([
     z.object({
       pesanan: pesananPenerimaanSchema,
-      detailPesanan: z.array(
-        z.object({
-          id: z.string(),
-          bahanBaku: bahanIdentitasSchema,
-          jumlahDipesan: z.number(),
-          jumlahDiterima: z.number(),
-          sisaJumlah: z.number(),
-        }),
-      ),
+      detailPesanan: barisPesananSchema.array(),
     }),
   ])
   .transform(([detail]) => detail)

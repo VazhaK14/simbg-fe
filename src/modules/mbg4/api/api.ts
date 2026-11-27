@@ -10,6 +10,10 @@ import {
   daftarBahanBakuSchema,
   daftarPemasokSchema,
   daftarPenerimaanSchema,
+  daftarPesananSchema,
+  detailPesananSchema,
+  hasilTambahPesananSchema,
+  type StatusPesanan,
   detailPemasokSchema,
   detailPenerimaanSchema,
   detailPersediaanSchema,
@@ -27,6 +31,7 @@ import {
   type statusPemakaianSchema,
   type statusPemasokSchema,
 } from './schema'
+import type { CreatePesananPayload, PesananPayload } from '../pesanan'
 import type { CatatPenerimaanPayload } from '../penerimaanForm'
 
 const request = buatHttp(env.MBG4_BASE_URL)
@@ -61,8 +66,8 @@ export function fetchPemakaian(
   return mbg4Request({ path: '/pemakaian', schema: pemakaianSchema, query: { status }, signal })
 }
 
-export function fetchDapur(signal: AbortSignal) {
-  return mbg4Request({ path: '/dapur', schema: daftarDapurSchema, signal })
+export function fetchDapur(signal: AbortSignal, status?: 'AKTIF') {
+  return mbg4Request({ path: '/dapur', schema: daftarDapurSchema, query: { status }, signal })
 }
 
 export interface FilterBahanBaku {
@@ -193,5 +198,61 @@ export function fetchDetailPersediaan(dapurId: string, bahanId: string, signal: 
     path: `/persediaan/${encodeURIComponent(dapurId)}/${encodeURIComponent(bahanId)}`,
     schema: detailPersediaanSchema,
     signal,
+  })
+}
+
+export interface FilterPesanan extends FilterPenerimaan {
+  search?: string
+  status?: StatusPesanan
+}
+
+export function fetchPesanan(filter: FilterPesanan, signal: AbortSignal) {
+  return mbg4Request({
+    path: '/pesanan',
+    schema: daftarPesananSchema,
+    query: { ...filter },
+    signal,
+  })
+}
+
+export function fetchDetailPesanan(id: string, signal: AbortSignal) {
+  return mbg4Request({
+    path: `/pesanan/${encodeURIComponent(id)}`,
+    schema: detailPesananSchema,
+    signal,
+  })
+}
+
+export function tambahPesanan(body: CreatePesananPayload) {
+  return mbg4Request({
+    path: '/pesanan/create',
+    method: 'POST',
+    body,
+    schema: hasilTambahPesananSchema,
+  })
+}
+
+export function ubahPesanan(id: string, body: PesananPayload) {
+  return mbg4Request({
+    path: `/pesanan/${encodeURIComponent(id)}/update`,
+    method: 'PUT',
+    body,
+    schema: z.unknown(),
+  })
+}
+
+export function batalkanPesanan(id: string) {
+  return mbg4Request({
+    path: `/pesanan/${encodeURIComponent(id)}/cancel`,
+    method: 'DELETE',
+    schema: z.unknown(),
+  })
+}
+
+export function tutupPesanan(id: string) {
+  return mbg4Request({
+    path: `/pesanan/${encodeURIComponent(id)}/close`,
+    method: 'PUT',
+    schema: z.unknown(),
   })
 }

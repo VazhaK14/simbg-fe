@@ -24,7 +24,8 @@ import { useMbg4Resource } from '../api/useMbg4Resource'
 import MasterDataListState from '../components/MasterDataListState.vue'
 import PenerimaanForm from '../components/PenerimaanForm.vue'
 import { penerimaanWriteRoles } from '../module'
-import { dapatDiterima, type CatatPenerimaanPayload } from '../penerimaanForm'
+import type { CatatPenerimaanPayload } from '../penerimaanForm'
+import { dapatDiterima } from '../pesanan'
 
 const route = useRoute()
 const router = useRouter()

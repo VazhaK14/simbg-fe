@@ -36,8 +36,10 @@ function pageKey(page: typeof route) {
     <div class="flex min-w-0 flex-1 flex-col">
       <header class="sticky top-0 z-30 border-b border-border bg-card">
         <div class="flex h-16 items-center gap-3 px-4 sm:px-6 xl:px-8">
-          <SidebarTrigger class="lg:hidden">Menu modul</SidebarTrigger>
-          <nav class="min-w-0 text-sm" aria-label="Breadcrumb">
+          <SidebarTrigger class="lg:hidden" aria-label="Menu modul">
+            <span class="hidden min-[420px]:inline">Menu modul</span>
+          </SidebarTrigger>
+          <nav class="min-w-0 flex-1 overflow-hidden text-sm" aria-label="Breadcrumb">
             <ol class="flex min-w-0 items-center gap-1.5">
               <li class="shrink-0">
                 <RouterLink
@@ -55,7 +57,10 @@ function pageKey(page: typeof route) {
                   >{{ module.label }}</RouterLink
                 >
               </li>
-              <li class="flex min-w-0 items-center gap-1.5 font-semibold" aria-current="page">
+              <li
+                class="sr-only min-w-0 items-center gap-1.5 font-semibold min-[420px]:not-sr-only min-[420px]:flex"
+                aria-current="page"
+              >
                 <ChevronRight class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span class="truncate">{{
                   route.name === `${module.id}-home` ? 'Beranda' : route.meta.pageTitle

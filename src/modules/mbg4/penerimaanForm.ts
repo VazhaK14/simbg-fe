@@ -35,10 +35,6 @@ export interface CatatPenerimaanPayload {
 const tanggalSchema = z.iso.date()
 const jumlahSchema = z.number().nonnegative()
 
-export function dapatDiterima(status: PesananUntukPenerimaan['pesanan']['status']) {
-  return status === 'DIPESAN' || status === 'SEBAGIAN_DITERIMA'
-}
-
 export function validasiPenerimaan(
   isian: IsianPenerimaan,
   { pesanan, detailPesanan }: PesananUntukPenerimaan,
