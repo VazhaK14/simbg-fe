@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { CheckCircle, RefreshCw, TriangleAlert } from '@lucide/vue'
-import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import Mbg4PageHeader from '../components/Mbg4PageHeader.vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { sessionUser } from '@/shared/auth/session'
@@ -48,7 +48,7 @@ async function sinkron() {
 </script>
 
 <template>
-  <KepalaHalaman :judul="judul" :sub="deskripsi">
+  <Mbg4PageHeader :judul="judul" :sub="deskripsi">
     <Button
       v-if="canManageMasterData('sinkron', sessionUser?.role)"
       type="button"
@@ -63,7 +63,7 @@ async function sinkron() {
       />
       {{ syncing ? 'Sedang menyinkronkan…' : `Sinkronkan dari ${sumber}` }}
     </Button>
-  </KepalaHalaman>
+  </Mbg4PageHeader>
 
   <p v-if="syncing" role="status" class="sr-only">Menyinkronkan data dari {{ sumber }}.</p>
   <Alert v-if="error" variant="destructive">

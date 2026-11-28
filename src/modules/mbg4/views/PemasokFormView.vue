@@ -1,11 +1,11 @@
 <script setup lang="ts">
+import Mbg4Section from '../components/Mbg4Section.vue'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
-import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import Mbg4PageHeader from '../components/Mbg4PageHeader.vue'
 import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { getErrorMessage } from '@/lib/errorHandler'
 import { sessionUser } from '@/shared/auth/session'
 import { fetchDetailPemasok, tambahPemasok, ubahPemasok } from '../api/api'
@@ -69,7 +69,7 @@ async function save(payload: PemasokPayload) {
 
 <template>
   <section class="mx-auto max-w-3xl space-y-5">
-    <KepalaHalaman :judul="id ? 'Ubah Pemasok' : 'Tambah Pemasok'" />
+    <Mbg4PageHeader :judul="id ? 'Ubah Pemasok' : 'Tambah Pemasok'" />
     <KeadaanLayar v-if="id && pending" jenis="memuat" />
     <KeadaanLayar v-else-if="id && error" jenis="galat" :judul="error.title" :pesan="error.message">
       <Button variant="outline" @click="retry">Coba lagi</Button>
@@ -85,18 +85,15 @@ async function save(payload: PemasokPayload) {
         <RouterLink :to="cancelRoute">Kembali ke Detail</RouterLink>
       </Button>
     </KeadaanLayar>
-    <Card v-else>
-      <CardHeader><CardTitle>Informasi Pemasok</CardTitle></CardHeader>
-      <CardContent>
-        <PemasokForm
-          :key="id ?? 'tambah'"
-          :initial-values="initialValues"
-          :pending="saving"
-          :server-error="serverError"
-          @cancel="router.push(cancelRoute)"
-          @save="save"
-        />
-      </CardContent>
-    </Card>
+    <Mbg4Section judul="Informasi Pemasok" v-else>
+      <PemasokForm
+        :key="id ?? 'tambah'"
+        :initial-values="initialValues"
+        :pending="saving"
+        :server-error="serverError"
+        @cancel="router.push(cancelRoute)"
+        @save="save"
+      />
+    </Mbg4Section>
   </section>
 </template>

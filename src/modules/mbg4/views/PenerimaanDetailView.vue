@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ArrowLeft } from '@lucide/vue'
-import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import Mbg4PageHeader from '../components/Mbg4PageHeader.vue'
+import Mbg4Section from '../components/Mbg4Section.vue'
 import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Table,
   TableBody,
@@ -61,36 +61,33 @@ const informasi = computed(() => {
 </script>
 
 <template>
-  <section class="space-y-5">
-    <KepalaHalaman judul="Detail Penerimaan Barang" :sub="id">
+  <section class="space-y-8">
+    <Mbg4PageHeader judul="Detail Penerimaan Barang" :sub="id">
       <Button as-child variant="outline">
         <RouterLink :to="{ name: 'mbg4-penerimaan' }">
           <ArrowLeft aria-hidden="true" /> Kembali ke Daftar
         </RouterLink>
       </Button>
-    </KepalaHalaman>
+    </Mbg4PageHeader>
     <KeadaanLayar v-if="pending && !detail" jenis="memuat" />
     <KeadaanLayar v-else-if="error" jenis="galat" :judul="error.title" :pesan="error.message">
       <Button variant="outline" @click="retry">Coba lagi</Button>
     </KeadaanLayar>
     <template v-else-if="detail">
-      <Card>
-        <CardHeader><CardTitle>Informasi Penerimaan</CardTitle></CardHeader>
-        <CardContent>
-          <dl class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div v-for="[label, value] in informasi" :key="label">
-              <dt class="text-sm text-muted-foreground">{{ label }}</dt>
-              <dd class="font-medium break-words">{{ value }}</dd>
-            </div>
-            <div class="sm:col-span-2 xl:col-span-4">
-              <dt class="text-sm text-muted-foreground">Catatan</dt>
-              <dd class="break-words whitespace-pre-wrap">
-                {{ detail.penerimaan.catatan || '—' }}
-              </dd>
-            </div>
-          </dl>
-        </CardContent>
-      </Card>
+      <Mbg4Section judul="Informasi Penerimaan">
+        <dl class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div v-for="[label, value] in informasi" :key="label">
+            <dt class="text-sm text-muted-foreground">{{ label }}</dt>
+            <dd class="font-medium break-words">{{ value }}</dd>
+          </div>
+          <div class="sm:col-span-2 xl:col-span-4">
+            <dt class="text-sm text-muted-foreground">Catatan</dt>
+            <dd class="break-words whitespace-pre-wrap">
+              {{ detail.penerimaan.catatan || '—' }}
+            </dd>
+          </div>
+        </dl>
+      </Mbg4Section>
       <Alert v-if="pesanan.error.value" variant="destructive" role="alert">
         <AlertDescription>
           Tautan batch belum dapat dimuat. {{ pesanan.error.value.message }}
@@ -99,57 +96,54 @@ const informasi = computed(() => {
           >
         </AlertDescription>
       </Alert>
-      <Card>
-        <CardHeader><CardTitle>Detail Bahan</CardTitle></CardHeader>
-        <CardContent class="px-0">
-          <Table>
-            <TableCaption class="sr-only">Bahan dalam penerimaan</TableCaption>
-            <TableHeader>
-              <TableRow
-                ><TableHead v-for="column in columns" :key="column" scope="col">{{
-                  column
-                }}</TableHead></TableRow
+      <Mbg4Section judul="Detail Bahan">
+        <Table>
+          <TableCaption class="sr-only">Bahan dalam penerimaan</TableCaption>
+          <TableHeader>
+            <TableRow
+              ><TableHead v-for="column in columns" :key="column" scope="col">{{
+                column
+              }}</TableHead></TableRow
+            >
+          </TableHeader>
+          <TableBody>
+            <TableRow v-if="!detail.detailPenerimaan.length">
+              <TableCell :colspan="columns.length" class="py-6 text-center text-muted-foreground"
+                >Tidak ada detail bahan.</TableCell
               >
-            </TableHeader>
-            <TableBody>
-              <TableRow v-if="!detail.detailPenerimaan.length">
-                <TableCell :colspan="columns.length" class="py-6 text-center text-muted-foreground"
-                  >Tidak ada detail bahan.</TableCell
+            </TableRow>
+            <TableRow v-for="row in detail.detailPenerimaan" :key="row.id">
+              <TableCell class="font-medium">{{ row.bahanBaku.nama }}</TableCell>
+              <TableCell class="tabular-nums"
+                >{{ number.format(row.jumlahDiterima) }}
+                {{ row.bahanBaku.satuan.toLowerCase() }}</TableCell
+              >
+              <TableCell class="tabular-nums"
+                >{{ number.format(row.jumlahDitolak) }}
+                {{ row.bahanBaku.satuan.toLowerCase() }}</TableCell
+              >
+              <TableCell class="max-w-64 whitespace-normal break-words">{{
+                row.alasanPenolakan || '—'
+              }}</TableCell>
+              <TableCell class="font-mono">{{ row.kodeBatch || '—' }}</TableCell>
+              <TableCell>{{ formatDate(row.tanggalKadaluarsa) }}</TableCell>
+              <TableCell class="font-mono">
+                <RouterLink
+                  v-if="row.batchId && dapurId"
+                  :to="{
+                    name: 'mbg4-persediaan-detail',
+                    params: { dapurId, bahanId: row.bahanBaku.id },
+                    query: { batchId: row.batchId },
+                  }"
+                  class="text-primary underline underline-offset-4"
+                  >{{ row.batchId }}</RouterLink
                 >
-              </TableRow>
-              <TableRow v-for="row in detail.detailPenerimaan" :key="row.id">
-                <TableCell class="font-medium">{{ row.bahanBaku.nama }}</TableCell>
-                <TableCell
-                  >{{ number.format(row.jumlahDiterima) }}
-                  {{ row.bahanBaku.satuan.toLowerCase() }}</TableCell
-                >
-                <TableCell
-                  >{{ number.format(row.jumlahDitolak) }}
-                  {{ row.bahanBaku.satuan.toLowerCase() }}</TableCell
-                >
-                <TableCell class="max-w-64 whitespace-normal break-words">{{
-                  row.alasanPenolakan || '—'
-                }}</TableCell>
-                <TableCell class="font-mono">{{ row.kodeBatch || '—' }}</TableCell>
-                <TableCell>{{ formatDate(row.tanggalKadaluarsa) }}</TableCell>
-                <TableCell class="font-mono">
-                  <RouterLink
-                    v-if="row.batchId && dapurId"
-                    :to="{
-                      name: 'mbg4-persediaan-detail',
-                      params: { dapurId, bahanId: row.bahanBaku.id },
-                      query: { batchId: row.batchId },
-                    }"
-                    class="text-primary underline underline-offset-4"
-                    >{{ row.batchId }}</RouterLink
-                  >
-                  <span v-else>{{ row.batchId || '—' }}</span>
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+                <span v-else>{{ row.batchId || '—' }}</span>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </Mbg4Section>
     </template>
   </section>
 </template>

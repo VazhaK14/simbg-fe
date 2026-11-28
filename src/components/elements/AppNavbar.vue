@@ -29,9 +29,7 @@ function signOut() {
 </script>
 
 <template>
-  <header
-    class="sticky top-0 z-30 border-b border-border/80 bg-card/85 backdrop-blur-md transition-colors supports-[backdrop-filter]:bg-card/75"
-  >
+  <header class="sticky top-0 z-30 border-b border-border bg-background">
     <div
       class="mx-auto flex min-h-18 max-w-300 items-center justify-between gap-2 px-4 sm:min-h-20 sm:px-6"
     >

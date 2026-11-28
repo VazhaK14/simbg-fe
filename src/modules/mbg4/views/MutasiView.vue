@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import Mbg4PageHeader from '../components/Mbg4PageHeader.vue'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -38,13 +38,13 @@ const rows = computed(() => {
 
 <template>
   <section class="space-y-5">
-    <KepalaHalaman judul="Riwayat Mutasi Stok">
+    <Mbg4PageHeader judul="Riwayat Mutasi Stok">
       <Button v-if="stockWriteRoles.includes(sessionUser?.role ?? '')" as-child>
         <RouterLink :to="{ name: 'mbg4-mutasi-penyesuaian' }">Penyesuaian Stok</RouterLink>
       </Button>
-    </KepalaHalaman>
+    </Mbg4PageHeader>
     <div
-      class="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-[minmax(0,14rem)_minmax(0,16rem)]"
+      class="grid gap-4 rounded-lg bg-muted/70 p-4 [&_input]:bg-background [&_select]:bg-background [&_textarea]:bg-background sm:grid-cols-[minmax(0,14rem)_minmax(0,16rem)]"
     >
       <div class="grid gap-2">
         <Label for="mutasi-jenis">Jenis</Label>

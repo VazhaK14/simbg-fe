@@ -2,7 +2,7 @@
 import { computed, onScopeDispose, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
-import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import Mbg4PageHeader from '../components/Mbg4PageHeader.vue'
 import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
 import { Button } from '@/components/ui/button'
 import { ApiError, getErrorMessage } from '@/lib/errorHandler'
@@ -85,7 +85,7 @@ async function save(payload: CreatePesananPayload) {
 
 <template>
   <section class="mx-auto max-w-5xl space-y-5">
-    <KepalaHalaman :judul="id ? 'Ubah Pesanan Pembelian' : 'Tambah Pesanan Pembelian'" :sub="id" />
+    <Mbg4PageHeader :judul="id ? 'Ubah Pesanan Pembelian' : 'Tambah Pesanan Pembelian'" :sub="id" />
     <KeadaanLayar
       v-if="loadError"
       jenis="galat"

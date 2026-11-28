@@ -1,12 +1,12 @@
 <script setup lang="ts">
+import Mbg4Section from '../components/Mbg4Section.vue'
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { z } from 'zod'
-import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import Mbg4PageHeader from '../components/Mbg4PageHeader.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -122,117 +122,111 @@ async function submit() {
 
 <template>
   <section class="mx-auto max-w-3xl space-y-5">
-    <KepalaHalaman judul="Catat Pemakaian Bahan" />
+    <Mbg4PageHeader judul="Catat Pemakaian Bahan" />
     <form class="space-y-5" novalidate @submit.prevent="submit">
-      <Card>
-        <CardHeader><CardTitle>Menu Produksi</CardTitle></CardHeader>
-        <CardContent>
-          <fieldset :disabled="saving" class="grid min-w-0 gap-5 sm:grid-cols-2">
-            <div class="grid gap-2">
-              <Label for="pemakaian-tanggal">Tanggal produksi</Label>
-              <Input
-                id="pemakaian-tanggal"
-                v-model="tanggal"
-                type="date"
-                :min="todayJakarta()"
-                required
-              />
-              <p
-                v-if="tanggal && tanggal < todayJakarta()"
-                class="text-sm text-destructive"
-                role="alert"
-              >
-                Tanggal produksi tidak boleh di masa lalu.
-              </p>
-            </div>
-            <div v-if="isAdmin" class="grid gap-2">
-              <Label for="pemakaian-dapur">Dapur</Label>
-              <NativeSelect
-                id="pemakaian-dapur"
-                v-model="dapurId"
-                :disabled="dapur.pending.value || !!dapur.error.value"
-                required
-              >
-                <option value="">
-                  {{ dapur.pending.value ? 'Memuat dapur…' : 'Pilih dapur' }}
-                </option>
-                <option v-for="item in dapur.data.value" :key="item.id" :value="item.id">
-                  {{ item.nama }}
-                </option>
-              </NativeSelect>
-              <Alert v-if="dapur.error.value" variant="destructive">
-                <AlertDescription>
-                  {{ dapur.error.value.message }}
-                  <Button type="button" size="sm" variant="outline" @click="dapur.retry"
-                    >Coba lagi</Button
-                  >
-                </AlertDescription>
-              </Alert>
-              <p
-                v-else-if="!dapur.pending.value && !dapur.data.value?.length"
-                class="text-sm text-muted-foreground"
-              >
-                Belum ada dapur yang tersedia.
-              </p>
-            </div>
-            <div class="grid gap-2 sm:col-span-2">
-              <Label for="pemakaian-menu">Menu tersedia</Label>
-              <NativeSelect
-                id="pemakaian-menu"
-                v-model="menuId"
-                :disabled="
-                  !canLoadMenu ||
-                  menu.pending.value ||
-                  !!menu.error.value ||
-                  !menu.data.value?.length
-                "
-                required
-              >
-                <option value="">
-                  {{ menu.pending.value && canLoadMenu ? 'Memuat menu…' : 'Pilih menu' }}
-                </option>
-                <option
-                  v-for="item in canLoadMenu && !menu.pending.value && !menu.error.value
-                    ? menu.data.value
-                    : []"
-                  :key="item.menuSiklusId"
-                  :value="item.menuSiklusId"
+      <Mbg4Section judul="Menu Produksi">
+        <fieldset :disabled="saving" class="grid min-w-0 gap-5 sm:grid-cols-2">
+          <div class="grid gap-2">
+            <Label for="pemakaian-tanggal">Tanggal produksi</Label>
+            <Input
+              id="pemakaian-tanggal"
+              v-model="tanggal"
+              type="date"
+              :min="todayJakarta()"
+              required
+            />
+            <p
+              v-if="tanggal && tanggal < todayJakarta()"
+              class="text-sm text-destructive"
+              role="alert"
+            >
+              Tanggal produksi tidak boleh di masa lalu.
+            </p>
+          </div>
+          <div v-if="isAdmin" class="grid gap-2">
+            <Label for="pemakaian-dapur">Dapur</Label>
+            <NativeSelect
+              id="pemakaian-dapur"
+              v-model="dapurId"
+              :disabled="dapur.pending.value || !!dapur.error.value"
+              required
+            >
+              <option value="">
+                {{ dapur.pending.value ? 'Memuat dapur…' : 'Pilih dapur' }}
+              </option>
+              <option v-for="item in dapur.data.value" :key="item.id" :value="item.id">
+                {{ item.nama }}
+              </option>
+            </NativeSelect>
+            <Alert v-if="dapur.error.value" variant="destructive">
+              <AlertDescription>
+                {{ dapur.error.value.message }}
+                <Button type="button" size="sm" variant="outline" @click="dapur.retry"
+                  >Coba lagi</Button
                 >
-                  {{ item.namaMenu }} · {{ item.namaSekolah }} ·
-                  {{ targetFormat.format(item.targetPenerima) }} penerima
-                </option>
-              </NativeSelect>
-              <Alert v-if="canLoadMenu && menu.error.value" variant="destructive">
-                <AlertDescription>
-                  {{ menu.error.value.message }}
-                  <Button type="button" size="sm" variant="outline" @click="menu.retry"
-                    >Coba lagi</Button
-                  >
-                </AlertDescription>
-              </Alert>
-              <p
-                v-else-if="canLoadMenu && !menu.pending.value && !menu.data.value?.length"
-                class="text-sm text-muted-foreground"
-                role="status"
+              </AlertDescription>
+            </Alert>
+            <p
+              v-else-if="!dapur.pending.value && !dapur.data.value?.length"
+              class="text-sm text-muted-foreground"
+            >
+              Belum ada dapur yang tersedia.
+            </p>
+          </div>
+          <div class="grid gap-2 sm:col-span-2">
+            <Label for="pemakaian-menu">Menu tersedia</Label>
+            <NativeSelect
+              id="pemakaian-menu"
+              v-model="menuId"
+              :disabled="
+                !canLoadMenu || menu.pending.value || !!menu.error.value || !menu.data.value?.length
+              "
+              required
+            >
+              <option value="">
+                {{ menu.pending.value && canLoadMenu ? 'Memuat menu…' : 'Pilih menu' }}
+              </option>
+              <option
+                v-for="item in canLoadMenu && !menu.pending.value && !menu.error.value
+                  ? menu.data.value
+                  : []"
+                :key="item.menuSiklusId"
+                :value="item.menuSiklusId"
               >
-                Tidak ada menu DISETUJUI yang tersedia pada tanggal tersebut.
-              </p>
-            </div>
-            <div class="grid gap-2">
-              <Label for="pemakaian-porsi">Jumlah porsi</Label>
-              <Input
-                id="pemakaian-porsi"
-                v-model="porsi"
-                type="number"
-                min="1"
-                step="1"
-                :disabled="!selected"
-                required
-              />
-            </div>
-          </fieldset>
-        </CardContent>
-      </Card>
+                {{ item.namaMenu }} · {{ item.namaSekolah }} ·
+                {{ targetFormat.format(item.targetPenerima) }} penerima
+              </option>
+            </NativeSelect>
+            <Alert v-if="canLoadMenu && menu.error.value" variant="destructive">
+              <AlertDescription>
+                {{ menu.error.value.message }}
+                <Button type="button" size="sm" variant="outline" @click="menu.retry"
+                  >Coba lagi</Button
+                >
+              </AlertDescription>
+            </Alert>
+            <p
+              v-else-if="canLoadMenu && !menu.pending.value && !menu.data.value?.length"
+              class="text-sm text-muted-foreground"
+              role="status"
+            >
+              Tidak ada menu DISETUJUI yang tersedia pada tanggal tersebut.
+            </p>
+          </div>
+          <div class="grid gap-2">
+            <Label for="pemakaian-porsi">Jumlah porsi</Label>
+            <Input
+              id="pemakaian-porsi"
+              v-model="porsi"
+              type="number"
+              min="1"
+              step="1"
+              :disabled="!selected"
+              required
+            />
+          </div>
+        </fieldset>
+      </Mbg4Section>
       <Alert v-if="formError" variant="destructive"
         ><AlertDescription>{{ formError }}</AlertDescription></Alert
       >

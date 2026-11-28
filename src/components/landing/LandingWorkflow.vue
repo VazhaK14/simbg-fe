@@ -29,48 +29,50 @@ const steps = [
 </script>
 
 <template>
-  <section id="alur" aria-labelledby="judul-alur" class="scroll-mt-20 border-b border-border bg-card/45">
-    <div class="mx-auto max-w-300 px-4 py-12 sm:px-6 sm:py-16">
-      <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <div>
-          <p class="font-mono text-xs font-semibold tracking-widest text-primary uppercase">
-            Alur Terintegrasi
-          </p>
-          <h2 id="judul-alur" class="mt-2! text-2xl! font-bold! tracking-[-0.03em]! sm:text-3xl!">
-            Satu rantai kerja dari dapur hingga sekolah
-          </h2>
-        </div>
-        <p class="max-w-[44ch] text-sm leading-relaxed text-muted-foreground">
+  <section
+    id="alur"
+    aria-labelledby="judul-alur"
+    class="scroll-mt-20 bg-primary text-primary-foreground"
+  >
+    <div class="mx-auto max-w-300 px-4 py-16 sm:px-6 sm:py-20 lg:py-24">
+      <div class="grid gap-6 lg:grid-cols-12 lg:gap-x-8">
+        <h2
+          id="judul-alur"
+          class="max-w-[18ch] text-[clamp(2rem,4vw,3.25rem)]! leading-[1.05]! font-bold! tracking-[-0.03em]! wrap-break-word text-primary-foreground lg:col-span-7"
+        >
+          Satu rantai kerja dari dapur hingga sekolah
+        </h2>
+        <p
+          class="max-w-[40ch] self-end text-base leading-relaxed text-primary-foreground/80 lg:col-span-4 lg:col-start-9"
+        >
           Setiap modul terhubung dalam satu siklus berurutan agar data gizi, stok, dan biaya tetap
           selaras.
         </p>
       </div>
 
       <ol
-        class="mt-8 grid gap-px overflow-hidden rounded-2xl border border-border bg-border shadow-2xs sm:grid-cols-2 lg:grid-cols-5"
+        class="mt-14 grid grid-cols-1 border-l border-primary-foreground/30 sm:grid-cols-2 lg:grid-cols-5 lg:border-t lg:border-l-0"
       >
         <li
-          v-for="(step, index) in steps"
+          v-for="step in steps"
           :key="step.code"
-          class="flex flex-col justify-between bg-card p-5 transition-colors duration-200 hover:bg-accent/35 sm:p-6"
-          :class="{ 'sm:col-span-2 lg:col-span-1': index === steps.length - 1 }"
+          class="relative min-w-0 py-6 pl-6 lg:py-0 lg:pt-8 lg:pr-6 lg:pl-0"
         >
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span
-                class="inline-flex size-7 items-center justify-center rounded-md bg-accent font-mono text-xs font-bold text-primary"
-              >
-                {{ step.code }}
-              </span>
-              <span class="h-px flex-1 bg-border/80" aria-hidden="true" />
-            </div>
-            <h3 class="mt-4! text-base! font-semibold! tracking-tight text-foreground">
-              {{ step.title }}
-            </h3>
-            <p class="mt-2! text-sm leading-relaxed text-muted-foreground">
-              {{ step.summary }}
-            </p>
-          </div>
+          <span
+            aria-hidden="true"
+            class="absolute top-8 -left-[5px] size-[9px] rounded-full bg-secondary lg:-top-[5px] lg:left-0"
+          />
+          <span
+            class="block text-5xl leading-none font-bold tracking-[-0.04em] text-secondary tabular-nums"
+          >
+            {{ step.code }}
+          </span>
+          <h3 class="mt-5! text-lg! font-semibold! text-primary-foreground">
+            {{ step.title }}
+          </h3>
+          <p class="mt-2! text-sm leading-relaxed text-primary-foreground/75">
+            {{ step.summary }}
+          </p>
         </li>
       </ol>
     </div>

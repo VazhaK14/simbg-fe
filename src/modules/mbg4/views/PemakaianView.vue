@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { z } from 'zod'
-import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import Mbg4PageHeader from '../components/Mbg4PageHeader.vue'
 import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -73,11 +73,11 @@ const badgeVariants = {
 
 <template>
   <section class="space-y-5">
-    <KepalaHalaman judul="Daftar Pemakaian Bahan">
+    <Mbg4PageHeader judul="Daftar Pemakaian Bahan">
       <Button v-if="canWrite" as-child>
         <RouterLink :to="{ name: 'mbg4-pemakaian-catat' }">Catat Pemakaian</RouterLink>
       </Button>
-    </KepalaHalaman>
+    </Mbg4PageHeader>
     <div class="grid gap-4 sm:max-w-3xl sm:grid-cols-3">
       <div class="grid gap-2">
         <Label for="status-pemakaian">Status pemakaian</Label>
@@ -123,7 +123,7 @@ const badgeVariants = {
       jenis="kosong"
       judul="Tidak ada pemakaian untuk ditampilkan"
     />
-    <div v-else class="rounded-xl border border-border bg-card">
+    <div v-else class="min-w-0">
       <Table>
         <TableCaption class="sr-only">Daftar pemakaian bahan</TableCaption>
         <TableHeader>
@@ -143,7 +143,7 @@ const badgeVariants = {
             <TableCell>{{ item.namaDapur }}</TableCell>
             <TableCell>{{ item.namaMenu }}</TableCell>
             <TableCell>{{ formatDate(item.tanggalProduksi) }}</TableCell>
-            <TableCell>{{ number.format(item.jumlahPorsi) }}</TableCell>
+            <TableCell class="tabular-nums">{{ number.format(item.jumlahPorsi) }}</TableCell>
             <TableCell
               ><Badge :variant="badgeVariants[item.status]">{{ item.status }}</Badge></TableCell
             >

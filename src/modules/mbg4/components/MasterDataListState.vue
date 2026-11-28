@@ -22,7 +22,7 @@ defineEmits<{ retry: [] }>()
       <Button variant="outline" @click="$emit('retry')">Coba lagi</Button>
     </KeadaanLayar>
     <KeadaanLayar v-else-if="!hasRows" jenis="kosong" :judul="emptyMessage" />
-    <div v-if="hasRows" class="rounded-xl border border-border bg-card" :aria-busy="pending">
+    <div v-if="hasRows" class="min-w-0" :aria-busy="pending">
       <slot />
     </div>
   </div>

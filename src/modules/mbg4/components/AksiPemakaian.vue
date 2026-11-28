@@ -163,7 +163,7 @@ async function submit() {
             <TableBody>
               <TableRow v-for="line in pemakaian.detail" :key="line.id">
                 <TableCell>{{ line.namaBahan }}</TableCell>
-                <TableCell
+                <TableCell class="tabular-nums"
                   >{{ formatJumlahStok.format(line.jumlahKebutuhan) }}
                   {{ line.satuan.toLowerCase() }}</TableCell
                 >
@@ -206,9 +206,13 @@ async function submit() {
           <TableBody>
             <TableRow v-for="line in kekurangan" :key="line.id">
               <TableCell>{{ line.namaBahan }} ({{ line.satuan.toLowerCase() }})</TableCell>
-              <TableCell>{{ formatJumlahStok.format(line.dibutuhkan) }}</TableCell>
-              <TableCell>{{ formatJumlahStok.format(line.stokLayak) }}</TableCell>
-              <TableCell>{{ formatJumlahStok.format(line.kurang) }}</TableCell>
+              <TableCell class="tabular-nums">{{
+                formatJumlahStok.format(line.dibutuhkan)
+              }}</TableCell>
+              <TableCell class="tabular-nums">{{
+                formatJumlahStok.format(line.stokLayak)
+              }}</TableCell>
+              <TableCell class="tabular-nums">{{ formatJumlahStok.format(line.kurang) }}</TableCell>
             </TableRow>
           </TableBody>
         </Table>

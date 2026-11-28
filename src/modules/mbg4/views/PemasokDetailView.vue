@@ -2,12 +2,12 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { ArrowLeft, Pencil, Power } from '@lucide/vue'
 import { toast } from 'vue-sonner'
-import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import Mbg4PageHeader from '../components/Mbg4PageHeader.vue'
+import Mbg4Section from '../components/Mbg4Section.vue'
 import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Dialog,
   DialogContent,
@@ -92,9 +92,9 @@ async function deactivate() {
 </script>
 
 <template>
-  <section class="space-y-5">
+  <section class="space-y-8">
     <template v-if="detail">
-      <KepalaHalaman :judul="detail.pemasok.nama" :sub="detail.pemasok.id">
+      <Mbg4PageHeader :judul="detail.pemasok.nama" :sub="detail.pemasok.id">
         <template #tambahan>
           <Badge
             class="mt-2"
@@ -148,7 +148,7 @@ async function deactivate() {
             </DialogContent>
           </Dialog>
         </template>
-      </KepalaHalaman>
+      </Mbg4PageHeader>
 
       <Alert v-if="error" variant="destructive" role="alert">
         <AlertTitle>{{ error.title }}</AlertTitle>
@@ -158,67 +158,61 @@ async function deactivate() {
         </AlertDescription>
       </Alert>
       <div class="grid min-w-0 gap-5 xl:grid-cols-[20rem_minmax(0,1fr)] xl:items-start">
-        <Card>
-          <CardHeader><CardTitle>Informasi Pemasok</CardTitle></CardHeader>
-          <CardContent>
-            <dl class="grid gap-4 break-words sm:grid-cols-2 xl:grid-cols-1">
-              <div>
-                <dt class="text-sm text-muted-foreground">Nama</dt>
-                <dd class="font-medium">{{ detail.pemasok.nama }}</dd>
-              </div>
-              <div>
-                <dt class="text-sm text-muted-foreground">Telepon</dt>
-                <dd>{{ detail.pemasok.telepon }}</dd>
-              </div>
-              <div>
-                <dt class="text-sm text-muted-foreground">Alamat</dt>
-                <dd>{{ detail.pemasok.alamat }}</dd>
-              </div>
-              <div>
-                <dt class="text-sm text-muted-foreground">Email</dt>
-                <dd>{{ detail.pemasok.email || 'Tidak tersedia' }}</dd>
-              </div>
-            </dl>
-          </CardContent>
-        </Card>
-        <Card class="min-w-0">
-          <CardHeader><CardTitle>Histori Pesanan Pembelian</CardTitle></CardHeader>
-          <CardContent class="px-0">
-            <Table>
-              <TableCaption class="sr-only">Histori pesanan pembelian</TableCaption>
-              <TableHeader>
-                <TableRow>
-                  <TableHead v-for="column in orderColumns" :key="column" scope="col">
-                    {{ column }}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow v-if="detail.historiPesanan.length === 0">
-                  <TableCell
-                    :colspan="orderColumns.length"
-                    class="py-8 text-center text-muted-foreground"
-                  >
-                    Belum ada histori pesanan.
-                  </TableCell>
-                </TableRow>
-                <TableRow v-for="pesanan in detail.historiPesanan" :key="pesanan.id">
-                  <TableCell class="font-mono">{{ pesanan.id }}</TableCell>
-                  <TableCell>{{ pesanan.dapur.nama }}</TableCell>
-                  <TableCell>{{ formatDate(pesanan.tanggalPesan) }}</TableCell>
-                  <TableCell class="tabular-nums">{{
-                    rupiah.format(pesanan.totalPesanan)
-                  }}</TableCell>
-                  <TableCell
-                    ><Badge variant="outline">{{
-                      pesanan.status.replaceAll('_', ' ')
-                    }}</Badge></TableCell
-                  >
-                </TableRow>
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+        <Mbg4Section judul="Informasi Pemasok">
+          <dl class="grid gap-4 break-words sm:grid-cols-2 xl:grid-cols-1">
+            <div>
+              <dt class="text-sm text-muted-foreground">Nama</dt>
+              <dd class="font-medium">{{ detail.pemasok.nama }}</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-muted-foreground">Telepon</dt>
+              <dd>{{ detail.pemasok.telepon }}</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-muted-foreground">Alamat</dt>
+              <dd>{{ detail.pemasok.alamat }}</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-muted-foreground">Email</dt>
+              <dd>{{ detail.pemasok.email || 'Tidak tersedia' }}</dd>
+            </div>
+          </dl>
+        </Mbg4Section>
+        <Mbg4Section judul="Histori Pesanan Pembelian">
+          <Table>
+            <TableCaption class="sr-only">Histori pesanan pembelian</TableCaption>
+            <TableHeader>
+              <TableRow>
+                <TableHead v-for="column in orderColumns" :key="column" scope="col">
+                  {{ column }}
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-if="detail.historiPesanan.length === 0">
+                <TableCell
+                  :colspan="orderColumns.length"
+                  class="py-8 text-center text-muted-foreground"
+                >
+                  Belum ada histori pesanan.
+                </TableCell>
+              </TableRow>
+              <TableRow v-for="pesanan in detail.historiPesanan" :key="pesanan.id">
+                <TableCell class="font-mono">{{ pesanan.id }}</TableCell>
+                <TableCell>{{ pesanan.dapur.nama }}</TableCell>
+                <TableCell>{{ formatDate(pesanan.tanggalPesan) }}</TableCell>
+                <TableCell class="tabular-nums">{{
+                  rupiah.format(pesanan.totalPesanan)
+                }}</TableCell>
+                <TableCell
+                  ><Badge variant="outline">{{
+                    pesanan.status.replaceAll('_', ' ')
+                  }}</Badge></TableCell
+                >
+              </TableRow>
+            </TableBody>
+          </Table>
+        </Mbg4Section>
       </div>
     </template>
     <KeadaanLayar v-else-if="pending" jenis="memuat" />

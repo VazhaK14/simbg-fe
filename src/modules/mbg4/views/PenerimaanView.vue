@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue'
 import { PackageCheck } from '@lucide/vue'
-import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import Mbg4PageHeader from '../components/Mbg4PageHeader.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -72,14 +72,16 @@ function resetFilter() {
 
 <template>
   <section class="space-y-5">
-    <KepalaHalaman judul="Daftar Penerimaan Barang">
+    <Mbg4PageHeader judul="Daftar Penerimaan Barang">
       <Button v-if="canRecord" as-child>
         <RouterLink :to="{ name: 'mbg4-penerimaan-catat' }">
           <PackageCheck aria-hidden="true" /> Terima Barang
         </RouterLink>
       </Button>
-    </KepalaHalaman>
-    <div class="space-y-3 rounded-xl border bg-card p-4">
+    </Mbg4PageHeader>
+    <div
+      class="space-y-3 rounded-lg bg-muted/70 p-4 [&_input]:bg-background [&_select]:bg-background [&_textarea]:bg-background"
+    >
       <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <div class="grid gap-2">
           <Label for="filter-penerimaan-pemasok">Pemasok</Label>

@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft } from '@lucide/vue'
 import { toast } from 'vue-sonner'
-import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import Mbg4PageHeader from '../components/Mbg4PageHeader.vue'
 import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -77,11 +77,11 @@ async function save(payload: CatatPenerimaanPayload) {
 
 <template>
   <section class="space-y-5">
-    <KepalaHalaman
+    <Mbg4PageHeader
       :judul="pesananId ? 'Catat Penerimaan Barang' : 'Pilih Pesanan untuk Diterima'"
       :sub="
         detail
-          ? `${detail.pesanan.id} · ${detail.pesanan.pemasok.nama} · ${detail.pesanan.dapur.nama}`
+          ? `${detail.pesanan.id}, ${detail.pesanan.pemasok.nama}, ${detail.pesanan.dapur.nama}`
           : undefined
       "
     >
@@ -93,7 +93,7 @@ async function save(payload: CatatPenerimaanPayload) {
           {{ pesananId ? 'Pilih Pesanan Lain' : 'Kembali ke Daftar' }}
         </RouterLink>
       </Button>
-    </KepalaHalaman>
+    </Mbg4PageHeader>
     <MasterDataListState
       v-if="!pesananId"
       :pending="options.pending.value"

@@ -5,8 +5,6 @@ export const itemSchema = z.object({
   nama: z.string(),
 })
 
-export const daftarSchema = itemSchema.array()
-
 const metric = z
   .number()
   .int()

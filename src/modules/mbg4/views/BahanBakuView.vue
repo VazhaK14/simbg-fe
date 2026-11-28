@@ -99,7 +99,7 @@ function applyUpdate(bahan: BahanBaku) {
       @sync-state="syncing = $event"
     />
     <div
-      class="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-[minmax(0,15rem)_minmax(0,12rem)]"
+      class="grid gap-4 rounded-lg bg-muted/70 p-4 [&_input]:bg-background [&_select]:bg-background [&_textarea]:bg-background sm:grid-cols-[minmax(0,15rem)_minmax(0,12rem)]"
     >
       <div class="grid gap-2">
         <Label for="kategori-bahan">Kategori</Label>
@@ -129,7 +129,7 @@ function applyUpdate(bahan: BahanBaku) {
     <p
       v-if="savedMessage"
       role="status"
-      class="rounded-lg border border-border bg-accent px-4 py-3 text-sm text-foreground"
+      class="rounded-lg bg-accent px-4 py-3 text-sm text-foreground"
     >
       {{ savedMessage }}
     </p>

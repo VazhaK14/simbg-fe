@@ -1,12 +1,12 @@
 <script setup lang="ts">
+import Mbg4Section from '../components/Mbg4Section.vue'
 import { onScopeDispose, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
-import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import Mbg4PageHeader from '../components/Mbg4PageHeader.vue'
 import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -79,7 +79,7 @@ async function submit() {
 
 <template>
   <section class="mx-auto max-w-3xl space-y-5">
-    <KepalaHalaman judul="Keluarkan Stok Kedaluwarsa" :sub="id" />
+    <Mbg4PageHeader judul="Keluarkan Stok Kedaluwarsa" :sub="id" />
     <KeadaanLayar v-if="pending && !data" jenis="memuat" />
     <KeadaanLayar v-if="error" jenis="galat" :judul="error.title" :pesan="error.message">
       <Button type="button" variant="outline" @click="retry">Coba lagi</Button>
@@ -88,11 +88,8 @@ async function submit() {
       <Alert v-if="formError" variant="destructive"
         ><AlertDescription>{{ formError }}</AlertDescription></Alert
       >
-      <Card>
-        <CardHeader
-          ><CardTitle>{{ data.bahanBaku.nama }}</CardTitle></CardHeader
-        >
-        <CardContent class="space-y-5">
+      <Mbg4Section :judul="data.bahanBaku.nama">
+        <div class="space-y-5">
           <dl class="grid gap-4 text-sm sm:grid-cols-3">
             <div>
               <dt class="text-muted-foreground">Kode batch</dt>
@@ -139,8 +136,8 @@ async function submit() {
               <Textarea id="expiry-keterangan" v-model="keterangan" maxlength="255" rows="3" />
             </div>
           </fieldset>
-        </CardContent>
-      </Card>
+        </div>
+      </Mbg4Section>
       <div class="flex justify-end">
         <Button
           type="submit"

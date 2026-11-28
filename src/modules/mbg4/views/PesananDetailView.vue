@@ -3,11 +3,11 @@ import { computed, nextTick, onScopeDispose, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ArrowLeft, PackageCheck, Pencil } from '@lucide/vue'
 import { toast } from 'vue-sonner'
-import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import Mbg4PageHeader from '../components/Mbg4PageHeader.vue'
+import Mbg4Section from '../components/Mbg4Section.vue'
 import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Dialog,
   DialogContent,
@@ -154,8 +154,8 @@ async function finalize() {
 </script>
 
 <template>
-  <section class="space-y-5">
-    <KepalaHalaman judul="Detail Pesanan Pembelian" :sub="id">
+  <section class="space-y-8">
+    <Mbg4PageHeader judul="Detail Pesanan Pembelian" :sub="id">
       <template #tambahan>
         <StatusPesananBadge v-if="detail" class="mt-2" :status="detail.pesanan.status" />
       </template>
@@ -185,7 +185,7 @@ async function finalize() {
         @click="openDialog('close', $event)"
         >Tutup Pesanan</Button
       >
-    </KepalaHalaman>
+    </Mbg4PageHeader>
 
     <KeadaanLayar v-if="pending && !detail" jenis="memuat" />
     <KeadaanLayar v-if="error" jenis="galat" :judul="error.title" :pesan="error.message">
@@ -197,110 +197,103 @@ async function finalize() {
     </Alert>
 
     <template v-if="detail">
-      <Card>
-        <CardHeader><CardTitle>Informasi Pesanan</CardTitle></CardHeader>
-        <CardContent>
-          <dl class="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
-            <div>
-              <dt class="text-muted-foreground">Dapur</dt>
-              <dd class="font-medium">{{ detail.pesanan.dapur.nama }}</dd>
-            </div>
-            <div>
-              <dt class="text-muted-foreground">Pemasok</dt>
-              <dd class="font-medium">{{ detail.pesanan.pemasok.nama }}</dd>
-            </div>
-            <div>
-              <dt class="text-muted-foreground">Tanggal pesanan</dt>
-              <dd>{{ formatDate(detail.pesanan.tanggalPesan) }}</dd>
-            </div>
-            <div>
-              <dt class="text-muted-foreground">Estimasi tiba</dt>
-              <dd>{{ formatDate(detail.pesanan.estimasiTiba) }}</dd>
-            </div>
-            <div>
-              <dt class="text-muted-foreground">Total pesanan</dt>
-              <dd class="font-semibold tabular-nums">
-                {{ rupiahPesanan.format(detail.pesanan.totalPesanan) }}
-              </dd>
-            </div>
-            <div>
-              <dt class="text-muted-foreground">Catatan</dt>
-              <dd class="whitespace-pre-wrap wrap-anywhere">{{ detail.pesanan.catatan || '—' }}</dd>
-            </div>
-          </dl>
-        </CardContent>
-      </Card>
+      <Mbg4Section judul="Informasi Pesanan">
+        <dl class="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+          <div>
+            <dt class="text-muted-foreground">Dapur</dt>
+            <dd class="font-medium">{{ detail.pesanan.dapur.nama }}</dd>
+          </div>
+          <div>
+            <dt class="text-muted-foreground">Pemasok</dt>
+            <dd class="font-medium">{{ detail.pesanan.pemasok.nama }}</dd>
+          </div>
+          <div>
+            <dt class="text-muted-foreground">Tanggal pesanan</dt>
+            <dd>{{ formatDate(detail.pesanan.tanggalPesan) }}</dd>
+          </div>
+          <div>
+            <dt class="text-muted-foreground">Estimasi tiba</dt>
+            <dd>{{ formatDate(detail.pesanan.estimasiTiba) }}</dd>
+          </div>
+          <div>
+            <dt class="text-muted-foreground">Total pesanan</dt>
+            <dd class="font-semibold tabular-nums">
+              {{ rupiahPesanan.format(detail.pesanan.totalPesanan) }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-muted-foreground">Catatan</dt>
+            <dd class="whitespace-pre-wrap wrap-anywhere">{{ detail.pesanan.catatan || '—' }}</dd>
+          </div>
+        </dl>
+      </Mbg4Section>
 
-      <Card>
-        <CardHeader><CardTitle>Detail Bahan</CardTitle></CardHeader>
-        <CardContent>
-          <Table>
-            <TableCaption class="sr-only">Detail bahan pesanan</TableCaption>
-            <TableHeader>
-              <TableRow
-                ><TableHead v-for="col in lineColumns" :key="col" scope="col">{{
-                  col
-                }}</TableHead></TableRow
+      <Mbg4Section judul="Detail Bahan">
+        <Table>
+          <TableCaption class="sr-only">Detail bahan pesanan</TableCaption>
+          <TableHeader>
+            <TableRow
+              ><TableHead v-for="col in lineColumns" :key="col" scope="col">{{
+                col
+              }}</TableHead></TableRow
+            >
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="line in detail.detailPesanan" :key="line.id">
+              <TableCell>{{ line.bahanBaku.nama }}</TableCell>
+              <TableCell class="tabular-nums"
+                >{{ jumlahPesanan.format(line.jumlahDipesan) }}
+                {{ line.bahanBaku.satuan.toLowerCase() }}</TableCell
               >
-            </TableHeader>
-            <TableBody>
-              <TableRow v-for="line in detail.detailPesanan" :key="line.id">
-                <TableCell>{{ line.bahanBaku.nama }}</TableCell>
-                <TableCell
-                  >{{ jumlahPesanan.format(line.jumlahDipesan) }}
-                  {{ line.bahanBaku.satuan.toLowerCase() }}</TableCell
-                >
-                <TableCell>{{ rupiahPesanan.format(line.hargaSatuan) }}</TableCell>
-                <TableCell>{{ rupiahPesanan.format(line.subtotal) }}</TableCell>
-                <TableCell
-                  >{{ jumlahPesanan.format(line.jumlahDiterima) }}
-                  {{ line.bahanBaku.satuan.toLowerCase() }}</TableCell
-                >
-                <TableCell
-                  >{{ jumlahPesanan.format(line.sisaJumlah) }}
-                  {{ line.bahanBaku.satuan.toLowerCase() }}</TableCell
-                >
-              </TableRow>
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+              <TableCell class="tabular-nums">{{
+                rupiahPesanan.format(line.hargaSatuan)
+              }}</TableCell>
+              <TableCell class="tabular-nums">{{ rupiahPesanan.format(line.subtotal) }}</TableCell>
+              <TableCell class="tabular-nums"
+                >{{ jumlahPesanan.format(line.jumlahDiterima) }}
+                {{ line.bahanBaku.satuan.toLowerCase() }}</TableCell
+              >
+              <TableCell class="tabular-nums"
+                >{{ jumlahPesanan.format(line.sisaJumlah) }}
+                {{ line.bahanBaku.satuan.toLowerCase() }}</TableCell
+              >
+            </TableRow>
+          </TableBody>
+        </Table>
+      </Mbg4Section>
 
-      <Card>
-        <CardHeader><CardTitle>Penerimaan Barang</CardTitle></CardHeader>
-        <CardContent>
-          <p v-if="!detail.penerimaan.length" class="text-sm text-muted-foreground">
-            Belum ada penerimaan barang.
-          </p>
-          <Table v-else>
-            <TableCaption class="sr-only">Penerimaan barang pesanan</TableCaption>
-            <TableHeader>
-              <TableRow
-                ><TableHead v-for="col in receiptColumns" :key="col" scope="col">{{
-                  col
-                }}</TableHead></TableRow
-              >
-            </TableHeader>
-            <TableBody>
-              <TableRow v-for="item in detail.penerimaan" :key="item.id">
-                <TableCell class="font-mono">{{ item.id }}</TableCell>
-                <TableCell>{{ formatDateTime(item.tanggalTerima) }}</TableCell>
-                <TableCell>{{ item.nomorDokumen || '—' }}</TableCell>
-                <TableCell>{{ item.jumlahJenisDiterima }}</TableCell>
-                <TableCell>
-                  <Button as-child size="sm" variant="outline">
-                    <RouterLink
-                      :to="{ name: 'mbg4-penerimaan-detail', params: { id: item.id } }"
-                      :aria-label="`Detail penerimaan ${item.id}`"
-                      >Detail</RouterLink
-                    >
-                  </Button>
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+      <Mbg4Section judul="Penerimaan Barang">
+        <p v-if="!detail.penerimaan.length" class="text-sm text-muted-foreground">
+          Belum ada penerimaan barang.
+        </p>
+        <Table v-else>
+          <TableCaption class="sr-only">Penerimaan barang pesanan</TableCaption>
+          <TableHeader>
+            <TableRow
+              ><TableHead v-for="col in receiptColumns" :key="col" scope="col">{{
+                col
+              }}</TableHead></TableRow
+            >
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="item in detail.penerimaan" :key="item.id">
+              <TableCell class="font-mono">{{ item.id }}</TableCell>
+              <TableCell>{{ formatDateTime(item.tanggalTerima) }}</TableCell>
+              <TableCell>{{ item.nomorDokumen || '—' }}</TableCell>
+              <TableCell>{{ item.jumlahJenisDiterima }}</TableCell>
+              <TableCell>
+                <Button as-child size="sm" variant="outline">
+                  <RouterLink
+                    :to="{ name: 'mbg4-penerimaan-detail', params: { id: item.id } }"
+                    :aria-label="`Detail penerimaan ${item.id}`"
+                    >Detail</RouterLink
+                  >
+                </Button>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </Mbg4Section>
     </template>
 
     <Dialog

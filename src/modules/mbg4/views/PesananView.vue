@@ -4,7 +4,7 @@ import { watchDebounced } from '@vueuse/core'
 import { useRoute, useRouter } from 'vue-router'
 import { Plus } from '@lucide/vue'
 import { z } from 'zod'
-import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import Mbg4PageHeader from '../components/Mbg4PageHeader.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -106,14 +106,16 @@ const columns = [
 
 <template>
   <section class="space-y-5">
-    <KepalaHalaman judul="Daftar Pesanan Pembelian">
+    <Mbg4PageHeader judul="Daftar Pesanan Pembelian">
       <Button v-if="canCreate" as-child>
         <RouterLink :to="{ name: 'mbg4-pesanan-tambah' }">
           <Plus aria-hidden="true" /> Tambah Pesanan Baru
         </RouterLink>
       </Button>
-    </KepalaHalaman>
-    <div class="space-y-4 rounded-xl border border-border bg-card p-4">
+    </Mbg4PageHeader>
+    <div
+      class="space-y-4 rounded-lg bg-muted/70 p-4 [&_input]:bg-background [&_select]:bg-background [&_textarea]:bg-background"
+    >
       <form class="grid gap-2" role="search" @submit.prevent="updateFilter('search', search)">
         <Label for="pesanan-search">Cari pesanan</Label>
         <Input

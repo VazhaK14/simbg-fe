@@ -52,7 +52,7 @@ const columns = [
       jenis="kosong"
       judul="Belum ada batch untuk ditampilkan"
     />
-    <div v-else class="rounded-xl border border-border bg-card">
+    <div v-else class="min-w-0">
       <Table>
         <TableCaption class="sr-only">Prioritas masa simpan batch</TableCaption>
         <TableHeader>
@@ -68,8 +68,8 @@ const columns = [
             <TableCell>{{ batch.kodeBatch }}</TableCell>
             <TableCell>{{ formatDateTime(batch.tanggalMasuk) }}</TableCell>
             <TableCell>{{ formatDate(batch.tanggalKedaluwarsa) }}</TableCell>
-            <TableCell>{{ number.format(batch.sisaHari) }}</TableCell>
-            <TableCell>{{ number.format(batch.stokTersedia) }}</TableCell>
+            <TableCell class="tabular-nums">{{ number.format(batch.sisaHari) }}</TableCell>
+            <TableCell class="tabular-nums">{{ number.format(batch.stokTersedia) }}</TableCell>
             <TableCell><StatusStokBadge :status="batch.statusMasaSimpan" /></TableCell>
             <TableCell v-if="canWrite">
               <Button v-if="dapatKeluarkanStok(batch)" as-child size="sm" variant="outline">

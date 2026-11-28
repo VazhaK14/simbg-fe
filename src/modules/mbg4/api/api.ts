@@ -3,9 +3,7 @@ import { env } from '@/lib/env'
 import { ApiError } from '@/lib/errorHandler'
 import { buatHttp } from '@/shared/api/http'
 import { currentToken, expireSession } from '@/shared/auth/session'
-import { MODULE_API_PATH } from '../const'
 import {
-  daftarSchema,
   daftarDapurSchema,
   daftarBahanBakuSchema,
   daftarPemasokSchema,
@@ -54,10 +52,6 @@ async function mbg4Request<T extends z.ZodType>(options: Parameters<typeof reque
     if (error instanceof ApiError && error.status === 401) expireSession(token)
     throw error
   }
-}
-
-export function fetchList(signal?: AbortSignal) {
-  return mbg4Request({ path: MODULE_API_PATH, schema: daftarSchema, signal })
 }
 
 export function fetchHomeSummary(signal: AbortSignal) {

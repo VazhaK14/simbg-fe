@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { refDebounced } from '@vueuse/core'
 import { ArrowRight, Plus, Search, X } from '@lucide/vue'
-import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import Mbg4PageHeader from '../components/Mbg4PageHeader.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -47,15 +47,17 @@ function resetFilters() {
 
 <template>
   <section class="space-y-5">
-    <KepalaHalaman judul="Daftar Pemasok">
+    <Mbg4PageHeader judul="Daftar Pemasok">
       <Button v-if="canAdd" as-child>
         <RouterLink :to="{ name: 'mbg4-pemasok-tambah' }">
           <Plus aria-hidden="true" /> Tambah Pemasok Baru
         </RouterLink>
       </Button>
-    </KepalaHalaman>
+    </Mbg4PageHeader>
 
-    <div class="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:items-center">
+    <div
+      class="flex flex-col gap-3 rounded-lg bg-muted/70 p-4 [&_input]:bg-background [&_select]:bg-background [&_textarea]:bg-background sm:flex-row sm:items-center"
+    >
       <div class="relative min-w-0 flex-1">
         <Search
           class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"

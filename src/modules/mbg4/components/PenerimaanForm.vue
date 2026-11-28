@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import Mbg4Section from './Mbg4Section.vue'
 import { computed, reactive, ref } from 'vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -51,9 +51,8 @@ function submit() {
       <AlertDescription>{{ serverError }}</AlertDescription>
     </Alert>
     <fieldset :disabled="saving" class="min-w-0 space-y-5">
-      <Card>
-        <CardHeader><CardTitle>Informasi Penerimaan</CardTitle></CardHeader>
-        <CardContent class="grid gap-4 sm:grid-cols-2">
+      <Mbg4Section judul="Informasi Penerimaan">
+        <div class="grid gap-4 sm:grid-cols-2">
           <div class="grid gap-2">
             <Label for="tanggal-penerimaan">Tanggal penerimaan</Label>
             <Input
@@ -87,12 +86,11 @@ function submit() {
             <Label for="catatan-penerimaan">Catatan</Label>
             <Textarea id="catatan-penerimaan" v-model="isian.catatan" maxlength="255" />
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </Mbg4Section>
 
-      <Card>
-        <CardHeader><CardTitle>Bahan yang Diterima</CardTitle></CardHeader>
-        <CardContent class="space-y-4">
+      <Mbg4Section judul="Bahan yang Diterima">
+        <div class="space-y-4">
           <p
             v-if="attempted && validation.detailError"
             class="text-sm text-destructive"
@@ -103,7 +101,7 @@ function submit() {
           <template v-for="(nilai, index) in isian.detail" :key="detail.detailPesanan[index]?.id">
             <fieldset
               v-if="detail.detailPesanan[index]"
-              class="min-w-0 space-y-4 rounded-lg border p-4"
+              class="min-w-0 space-y-4 rounded-lg bg-muted/60 p-4 [&_input]:bg-background [&_select]:bg-background [&_textarea]:bg-background"
             >
               <legend class="px-1 font-semibold">
                 {{ detail.detailPesanan[index].bahanBaku.nama }}
@@ -237,8 +235,8 @@ function submit() {
               </div>
             </fieldset>
           </template>
-        </CardContent>
-      </Card>
+        </div>
+      </Mbg4Section>
     </fieldset>
     <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
       <Button type="button" variant="outline" :disabled="saving" @click="emit('cancel')"

@@ -70,7 +70,7 @@ async function submit() {
     >
       <DialogHeader>
         <DialogTitle>Ubah Stok Minimum</DialogTitle>
-        <DialogDescription>{{ bahan.nama }} · {{ bahan.id }}</DialogDescription>
+        <DialogDescription>{{ bahan.nama }} ({{ bahan.id }})</DialogDescription>
       </DialogHeader>
       <form class="grid gap-4" novalidate @submit.prevent="submit">
         <Alert v-if="requestError" variant="destructive">

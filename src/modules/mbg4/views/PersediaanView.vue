@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
+import Mbg4PageHeader from '../components/Mbg4PageHeader.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -71,16 +71,16 @@ const columns = [
 
 <template>
   <section class="space-y-5">
-    <KepalaHalaman judul="Daftar Persediaan">
+    <Mbg4PageHeader judul="Daftar Persediaan">
       <Button v-if="stockWriteRoles.includes(role)" as-child>
         <RouterLink :to="{ name: 'mbg4-mutasi-penyesuaian' }">Penyesuaian Stok</RouterLink>
       </Button>
       <Button v-if="mbg4Features.masaSimpan.roles.includes(role)" as-child variant="outline">
         <RouterLink :to="{ name: 'mbg4-masaSimpan' }">Prioritas Masa Simpan</RouterLink>
       </Button>
-    </KepalaHalaman>
+    </Mbg4PageHeader>
     <div
-      class="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-3"
+      class="grid gap-4 rounded-lg bg-muted/70 p-4 [&_input]:bg-background [&_select]:bg-background [&_textarea]:bg-background sm:grid-cols-2 lg:grid-cols-3"
     >
       <div v-if="canFilterDapur" class="grid gap-2">
         <Label for="stok-dapur">Dapur</Label>

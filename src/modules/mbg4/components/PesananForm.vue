@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import Mbg4Section from './Mbg4Section.vue'
 import { computed, reactive, ref } from 'vue'
 import { Plus, Trash2 } from '@lucide/vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -140,9 +140,8 @@ function submit() {
     </Alert>
 
     <fieldset :disabled="pending" class="min-w-0 space-y-5">
-      <Card>
-        <CardHeader><CardTitle>Informasi Pesanan</CardTitle></CardHeader>
-        <CardContent class="grid gap-4 sm:grid-cols-2">
+      <Mbg4Section judul="Informasi Pesanan">
+        <div class="grid gap-4 sm:grid-cols-2">
           <div class="grid gap-2">
             <Label for="order-dapur">Dapur</Label>
             <Input
@@ -202,16 +201,15 @@ function submit() {
             <Label for="order-catatan">Catatan</Label>
             <Textarea id="order-catatan" v-model="draft.catatan" maxlength="255" rows="3" />
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </Mbg4Section>
 
-      <Card>
-        <CardHeader><CardTitle>Detail Bahan</CardTitle></CardHeader>
-        <CardContent class="space-y-4">
+      <Mbg4Section judul="Detail Bahan">
+        <div class="space-y-4">
           <fieldset
             v-for="(line, index) in rows"
             :key="line.key"
-            class="min-w-0 rounded-lg border border-border px-4 pb-4"
+            class="min-w-0 rounded-lg bg-muted/60 px-4 pt-1 pb-4 [&_input]:bg-background [&_select]:bg-background [&_textarea]:bg-background"
           >
             <legend class="px-2 text-sm font-semibold">Bahan {{ index + 1 }}</legend>
             <div
@@ -293,8 +291,8 @@ function submit() {
               Number.isSafeInteger(total) ? rupiahPesanan.format(total) : '—'
             }}</output>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </Mbg4Section>
     </fieldset>
 
     <div class="flex flex-wrap justify-end gap-2">
