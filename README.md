@@ -14,6 +14,7 @@ Dibuat untuk Tugas Individu APAP (CSIM603026), Fasilkom UI, NPM 2406496422. Back
 - [Route dan Fitur](#route-dan-fitur)
 - [Integrasi API](#integrasi-api)
 - [Endpoint MBG2](#endpoint-mbg2)
+- [Anggaran (SIMBG5)](#anggaran-simbg5)
 - [Alur Status Penerima](#alur-status-penerima)
 - [Catatan Implementasi](#catatan-implementasi)
 - [Membuat Modul](#membuat-modul)
@@ -255,6 +256,20 @@ Modul MBG2 memanggil API melalui fungsi di `src/modules/mbg2/api/`. Klien bersam
 | GET    | `/wilayah/villages/{code}`            | Daftar desa/kelurahan           |
 
 Untuk endpoint, payload, dan aturan bisnis terbaru, lihat dokumentasi backend terkait. Kartu penerima dibuat di browser sebagai PDF. Status penerima dan operasi yang memengaruhi data mengikuti aturan backend.
+
+## Anggaran (SIMBG5)
+
+| Halaman | Route | Role |
+| --- | --- | --- |
+| Beranda dan daftar sekolah | `/mbg5`, `/mbg5/sekolah` | ADMIN, KOORDINATOR_BGN, KEPALA_SPPG |
+| Daftar, tambah, dan detail anggaran | `/mbg5/anggaran`, `/mbg5/anggaran/tambah`, `/mbg5/anggaran/:anggaranId` | ADMIN, KOORDINATOR_BGN |
+| Daftar, tambah, detail, dan ubah komponen | `/mbg5/anggaran/:anggaranId/komponen` dengan halaman `tambah`, `:komponenId`, dan `:komponenId/ubah` | ADMIN, KOORDINATOR_BGN |
+
+Beranda menampilkan nilai dari `GET /home`, termasuk jumlah dan nominal invoice sesuai scope pengguna yang diterapkan backend. Daftar dan pilihan sekolah memakai `GET /sekolah` SIMBG5. Detail anggaran dan daftar komponen mengambil pagu, alokasi, dan sisa dana dari backend. Buka **Lihat Komponen** dari detail anggaran untuk melihat dan mengubah komponen di bawah anggaran tersebut.
+
+Form komponen mengambil katalog dari `GET /api/bahan` SIMBG4 memakai JWT Profile. Tambah komponen hanya menawarkan bahan aktif. Saat mengubah komponen, pengguna dapat mempertahankan bahan lama yang sudah nonaktif. SIMBG5 mengambil nama komponen dari katalog dan memvalidasi pagu, dana terpakai, serta tarif maksimum saat menyimpan. Pesan penolakan tampil di form.
+
+Untuk menjalankan paket secara lokal, arahkan `VITE_MBG5_API_URL` ke SIMBG5 tanpa akhiran `/api`, `VITE_MBG4_API_URL` ke SIMBG4 dengan akhiran `/api`, dan `VITE_PROFILE_API_URL` ke Profile. SIMBG5 juga memerlukan akses ke SIMBG2 untuk membaca sekolah.
 
 ## Alur Status Penerima
 
