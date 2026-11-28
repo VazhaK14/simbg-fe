@@ -6,6 +6,7 @@ defineProps<{
   pending: boolean
   error?: { title: string; message: string }
   hasRows: boolean
+  jumlah?: number
   emptyMessage: string
 }>()
 
@@ -22,8 +23,11 @@ defineEmits<{ retry: [] }>()
       <Button variant="outline" @click="$emit('retry')">Coba lagi</Button>
     </KeadaanLayar>
     <KeadaanLayar v-else-if="!hasRows" jenis="kosong" :judul="emptyMessage" />
-    <div v-if="hasRows" class="min-w-0" :aria-busy="pending">
+    <div v-if="hasRows" class="min-w-0 space-y-2" :aria-busy="pending">
       <slot />
+      <p v-if="jumlah !== undefined" class="px-1 text-xs text-muted-foreground tabular-nums">
+        Menampilkan {{ jumlah }} data
+      </p>
     </div>
   </div>
 </template>

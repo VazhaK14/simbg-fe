@@ -66,7 +66,7 @@ function bangun() {
     columns: [...kolomNomor, ...kolomData],
     order: [[props.urutKolom + geser, props.urutArah]],
     pageLength: 10,
-    createdRow: (row: Node, data: object | any[]) => {
+    createdRow: (row: Node, data: unknown) => {
       const kelas = props.kelasBaris?.(data as T)
       if (kelas) (row as HTMLElement).classList.add(...kelas.split(/\s+/).filter(Boolean))
     },

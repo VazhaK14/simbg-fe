@@ -57,7 +57,13 @@ const columns = [
         <TableCaption class="sr-only">Prioritas masa simpan batch</TableCaption>
         <TableHeader>
           <TableRow>
-            <TableHead v-for="column in columns" :key="column" scope="col">{{ column }}</TableHead>
+            <TableHead
+              v-for="column in columns"
+              :key="column"
+              scope="col"
+              :class="{ 'text-right': ['Sisa hari', 'Stok'].includes(column) }"
+              >{{ column }}</TableHead
+            >
             <TableHead v-if="canWrite" scope="col">Aksi</TableHead>
           </TableRow>
         </TableHeader>
@@ -68,8 +74,12 @@ const columns = [
             <TableCell>{{ batch.kodeBatch }}</TableCell>
             <TableCell>{{ formatDateTime(batch.tanggalMasuk) }}</TableCell>
             <TableCell>{{ formatDate(batch.tanggalKedaluwarsa) }}</TableCell>
-            <TableCell class="tabular-nums">{{ number.format(batch.sisaHari) }}</TableCell>
-            <TableCell class="tabular-nums">{{ number.format(batch.stokTersedia) }}</TableCell>
+            <TableCell class="text-right tabular-nums">{{
+              number.format(batch.sisaHari)
+            }}</TableCell>
+            <TableCell class="text-right tabular-nums">{{
+              number.format(batch.stokTersedia)
+            }}</TableCell>
             <TableCell><StatusStokBadge :status="batch.statusMasaSimpan" /></TableCell>
             <TableCell v-if="canWrite">
               <Button v-if="dapatKeluarkanStok(batch)" as-child size="sm" variant="outline">

@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import { ArrowLeftRight, MessageSquareText } from '@lucide/vue'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Mbg4PageHeader from '../components/Mbg4PageHeader.vue'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { sessionUser } from '@/shared/auth/session'
 import { fetchMutasi } from '../api/api'
@@ -11,6 +11,8 @@ import { alasanMutasiSchema, jenisMutasiSchema } from '../api/schema'
 import { useMbg4ScopedResource } from '../api/useMbg4Resource'
 import MasterDataListState from '../components/MasterDataListState.vue'
 import MutasiStokTable from '../components/MutasiStokTable.vue'
+import FilterField from '../components/FilterField.vue'
+import Mbg4Toolbar from '../components/Mbg4Toolbar.vue'
 import { stockWriteRoles } from '../module'
 import { bacaFilterStok } from '../stok'
 
@@ -23,6 +25,12 @@ const filter = computed(() => ({
 
 function setFilter(key: keyof typeof filter.value, value: unknown) {
   void router.replace({ query: { ...route.query, [key]: bacaFilterStok(value) || undefined } })
+}
+
+function resetFilter() {
+  void router.replace({
+    query: { ...route.query, jenis: undefined, alasan: undefined },
+  })
 }
 
 const filterKey = computed(() => JSON.stringify(filter.value))
@@ -43,11 +51,12 @@ const rows = computed(() => {
         <RouterLink :to="{ name: 'mbg4-mutasi-penyesuaian' }">Penyesuaian Stok</RouterLink>
       </Button>
     </Mbg4PageHeader>
-    <div
-      class="grid gap-4 rounded-lg bg-muted/70 p-4 [&_input]:bg-background [&_select]:bg-background [&_textarea]:bg-background sm:grid-cols-[minmax(0,14rem)_minmax(0,16rem)]"
+    <Mbg4Toolbar
+      :aktif="Object.values(filter).filter(Boolean).length"
+      label="Filter mutasi"
+      @reset="resetFilter"
     >
-      <div class="grid gap-2">
-        <Label for="mutasi-jenis">Jenis</Label>
+      <FilterField :icon="ArrowLeftRight" label="Jenis" for="mutasi-jenis">
         <NativeSelect
           id="mutasi-jenis"
           :model-value="filter.jenis ?? ''"
@@ -56,9 +65,8 @@ const rows = computed(() => {
           <option value="">Semua jenis</option>
           <option v-for="item in jenisMutasiSchema.options" :key="item">{{ item }}</option>
         </NativeSelect>
-      </div>
-      <div class="grid gap-2">
-        <Label for="mutasi-alasan">Alasan</Label>
+      </FilterField>
+      <FilterField :icon="MessageSquareText" label="Alasan" for="mutasi-alasan">
         <NativeSelect
           id="mutasi-alasan"
           :model-value="filter.alasan ?? ''"
@@ -67,12 +75,13 @@ const rows = computed(() => {
           <option value="">Semua alasan</option>
           <option v-for="item in alasanMutasiSchema.options" :key="item">{{ item }}</option>
         </NativeSelect>
-      </div>
-    </div>
+      </FilterField>
+    </Mbg4Toolbar>
     <MasterDataListState
       :pending="pending"
       :error="error"
       :has-rows="rows.length > 0"
+      :jumlah="rows.length"
       empty-message="Tidak ada mutasi stok untuk ditampilkan"
       @retry="retry"
     >

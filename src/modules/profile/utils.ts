@@ -1,4 +1,4 @@
-import type { Role, StatusAkun } from './types'
+import type { Akun, Role, StatusAkun } from './types'
 
 export const labelRole: Record<Role, string> = {
   ADMIN: 'Administrator',
@@ -14,26 +14,21 @@ export const labelStatusAkun: Record<StatusAkun, string> = {
   INACTIVE: 'Nonaktif',
 }
 
-/** Role yang boleh dipilih admin saat membuat atau mengubah akun (ADMIN tidak termasuk). */
-export const roleDapatDipilih: Role[] = [
-  'KOORDINATOR_BGN',
-  'KEPALA_SPPG',
-  'AHLI_GIZI',
-  'PETUGAS_SPPG',
-  'OPERATOR_SEKOLAH',
-]
+/**
+ * Akun ADMIN hanya bisa dibuat oleh seeder (POST /api/akun menolak role ADMIN, dan form Ubah
+ * tidak menawarkan ADMIN), jadi setiap akun ADMIN diperlakukan sebagai admin seeder yang tidak
+ * punya aksi Ubah maupun Nonaktifkan (PBI-FE-PR-06, PBI-FE-PR-07).
+ */
+export function akunAdminSeeder(akun: Pick<Akun, 'role'>): boolean {
+  return akun.role === 'ADMIN'
+}
 
-/** Role yang terikat pada satu dapur sehingga wajib memiliki dapurId. */
-export const roleTerikatDapur: Role[] = ['KEPALA_SPPG', 'AHLI_GIZI', 'PETUGAS_SPPG']
-
-export const roleButuhDapur = (role: Role | ''): boolean =>
-  role !== '' && roleTerikatDapur.includes(role)
-
-export const opsiRole = roleDapatDipilih.map((nilai) => ({ nilai, label: labelRole[nilai] }))
-
-/** Akun ADMIN berasal dari seeder, sehingga tidak boleh diubah atau dinonaktifkan. */
-export function akunDapatDiubah(akun: { role: Role; status: StatusAkun }): boolean {
-  return akun.role !== 'ADMIN' && akun.status === 'ACTIVE'
+/** Aksi Ubah dan Nonaktifkan hanya untuk akun aktif selain admin seeder dan akun sendiri. */
+export function akunDapatDiubah(
+  akun: Pick<Akun, 'id' | 'role' | 'status'>,
+  idPengguna: string | undefined,
+): boolean {
+  return akun.status === 'ACTIVE' && !akunAdminSeeder(akun) && akun.id !== idPengguna
 }
 
 /** Hanya path internal yang dipakai sebagai tujuan setelah login, agar tidak menjadi open redirect. */
