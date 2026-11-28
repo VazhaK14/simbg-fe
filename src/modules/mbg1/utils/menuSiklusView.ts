@@ -1,16 +1,25 @@
-export type Raw = Record<string, any>
+export type Raw = Record<string, unknown>
 
 /* ------------------------------ Util dasar ------------------------------ */
 
 /** Ambil nilai pertama yang tidak null/undefined/'' dari daftar kunci (mendukung 'a.b.c'). */
-function ambil(raw: Raw, ...kunci: string[]): any {
+function ambil(raw: Raw, ...kunci: string[]): unknown {
   for (const k of kunci) {
-    let nilai: any = raw
+    let nilai: unknown = raw
+
     for (const bagian of k.split('.')) {
-      nilai = nilai == null ? undefined : nilai[bagian]
+      if (nilai == null || typeof nilai !== 'object') {
+        nilai = undefined
+      } else {
+        nilai = (nilai as Record<string, unknown>)[bagian]
+      }
     }
-    if (nilai !== undefined && nilai !== null && nilai !== '') return nilai
+
+    if (nilai !== undefined && nilai !== null && nilai !== '') {
+      return nilai
+    }
   }
+
   return undefined
 }
 
@@ -109,9 +118,14 @@ export function bacaRingkas(raw: Raw): Ringkas {
     targetPenerima,
     biayaPerPorsi,
     totalBiaya,
-    dibuat: ambil(raw, 'createdAt', 'dibuatPada', 'dibuat', 'created_at') ?? null,
-    diperbarui: ambil(raw, 'updatedAt', 'diperbaruiPada', 'diperbarui', 'updated_at') ?? null,
+    dibuat: keTeksNullable(ambil(raw, 'createdAt', 'dibuatPada', 'dibuat', 'created_at')),
+    diperbarui: keTeksNullable(ambil(raw, 'updatedAt', 'diperbaruiPada', 'diperbarui', 'updated_at')),
   }
+}
+
+function keTeksNullable(v: unknown): string | null {
+  if (v == null || v === '') return null
+  return String(v)
 }
 
 /** Nama resep, ditambah kode/ID resep bila ada: "Nasi Ayam (RSP0001)". */
