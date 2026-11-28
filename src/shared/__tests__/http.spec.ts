@@ -6,7 +6,9 @@ import { buatHttp, buatQuery } from '@/shared/api/http'
 
 describe('buatQuery', () => {
   it('mengabaikan nilai kosong dan merapikan spasi', () => {
-    expect(buatQuery({ q: '  budi ', status: '', jenjang: undefined, tahun: 2026 })).toBe('?q=budi&tahun=2026')
+    expect(buatQuery({ q: '  budi ', status: '', jenjang: undefined, tahun: 2026 })).toBe(
+      '?q=budi&tahun=2026',
+    )
   })
 
   it('mengembalikan string kosong tanpa parameter', () => {
@@ -53,10 +55,15 @@ describe('buatHttp', () => {
   it('melempar ApiError berisi pesan dari server', async () => {
     vi.stubGlobal(
       'fetch',
-        vi.fn<FetchPalsu>().mockResolvedValue({
+      vi.fn<FetchPalsu>().mockResolvedValue({
         ok: false,
         status: 404,
-        json: async () => ({ status: 404, message: 'Sekolah tidak ditemukan', timestamp: 'x', data: null }),
+        json: async () => ({
+          status: 404,
+          message: 'Sekolah tidak ditemukan',
+          timestamp: 'x',
+          data: null,
+        }),
       }),
     )
 

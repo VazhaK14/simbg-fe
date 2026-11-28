@@ -155,7 +155,7 @@ BASE_URL=/
 ├── env.d.ts                          # Tipe variabel import.meta.env
 ├── eslint.config.ts                  # Konfigurasi ESLint
 ├── index.html                        # Dokumen HTML entry Vite
-├── nginx.conf                        # SPA fallback dan cache aset produksi
+├── nginx.conf                        # Template Nginx: SPA fallback, cache aset, dan proxy /proxy/mbgN/
 ├── package.json                      # Script, dependency, dan versi Node
 ├── package-lock.json                 # Lockfile dependency npm
 ├── playwright.config.ts              # Konfigurasi runner E2E Chromium
@@ -198,10 +198,21 @@ Saat menjalankan `npm run dev`, gunakan pill **Ganti akun** di pojok kanan bawah
 | `/penerima/:id/tinjau-ulang`   | Kembalikan status untuk ditinjau         |
 | `/penerima/antrian-verifikasi` | Antrian verifikasi                       |
 | `/penerima/statistik`          | Statistik penerima                       |
+| `/login`                       | Halaman masuk (khusus yang belum login)  |
+| `/profil`                      | Profil sendiri: data akun, ubah nama, ganti password |
+| `/akun`                        | Daftar akun, tambah, ubah, nonaktifkan (ADMIN) |
+| `/akun/:id`                    | Detail akun (ADMIN)                      |
+| `/403`                         | Halaman akses ditolak                    |
 | `/ds`                          | Galeri Design System                     |
 | Route lain                     | Halaman tidak ditemukan                  |
 
 Route MBG2 lama pada tabel diteruskan ke URL dengan awalan `/mbg2`.
+
+## Autentikasi dan Akun (Profile)
+
+Login memakai `src/shared/auth/session.ts`: `POST /auth/login` pada layanan Profile, lalu token disimpan di `sessionStorage` dan data pengguna dipulihkan lewat `GET /auth/me`. Klien HTTP mengirim token sebagai header `Authorization: Bearer`. Token yang sudah kedaluwarsa atau ditolak server (401) menghapus sesi dan mengarahkan pengguna ke halaman login. Modul `src/modules/profile/` memuat halaman profil dan manajemen akun, serta `session.ts` sebagai lapisan tipis di atas sesi bersama tersebut. Respons `PUT /akun/{id}` berupa daftar berisi satu akun tanpa `status`, `email`, dan `telepon`, sedangkan `DELETE /akun/{id}` berupa daftar kosong. Klien di `api/akun.ts` menyesuaikan keduanya. Mengubah role ke Kepala SPPG, Ahli Gizi, atau Petugas SPPG ditolak backend jika akun belum punya dapur (Operator Sekolah butuh sekolah), dan pesannya ditampilkan pada form.
+
+Route dapat dibatasi lewat `meta` pada `src/router/index.ts` dan `src/modules/*/routes.ts`: `roles` (hanya role tertentu, selain itu diarahkan ke `/403`) dan `requiresAuth` (cukup sudah login). Halaman MBG2 dibatasi per role memakai daftar di `src/modules/mbg2/utils/akses.ts`, dan menu modul memakai daftar yang sama. Halaman `/profil` dapat dibuka semua pengguna yang sudah login, sedangkan menu **Akun** hanya muncul untuk role ADMIN.
 
 ## Endpoint MBG2
 
@@ -290,3 +301,9 @@ npm run preview
 ```
 
 Build produksi berada di `dist/`. Dockerfile repository menyalin hasil build tersebut ke Nginx; jalankan `npm run build` sebelum membangun image. Konfigurasi Nginx menyediakan fallback ke `index.html` agar route Vue Router dapat dibuka langsung.
+
+### Alamat backend di Nginx
+
+Nginx di dalam image meneruskan `/proxy/mbg1/` sampai `/proxy/mbg5/` dan `/proxy/profile/` ke backend masing-masing. Alamat tujuannya dibaca dari variabel environment `UPSTREAM_MBG1` sampai `UPSTREAM_MBG5` dan `UPSTREAM_PROFILE` (contoh `http://54.198.37.238:8082`, tanpa garis miring di akhir). Nilai bawaannya sudah ditulis di `Dockerfile`.
+
+Kalau IP atau port sebuah backend berubah, tidak perlu mengubah kode. Buat atau ubah variabel CI/CD dengan nama yang sama di GitLab (misalnya `UPSTREAM_MBG4`), lalu jalankan ulang job `deploy`. Job `deploy` meneruskan hanya variabel yang terisi ke container, dan menolak nilai yang tidak diawali `http://` atau `https://`. `UPSTREAM_PROFILE` berisi alamat Profile tanpa `/api` (bawaan `http://18.205.125.141`), karena `/api` sudah ada di `VITE_PROFILE_API_URL=/proxy/profile/api`.

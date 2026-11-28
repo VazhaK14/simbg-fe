@@ -2,6 +2,7 @@
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { buttonVariants, Button } from '@/components/ui/button'
+import { useAkses, ROLE_ANTRIAN_PENERIMA, ROLE_KELOLA_PENERIMA } from '@/modules/mbg2/utils/akses'
 
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -19,6 +20,7 @@ import {
 } from '@/modules/mbg2/utils/format'
 import type { KondisiKhusus, PenerimaRingkasan, StatusPenerima } from '@/modules/mbg2/types/api'
 
+const { bisa } = useAkses()
 const filter = reactive<{ status: StatusPenerima | ''; kondisiKhusus: KondisiKhusus | '' }>({
   status: '',
   kondisiKhusus: '',
@@ -39,22 +41,26 @@ const kolom: KolomTabel<PenerimaRingkasan>[] = [
   {
     judul: 'ID',
     data: (p) => p.id,
-    tampil: (p) => `<span class="kode">${escapeHtml(p.id)}</span>`,
+    tampil: (p) => `<span class="font-mono text-[0.8125rem]">${escapeHtml(p.id)}</span>`,
   },
   { judul: 'Nama', data: (p) => p.nama, tampil: (p) => escapeHtml(p.nama) },
   {
     judul: 'NISN',
     data: (p) => p.nisn,
-    tampil: (p) => `<span class="kode">${escapeHtml(p.nisn)}</span>`,
+    tampil: (p) => `<span class="font-mono text-[0.8125rem]">${escapeHtml(p.nisn)}</span>`,
   },
-  { judul: 'Sekolah', data: (p) => p.namaSekolah, tampil: (p) => escapeHtml(p.namaSekolah) },
-  { judul: 'Rombel', data: (p) => p.namaRombel, tampil: (p) => escapeHtml(p.namaRombel) },
+  {
+    judul: 'Rombel/Sekolah',
+    data: (p) => `${p.namaRombel} ${p.namaSekolah}`,
+    tampil: (p) => `${escapeHtml(p.namaRombel)}<br /><small>${escapeHtml(p.namaSekolah)}</small>`,
+  },
   {
     judul: 'Kondisi Khusus',
     data: (p) => labelKondisiKhusus[p.kondisiKhusus],
   },
   {
     judul: 'Pengajuan',
+    tersembunyi: true,
     data: (p) => `${p.tanggalPengajuan}${p.id}`,
     tampil: (p) => formatDate(p.tanggalPengajuan),
   },
@@ -106,19 +112,19 @@ onMounted(muat)
 <template>
   <section>
     <KepalaHalaman judul="Penerima Manfaat" sub="Pengajuan dan data penerima program MBG.">
-      <Button as-child variant="outline"
+      <Button v-if="bisa(ROLE_ANTRIAN_PENERIMA)" as-child variant="outline"
         ><RouterLink to="/mbg2/penerima/statistik">Statistik</RouterLink></Button
       >
-      <Button as-child variant="outline"
-        ><RouterLink to="/mbg2/penerima/create">Tambah Penerima</RouterLink></Button
+      <Button v-if="bisa(ROLE_KELOLA_PENERIMA)" as-child variant="outline"
+        ><RouterLink to="/mbg2/penerima/create">Tambah Penerima Baru</RouterLink></Button
       >
-      <Button as-child variant="outline"
+      <Button v-if="bisa(ROLE_ANTRIAN_PENERIMA)" as-child variant="default"
         ><RouterLink to="/mbg2/penerima/antrian-verifikasi">Antrian Verifikasi</RouterLink></Button
       >
     </KepalaHalaman>
 
     <div class="alat">
-      <div class="bidang">
+      <div class="grid min-w-0 content-start gap-2.5">
         <Label for="filter-status">Status</Label>
         <NativeSelect id="filter-status" v-model="filter.status">
           <option value="">Semua status</option>
@@ -127,7 +133,7 @@ onMounted(muat)
           </option>
         </NativeSelect>
       </div>
-      <div class="bidang">
+      <div class="grid min-w-0 content-start gap-2.5">
         <Label for="filter-kondisi">Kondisi khusus</Label>
         <NativeSelect id="filter-kondisi" v-model="filter.kondisiKhusus">
           <option value="">Semua kondisi</option>
@@ -152,8 +158,9 @@ onMounted(muat)
       v-else
       :kolom="kolom"
       :baris="diurut"
-      :urut-kolom="6"
+      :urut-kolom="5"
       :penyaring="penyaring"
+      nomor
       urut-arah="desc"
       teks-kosong="Data tidak ditemukan"
       id-uji="tabel-penerima"
