@@ -29,14 +29,14 @@ function signOut() {
 </script>
 
 <template>
-  <header class="sticky top-0 z-30 border-b border-border bg-card">
+  <header class="sticky top-0 z-30 border-b border-border bg-background">
     <div
       class="mx-auto flex min-h-18 max-w-300 items-center justify-between gap-2 px-4 sm:min-h-20 sm:px-6"
     >
       <RouterLink
         :to="{ name: 'home' }"
         aria-label="SIMBG, beranda"
-        class="flex shrink-0 items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:gap-3"
+        class="group flex shrink-0 items-center gap-2 rounded-md transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:gap-3"
       >
         <img
           :src="logo"

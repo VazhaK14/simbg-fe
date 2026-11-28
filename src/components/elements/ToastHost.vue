@@ -3,6 +3,8 @@ import { CircleAlert, CircleCheck } from '@lucide/vue'
 import { Toaster } from 'vue-sonner'
 import 'vue-sonner/style.css'
 
+const dev = import.meta.env.DEV
+
 const toastOptions = {
   closeButtonAriaLabel: 'Tutup notifikasi',
   classes: {
@@ -23,8 +25,8 @@ const toastOptions = {
     close-button
     :duration="4500"
     :gap="10"
-    :offset="24"
-    :mobile-offset="16"
+    :offset="dev ? { bottom: 72, right: 24 } : 24"
+    :mobile-offset="dev ? { bottom: 108, right: 16, left: 16 } : 16"
     :toast-options="toastOptions"
   >
     <template #success-icon>
