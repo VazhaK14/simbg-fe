@@ -118,7 +118,7 @@ async function save(payload: CatatPenerimaanPayload) {
             <TableCell>{{ pesanan.dapur.nama }}</TableCell>
             <TableCell>{{ formatDate(pesanan.tanggalPesan) }}</TableCell>
             <TableCell
-              ><Badge variant="outline">{{ pesanan.status.replaceAll('_', ' ') }}</Badge></TableCell
+              ><Badge variant="outline">{{ pesanan.status.replace(/_/g, ' ') }}</Badge></TableCell
             >
             <TableCell>
               <Button as-child variant="outline" size="sm">

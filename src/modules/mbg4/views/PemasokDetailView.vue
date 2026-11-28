@@ -206,7 +206,7 @@ async function deactivate() {
                 }}</TableCell>
                 <TableCell
                   ><Badge variant="outline">{{
-                    pesanan.status.replaceAll('_', ' ')
+                    pesanan.status.replace(/_/g, ' ')
                   }}</Badge></TableCell
                 >
               </TableRow>

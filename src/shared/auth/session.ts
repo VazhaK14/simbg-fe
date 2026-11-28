@@ -28,7 +28,7 @@ let onExpired: (() => void) | undefined
 function readTokenPayload(token: string): unknown {
   try {
     const payload = token.split('.')[1]
-    return payload ? JSON.parse(atob(payload.replaceAll('-', '+').replaceAll('_', '/'))) : undefined
+    return payload ? JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) : undefined
   } catch {
     return undefined
   }
