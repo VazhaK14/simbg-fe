@@ -21,6 +21,7 @@ const props = defineProps<{
   teksKosong?: string
   idUji?: string
   nomor?: boolean
+  kelasBaris?: (baris: T) => string
 }>()
 
 const router = useRouter()
@@ -65,6 +66,10 @@ function bangun() {
     columns: [...kolomNomor, ...kolomData],
     order: [[props.urutKolom + geser, props.urutArah]],
     pageLength: 10,
+    createdRow: (row: Node, data: unknown) => {
+      const kelas = props.kelasBaris?.(data as T)
+      if (kelas) (row as HTMLElement).classList.add(...kelas.split(/\s+/).filter(Boolean))
+    },
     language: {
       search: 'Cari:',
       lengthMenu: 'Tampilkan _MENU_ data',
@@ -153,13 +158,22 @@ watch(
 )
 
 watch(
+  () => props.kolom,
+  async () => {
+    hancurkan()
+    await nextTick()
+    bangun()
+  },
+)
+
+watch(
   () => props.penyaring,
   () => tabel?.draw(),
 )
 </script>
 
 <template>
-  <div @click="klik">
+  <div class="overflow-x-auto" @click="klik">
     <table ref="elemen" class="display" :data-uji="idUji" style="width: 100%"></table>
   </div>
 </template>

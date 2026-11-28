@@ -228,11 +228,11 @@ onMounted(muatAwal)
 
       <div class="mt-2 flex flex-wrap justify-end gap-3">
         <Button as-child variant="outline"
-          ><RouterLink to="/mbg2/insiden">Cancel</RouterLink></Button
+          ><RouterLink to="/mbg2/insiden">Batal</RouterLink></Button
         >
         <Button type="submit" :disabled="mengirim" :aria-busy="mengirim" variant="default">
           <Spinner v-if="mengirim" />
-          {{ mengirim ? 'Menyimpan...' : 'Save' }}
+          {{ mengirim ? 'Menyimpan...' : 'Simpan' }}
         </Button>
       </div>
     </form>

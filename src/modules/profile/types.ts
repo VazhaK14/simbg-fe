@@ -22,16 +22,3 @@ export interface Pengguna {
   role: Role
   roleLabel: string
 }
-
-export interface FormAkun {
-  username: string
-  password: string
-  nama: string
-  role: Role | ''
-  dapurId: string
-}
-
-export interface OpsiDapur {
-  id: string
-  nama: string
-}

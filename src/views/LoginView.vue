@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ApiError, getErrorMessage } from '@/lib/errorHandler'
+import { ApiError, getErrorMessage, isAbortError } from '@/lib/errorHandler'
 import { loginDestination } from '@/shared/auth/redirect'
-import { signIn } from '@/shared/auth/session'
+import { signIn, signInPending } from '@/shared/auth/session'
 
 const route = useRoute()
 const router = useRouter()
@@ -15,9 +15,10 @@ const username = ref('')
 const password = ref('')
 const pending = ref(false)
 const error = ref('')
+const sessionExpired = computed(() => route.query.expired === '1')
 
 async function submit() {
-  if (pending.value) return
+  if (pending.value || signInPending.value) return
   pending.value = true
   error.value = ''
   try {
@@ -25,6 +26,7 @@ async function submit() {
     password.value = ''
     await router.replace(loginDestination(route.query.redirect))
   } catch (cause) {
+    if (isAbortError(cause)) return
     const message = getErrorMessage(cause)
     error.value =
       cause instanceof ApiError && cause.status === 503
@@ -40,6 +42,7 @@ async function submit() {
   <section class="mx-auto w-full max-w-md rounded-xl border border-border bg-card p-5 sm:p-8">
     <h1>Masuk ke SIMBG</h1>
     <form class="mt-6 grid gap-5" @submit.prevent="submit">
+      <Alert v-if="sessionExpired" role="status"><AlertDescription>Sesi berakhir, silakan login kembali.</AlertDescription></Alert>
       <Alert v-if="error" variant="destructive"
         ><AlertDescription>{{ error }}</AlertDescription></Alert
       >
@@ -58,7 +61,7 @@ async function submit() {
           required
         />
       </div>
-      <Button type="submit" size="lg" :disabled="pending">{{
+      <Button type="submit" size="lg" :disabled="pending || signInPending">{{
         pending ? 'Sedang masuk…' : 'Masuk'
       }}</Button>
     </form>

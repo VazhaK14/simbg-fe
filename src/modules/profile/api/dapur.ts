@@ -1,13 +1,9 @@
 import { z } from 'zod'
 import { env } from '@/lib/env'
 import { buatHttp } from '@/shared/api/http'
-import { ambilToken, tolakSesi } from '../session'
-import type { OpsiDapur } from '../types'
+import { ambilToken } from '../session'
 
-const requestMbg3 = buatHttp(env.MBG3_BASE_URL, {
-  token: ambilToken,
-  saatTidakSah: tolakSesi,
-})
+const requestMbg3 = buatHttp(env.MBG3_BASE_URL, { token: ambilToken })
 
 const dapurSchema = z.object({
   id: z.string(),
@@ -15,9 +11,14 @@ const dapurSchema = z.object({
   status: z.string().nullish(),
 })
 
-export async function ambilOpsiDapur(signal?: AbortSignal): Promise<OpsiDapur[]> {
-  const hasil = await requestMbg3({ path: '/dapur', schema: dapurSchema.array(), signal })
+export interface OpsiDapur {
+  id: string
+  nama: string
+}
+
+export async function ambilOpsiDapur(): Promise<OpsiDapur[]> {
+  const hasil = await requestMbg3({ path: '/dapur', schema: dapurSchema.array() })
   return hasil
-    .filter((d) => !d.status || d.status.toUpperCase() === 'AKTIF')
-    .map((d) => ({ id: d.id, nama: d.namaDapur?.trim() || d.id }))
+    .filter((dapur) => !dapur.status || dapur.status.toUpperCase() === 'AKTIF')
+    .map((dapur) => ({ id: dapur.id, nama: dapur.namaDapur?.trim() || dapur.id }))
 }
