@@ -21,6 +21,7 @@ const props = defineProps<{
   teksKosong?: string
   idUji?: string
   nomor?: boolean
+  kelasBaris?: (baris: T) => string
 }>()
 
 const router = useRouter()
@@ -65,6 +66,10 @@ function bangun() {
     columns: [...kolomNomor, ...kolomData],
     order: [[props.urutKolom + geser, props.urutArah]],
     pageLength: 10,
+    createdRow: (row: Node, data: object | any[]) => {
+      const kelas = props.kelasBaris?.(data as T)
+      if (kelas) (row as HTMLElement).classList.add(...kelas.split(/\s+/).filter(Boolean))
+    },
     language: {
       search: 'Cari:',
       lengthMenu: 'Tampilkan _MENU_ data',
@@ -145,6 +150,15 @@ onBeforeUnmount(hancurkan)
 
 watch(
   () => props.baris,
+  async () => {
+    hancurkan()
+    await nextTick()
+    bangun()
+  },
+)
+
+watch(
+  () => props.kolom,
   async () => {
     hancurkan()
     await nextTick()

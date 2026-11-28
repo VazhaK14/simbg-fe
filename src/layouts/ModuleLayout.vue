@@ -16,7 +16,7 @@ const router = useRouter()
 
 function signOut() {
   clearSession()
-  void router.push({ name: 'home' })
+  void router.replace({ name: 'login' })
 }
 </script>
 
