@@ -34,14 +34,6 @@ const heroImage = `${import.meta.env.BASE_URL}assets/piring-gizi-seimbang.webp`
           >
             <RouterLink :to="{ name: 'login' }">Masuk ke SIMBG</RouterLink>
           </Button>
-          <Button
-            v-else
-            as-child
-            size="lg"
-            class="min-h-12 px-7 text-base no-underline active:bg-primary/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            <RouterLink :to="{ name: 'mbg2-home' }">Buka SIMBG 2</RouterLink>
-          </Button>
 
           <RouterLink
             :to="{ name: 'home', hash: '#modul' }"
