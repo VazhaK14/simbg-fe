@@ -36,8 +36,10 @@ const form = reactive({ username: '', password: '', nama: '', role: '' as Role |
 const kesalahan = ref<Partial<Record<keyof typeof form, string>>>({})
 const galatKirim = ref('')
 const mengirim = ref(false)
-const opsiRole = Object.entries(labelRole) as [Role, string][]
-const opsiRoleTambah = opsiRole.filter(([nilai]) => nilai !== 'ADMIN')
+// Role ADMIN hanya milik akun seeder, jadi tidak ditawarkan saat menambah maupun mengubah akun.
+const opsiRole = (Object.entries(labelRole) as [Role, string][]).filter(
+  ([nilai]) => nilai !== 'ADMIN',
+)
 const opsiDapur = ref<OpsiDapur[]>([])
 const statusDapur = ref<'belum' | 'memuat' | 'siap' | 'gagal'>('belum')
 let pemicu: HTMLElement | null = null
@@ -248,7 +250,7 @@ async function kirim(event: Event) {
             <NativeSelect v-bind="atribut" v-model="form.role" required>
               <option v-if="mode === 'tambah'" value="">Pilih role</option>
               <option
-                v-for="[nilai, label] in mode === 'tambah' ? opsiRoleTambah : opsiRole"
+                v-for="[nilai, label] in opsiRole"
                 :key="nilai"
                 :value="nilai"
                 :disabled="mode === 'ubah' && !!akun && !roleTersedia(nilai, akun)"

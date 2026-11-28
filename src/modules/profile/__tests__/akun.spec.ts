@@ -314,6 +314,7 @@ describe('AkunFormModal', () => {
     const wrapper = pasang({ mode: 'ubah', akun: akunContoh })
 
     expect(wrapper.find('input[type=password]').exists()).toBe(false)
+    expect(wrapper.find('#akun-username').exists()).toBe(false)
     expect(wrapper.get<HTMLInputElement>('#akun-nama').element.value).toBe('Ahli Gizi Satu')
     expect(wrapper.get<HTMLSelectElement>('#akun-role').element.value).toBe('AHLI_GIZI')
     expect(
@@ -334,7 +335,8 @@ describe('AkunFormModal', () => {
       .findAll<HTMLOptionElement>('#akun-role option')
       .filter((opsi) => !opsi.element.disabled)
       .map((opsi) => opsi.element.value)
-    expect(opsiTersedia).toEqual(['ADMIN', 'KOORDINATOR_BGN'])
+    expect(opsiTersedia).toEqual(['KOORDINATOR_BGN'])
+    expect(wrapper.find('#akun-role option[value=ADMIN]').exists()).toBe(false)
   })
 
   it('menolak nama kosong tanpa memanggil server', async () => {

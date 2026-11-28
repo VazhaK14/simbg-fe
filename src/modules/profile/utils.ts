@@ -14,11 +14,21 @@ export const labelStatusAkun: Record<StatusAkun, string> = {
   INACTIVE: 'Nonaktif',
 }
 
+/**
+ * Akun ADMIN hanya bisa dibuat oleh seeder (POST /api/akun menolak role ADMIN, dan form Ubah
+ * tidak menawarkan ADMIN), jadi setiap akun ADMIN diperlakukan sebagai admin seeder yang tidak
+ * punya aksi Ubah maupun Nonaktifkan (PBI-FE-PR-06, PBI-FE-PR-07).
+ */
+export function akunAdminSeeder(akun: Pick<Akun, 'role'>): boolean {
+  return akun.role === 'ADMIN'
+}
+
+/** Aksi Ubah dan Nonaktifkan hanya untuk akun aktif selain admin seeder dan akun sendiri. */
 export function akunDapatDiubah(
-  akun: Pick<Akun, 'id' | 'username' | 'status'>,
+  akun: Pick<Akun, 'id' | 'role' | 'status'>,
   idPengguna: string | undefined,
 ): boolean {
-  return akun.status === 'ACTIVE' && akun.username !== 'dummy_admin' && akun.id !== idPengguna
+  return akun.status === 'ACTIVE' && !akunAdminSeeder(akun) && akun.id !== idPengguna
 }
 
 /** Hanya path internal yang dipakai sebagai tujuan setelah login, agar tidak menjadi open redirect. */
