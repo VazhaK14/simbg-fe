@@ -20,9 +20,6 @@ default:
 
 variables:
   npm_config_cache: "$CI_PROJECT_DIR/.npm"
-  STORAGE_DRIVER: vfs
-  BUILDAH_FORMAT: docker
-  BUILDAH_ISOLATION: chroot
   IMAGE: "docker.io/$DOCKERHUB_USERNAME/$CONTAINER_NAME:$CI_COMMIT_SHORT_SHA"
 
 lint:
@@ -49,18 +46,20 @@ build:
 
 docker:
   stage: docker
-  image: quay.io/buildah/stable
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [""]
   cache: []
   needs:
     - build
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $DOCKERHUB_USERNAME && $SSH_HOST
   before_script:
-    - printf 'unqualified-search-registries = ["docker.io"]\nshort-name-mode = "disabled"\n' > /etc/containers/registries.conf
-    - printf '%s' "$DOCKERHUB_PASSWORD" | buildah login -u "$DOCKERHUB_USERNAME" --password-stdin docker.io
+    - mkdir -p /kaniko/.docker
+    - AUTH=$(printf '%s:%s' "$DOCKERHUB_USERNAME" "$DOCKERHUB_PASSWORD" | base64 | tr -d '\n')
+    - printf '{"auths":{"https://index.docker.io/v1/":{"auth":"%s"}}}' "$AUTH" > /kaniko/.docker/config.json
   script:
-    - buildah build --platform=linux/amd64 -t "$IMAGE" .
-    - buildah push "$IMAGE"
+    - /kaniko/executor --context "$CI_PROJECT_DIR" --dockerfile "$CI_PROJECT_DIR/Dockerfile" --destination "$IMAGE" --customPlatform linux/amd64
 
 deploy:
   stage: deploy
@@ -79,13 +78,25 @@ deploy:
   script:
     - |
       escape() { printf '%s' "$1" | sed "s/'/'\\\\''/g"; }
-      ssh -T -o StrictHostKeyChecking=no -p "$SSH_PORT" -i /tmp/deploy_key "$SSH_USER@$SSH_HOST" << EOF
+      flags=""
+      for n in MBG1 MBG2 MBG3 MBG4 MBG5 PROFILE; do
+        eval "v=\${UPSTREAM_$n:-}"
+        v=${v%/}
+        if [ -n "$v" ]; then
+          case "$v" in
+            http://*|https://*) ;;
+            *) echo "UPSTREAM_$n harus diawali http:// atau https://"; exit 1 ;;
+          esac
+          flags="$flags -e UPSTREAM_$n='$(escape "$v")'"
+        fi
+      done
+      ssh -T -o StrictHostKeyChecking=no -o KexAlgorithms=-mlkem768x25519-sha256 -p "$SSH_PORT" -i /tmp/deploy_key "$SSH_USER@$SSH_HOST" << EOF
       set -e
       printf '%s' '$(escape "$DOCKERHUB_PASSWORD")' | docker login docker.io -u '$DOCKERHUB_USERNAME' --password-stdin
       docker container rm -f '$CONTAINER_NAME' || true
       docker image rm \$(docker image ls --format '{{.Repository}}:{{.Tag}}' \
         --filter reference='$DOCKERHUB_USERNAME/$CONTAINER_NAME:*') || true
-      docker run --detach --pull always \
+      docker run --detach --pull always $flags \
         --name '$CONTAINER_NAME' \
         --restart unless-stopped \
         --publish '$APP_PORT:80' \
