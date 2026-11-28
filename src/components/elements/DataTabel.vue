@@ -159,7 +159,7 @@ watch(
 </script>
 
 <template>
-  <div @click="klik">
+  <div class="overflow-x-auto" @click="klik">
     <table ref="elemen" class="display" :data-uji="idUji" style="width: 100%"></table>
   </div>
 </template>
