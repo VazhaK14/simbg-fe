@@ -8,5 +8,6 @@ declare module 'vue-router' {
     /** Halaman hanya dapat dibuka setelah login. */
     requiresAuth?: boolean
     remountOnQuery?: string
+    preserveFiltersOnAccountSwitch?: boolean
   }
 }
