@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import { ApiError } from '@/lib/errorHandler'
 import AkunFormModal from '../components/AkunFormModal.vue'
 import { hapusSesi, simpanSesi } from '../session'
 import type { Akun, AkunDiubah } from '../types'
@@ -12,7 +11,7 @@ const akunContoh: Akun = {
   email: 'gizi01@simbg.local',
   role: 'AHLI_GIZI',
   roleLabel: 'Ahli Gizi',
-  dapurId: null,
+  dapurId: 'DPR0001',
   sekolahId: null,
   telepon: null,
   status: 'ACTIVE',
@@ -149,15 +148,6 @@ describe('AkunFormModal', () => {
     ])
   })
 
-  it('mode ubah hanya menampilkan nama dan role dengan nilai awal akun', () => {
-    const wrapper = pasang({ mode: 'ubah', akun: akunContoh })
-
-    expect(wrapper.find('#akun-username').exists()).toBe(false)
-    expect(wrapper.find('#akun-password').exists()).toBe(false)
-    expect((wrapper.find('#akun-nama').element as HTMLInputElement).value).toBe('Ahli Gizi Satu')
-    expect((wrapper.find('#akun-role').element as HTMLSelectElement).value).toBe('AHLI_GIZI')
-  })
-
   it('menolak form kosong tanpa memanggil server', async () => {
     const fetchPalsu = vi.fn<FetchPalsu>()
     vi.stubGlobal('fetch', fetchPalsu)
@@ -185,7 +175,13 @@ describe('AkunFormModal', () => {
   })
 
   it('mengirim POST akun dan memancarkan tersimpan saat berhasil', async () => {
-    const fetchPalsu = vi.fn<FetchPalsu>().mockResolvedValue(amplop(akunContoh, 201))
+    const akunBaru = {
+      ...akunContoh,
+      role: 'KOORDINATOR_BGN',
+      roleLabel: 'Koordinator BGN',
+      dapurId: null,
+    }
+    const fetchPalsu = vi.fn<FetchPalsu>().mockResolvedValue(amplop(akunBaru, 201))
     vi.stubGlobal('fetch', fetchPalsu)
     const wrapper = pasang({ mode: 'tambah' })
     await wrapper.find('#akun-username').setValue(' gizi01 ')
@@ -205,7 +201,7 @@ describe('AkunFormModal', () => {
       nama: 'Ahli Gizi Satu',
       role: 'KOORDINATOR_BGN',
     })
-    expect(wrapper.emitted('tersimpan')?.[0]).toEqual([akunContoh])
+    expect(wrapper.emitted('tersimpan')?.[0]).toEqual([akunBaru])
   })
 
   it('menampilkan pesan 409 dari backend saat username sudah dipakai', async () => {
@@ -233,7 +229,6 @@ describe('AkunFormModal', () => {
 
     expect(wrapper.find('[data-uji=galat-form]').text()).toBe('Username sudah digunakan')
     expect(wrapper.emitted('tersimpan')).toBeUndefined()
-    expect(new ApiError('x', 409).status).toBe(409)
   })
 
   it('role terikat dapur memuat pilihan dapur dari MBG3 dan mengirim dapurId', async () => {
@@ -313,6 +308,46 @@ describe('AkunFormModal', () => {
       role: 'PETUGAS_SPPG',
       dapurId: 'DPR0003',
     })
+  })
+
+  it('mode ubah menampilkan nama dan role akun tanpa kolom password', () => {
+    const wrapper = pasang({ mode: 'ubah', akun: akunContoh })
+
+    expect(wrapper.find('input[type=password]').exists()).toBe(false)
+    expect(wrapper.get<HTMLInputElement>('#akun-nama').element.value).toBe('Ahli Gizi Satu')
+    expect(wrapper.get<HTMLSelectElement>('#akun-role').element.value).toBe('AHLI_GIZI')
+    expect(
+      wrapper.get<HTMLOptionElement>('#akun-role option[value=PETUGAS_SPPG]').element.disabled,
+    ).toBe(false)
+    expect(
+      wrapper.get<HTMLOptionElement>('#akun-role option[value=OPERATOR_SEKOLAH]').element.disabled,
+    ).toBe(true)
+  })
+
+  it('membatasi perubahan role pada akun tanpa dapur atau sekolah', () => {
+    const wrapper = pasang({
+      mode: 'ubah',
+      akun: { ...akunContoh, role: 'KOORDINATOR_BGN', dapurId: null },
+    })
+
+    const opsiTersedia = wrapper
+      .findAll<HTMLOptionElement>('#akun-role option')
+      .filter((opsi) => !opsi.element.disabled)
+      .map((opsi) => opsi.element.value)
+    expect(opsiTersedia).toEqual(['ADMIN', 'KOORDINATOR_BGN'])
+  })
+
+  it('menolak nama kosong tanpa memanggil server', async () => {
+    const fetchPalsu = vi.fn<FetchPalsu>()
+    vi.stubGlobal('fetch', fetchPalsu)
+    const wrapper = pasang({ mode: 'ubah', akun: akunContoh })
+    await wrapper.get('#akun-nama').setValue(' ')
+
+    await wrapper.get('form').trigger('submit')
+
+    expect(fetchPalsu).not.toHaveBeenCalled()
+    expect(wrapper.get('#akun-nama').attributes('aria-invalid')).toBe('true')
+    expect(wrapper.text()).toContain('Nama wajib diisi.')
   })
 
   it('mode ubah mengirim PUT hanya dengan nama dan role', async () => {
