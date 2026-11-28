@@ -1,14 +1,9 @@
 <script setup lang="ts">
-<<<<<<< HEAD
-import { onMounted, onUnmounted, ref } from 'vue'
-=======
-import { defineAsyncComponent } from 'vue'
->>>>>>> becbd5e5b619de45b95c9e11650a88bfc1b402e8
+import { defineAsyncComponent, onMounted, onUnmounted, ref } from 'vue'
 import { RouterView } from 'vue-router'
 import { useRouter } from 'vue-router'
 import { ToastHost } from '@/components/elements'
 
-<<<<<<< HEAD
 const router = useRouter()
 const banner = ref('')
 function aksesDitolak() { void router.replace({ name: 'forbidden' }) }
@@ -24,11 +19,10 @@ onUnmounted(() => {
   window.removeEventListener('simbg:forbidden', aksesDitolak)
   window.removeEventListener('simbg:service-unavailable', layananGagal)
 })
-=======
+
 const DummyAccountSwitcher = import.meta.env.DEV
   ? defineAsyncComponent(() => import('@/components/elements/DummyAccountSwitcher.vue'))
   : null
->>>>>>> becbd5e5b619de45b95c9e11650a88bfc1b402e8
 </script>
 
 <template>
