@@ -7,17 +7,11 @@ import { Button } from '@/components/ui/button'
 import { getErrorMessage, isAbortError } from '@/lib/errorHandler'
 import { moduleCatalog, moduleEntry } from '@/modules/catalog'
 import { loginDestination } from '@/shared/auth/redirect'
+import { roleLabels } from '@/shared/auth/roles'
 import { sessionUser, signIn, signInPending } from '@/shared/auth/session'
 
 const password = 'ProfileDummy123!'
-const accounts = [
-  { role: 'ADMIN', label: 'Admin' },
-  { role: 'KOORDINATOR_BGN', label: 'Koordinator BGN' },
-  { role: 'KEPALA_SPPG', label: 'Kepala SPPG' },
-  { role: 'AHLI_GIZI', label: 'Ahli Gizi' },
-  { role: 'PETUGAS_SPPG', label: 'Petugas SPPG' },
-  { role: 'OPERATOR_SEKOLAH', label: 'Operator Sekolah' },
-]
+const accounts = Object.entries(roleLabels).map(([role, label]) => ({ role, label }))
 
 const router = useRouter()
 const open = ref(false)

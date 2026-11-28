@@ -2,6 +2,34 @@
  {
   "mode": "redesign",
   "depth": "full",
+  "scope": "app",
+  "theme": "brand",
+  "shape": "app shell: caelestia-style dock frame",
+  "nav": "dock rail, collapsible 256/72px, persisted",
+  "hero": "n/a (app screen)",
+  "footer": "n/a",
+  "imagery": "none",
+  "photos": [],
+  "entry": "none",
+  "fingerprint": "deep-green frame, rounded-3xl content, lime active pill",
+  "sections": [
+   "dock sidebar",
+   "filter toolbar",
+   "erp table",
+   "dialog"
+  ],
+  "signature": "rounded content panel inset in a deep green dock frame",
+  "waived": [
+   "styling: tailwind-only, no tokens.css/base.css/stamp per user",
+   "sloplint --render skipped: app screens need mocked auth; verified via e2e screenshots",
+   "10a sidebar width + frame left animated (300ms, motion-reduce off) at user's explicit request"
+  ],
+  "prompt": "SIMBG dock sidebar, ERP tables, icon filters, elegant dialogs",
+  "date": "2026-11-29"
+ },
+ {
+  "mode": "redesign",
+  "depth": "full",
   "scope": "page",
   "theme": "brand",
   "shape": "index editorial",
