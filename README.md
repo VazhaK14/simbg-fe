@@ -200,7 +200,7 @@ Saat menjalankan `npm run dev`, gunakan pill **Ganti akun** di pojok kanan bawah
 | `/penerima/statistik`          | Statistik penerima                       |
 | `/login`                       | Halaman masuk (khusus yang belum login)  |
 | `/profil`                      | Profil sendiri: data akun, ubah nama, ganti password |
-| `/akun`                        | Daftar akun, tambah, ubah, nonaktifkan (ADMIN) |
+| `/akun`                        | Daftar, tambah, ubah, dan nonaktifkan akun (ADMIN) |
 | `/akun/:id`                    | Detail akun (ADMIN)                      |
 | `/403`                         | Halaman akses ditolak                    |
 | `/ds`                          | Galeri Design System                     |
@@ -210,7 +210,13 @@ Route MBG2 lama pada tabel diteruskan ke URL dengan awalan `/mbg2`.
 
 ## Autentikasi dan Akun (Profile)
 
-Login memakai `src/shared/auth/session.ts`: `POST /auth/login` pada layanan Profile, lalu token disimpan di `sessionStorage` dan data pengguna dipulihkan lewat `GET /auth/me`. Klien HTTP mengirim token sebagai header `Authorization: Bearer`. Token yang sudah kedaluwarsa atau ditolak server (401) menghapus sesi dan mengarahkan pengguna ke halaman login. Modul `src/modules/profile/` memuat halaman profil dan manajemen akun, serta `session.ts` sebagai lapisan tipis di atas sesi bersama tersebut. Respons `PUT /akun/{id}` berupa daftar berisi satu akun tanpa `status`, `email`, dan `telepon`, sedangkan `DELETE /akun/{id}` berupa daftar kosong. Klien di `api/akun.ts` menyesuaikan keduanya. Mengubah role ke Kepala SPPG, Ahli Gizi, atau Petugas SPPG ditolak backend jika akun belum punya dapur (Operator Sekolah butuh sekolah), dan pesannya ditampilkan pada form.
+Login memakai `src/shared/auth/session.ts`: `POST /auth/login` pada layanan Profile, lalu token disimpan di `sessionStorage` dan data pengguna dipulihkan lewat `GET /auth/me`. Klien HTTP mengirim token sebagai header `Authorization: Bearer`. Token yang sudah kedaluwarsa atau ditolak server (401) menghapus sesi dan mengarahkan pengguna ke halaman login. Modul `src/modules/profile/` memuat halaman profil dan manajemen akun, serta `session.ts` sebagai lapisan tipis di atas sesi bersama tersebut.
+
+`/akun` mengambil akun aktif dan nonaktif dari `GET /api/akun`. Filter `role` dan pencarian `q` (username atau nama) diproses oleh layanan Profile. `/akun/:id` mengambil detail dari `GET /api/akun/{id}`, menampilkan label role dan waktu pembuatan serta pembaruan, dan memberi pesan saat akun tidak ditemukan.
+
+Akun nonaktif, akun sendiri, dan akun bawaan `dummy_admin` tidak memiliki aksi Ubah atau Nonaktifkan. ADMIN lain yang aktif bisa diubah, tetapi tidak bisa dinonaktifkan. Form Ubah hanya mengirim nama dan role. Pilihan role terkait dapur atau sekolah memerlukan ID relasi yang sudah tersimpan, karena `PUT /api/akun/{id}` tidak dapat mengisi ID tersebut. Daftar atau detail dimuat ulang setelah perubahan berhasil.
+
+ADMIN bisa membuat akun lewat **Tambah Akun** dan **Simpan**. Form mengirim username, password, nama, dan role ke `POST /api/akun`. Kepala SPPG, Ahli Gizi, dan Petugas SPPG juga wajib memilih dapur dari MBG3 atau mengisi ID dapur secara manual jika daftar dapur gagal dimuat. Setelah akun dibuat, modal tertutup dan tabel dimuat ulang. Filter direset agar akun baru terlihat.
 
 Route dapat dibatasi lewat `meta` pada `src/router/index.ts` dan `src/modules/*/routes.ts`: `roles` (hanya role tertentu, selain itu diarahkan ke `/403`) dan `requiresAuth` (cukup sudah login). Halaman MBG2 dibatasi per role memakai daftar di `src/modules/mbg2/utils/akses.ts`, dan menu modul memakai daftar yang sama. Halaman `/profil` dapat dibuka semua pengguna yang sudah login, sedangkan menu **Akun** hanya muncul untuk role ADMIN.
 
@@ -301,6 +307,8 @@ npm run preview
 ```
 
 Build produksi berada di `dist/`. Dockerfile repository menyalin hasil build tersebut ke Nginx; jalankan `npm run build` sebelum membangun image. Konfigurasi Nginx menyediakan fallback ke `index.html` agar route Vue Router dapat dibuka langsung.
+
+Untuk menjalankan pemeriksaan yang sama dengan pipeline merge request, gunakan `npm run lint-ci`, `npm run test:unit -- --run`, dan `npm run build`.
 
 ### Alamat backend di Nginx
 
