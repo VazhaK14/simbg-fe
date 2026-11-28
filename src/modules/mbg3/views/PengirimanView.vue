@@ -116,7 +116,7 @@ const kolomTabel = computed<KolomTabel<Pengiriman>[]>(() => antrian.value ? [
     if (canPrintWaybill && !['DIJADWALKAN','DIBATALKAN'].includes(x.status)) { const url = `/mbg3/pengiriman?surat=${encodeURIComponent(x.id)}`; links.push(`<a data-rute="${url}" href="${url}" class="${buttonVariants({ variant: 'outline', size: 'sm' })}">Surat jalan</a>`) }
     if (canDispatch && x.status === 'DIJADWALKAN') { const url = `/mbg3/pengiriman/${encodeURIComponent(x.id)}/berangkat`; links.push(`<a data-rute="${url}" href="${url}" class="${buttonVariants({ size: 'sm' })}">Berangkat</a>`) }
     if (canDispatch && x.status === 'DALAM_PERJALANAN') { const url = `/mbg3/pengiriman/${encodeURIComponent(x.id)}/gagal`; links.push(`<a data-rute="${url}" href="${url}" class="${buttonVariants({ variant: 'destructive', size: 'sm' })}">Tandai gagal</a>`) }
-    if (operator && x.status === 'DALAM_PERJALANAN') { const url = `/mbg3/pengiriman?konfirmasi=${encodeURIComponent(x.id)}`; links.push(`<a data-rute="${url}" href="${url}" class="${buttonVariants({ size: 'sm' })}">Konfirmasi</a>`) }
+    if (operator && x.status === 'DALAM_PERJALANAN') { const url = `/mbg3/pengiriman/konfirmasi?id=${encodeURIComponent(x.id)}`; links.push(`<a data-rute="${url}" href="${url}" class="${buttonVariants({ size: 'sm' })}">Konfirmasi</a>`) }
     return links.join(' · ')
   }, bisaUrut: false },
 ])
@@ -240,13 +240,14 @@ function pilihTab(tab: TabOperator) {
   tabOperator.value = tab
   const query = { ...route.query }
   if (tab === 'semua') delete query.view
-  else query.view = tab === 'menunggu' ? 'konfirmasi' : 'riwayat'
+  else query.view = tab
   void router.replace({ query })
 }
 let timer: ReturnType<typeof setInterval> | undefined
 async function bukaDariRute() {
   if (route.query.status) statusFilter.value = String(route.query.status)
-  tabOperator.value = route.query.view === 'konfirmasi' ? 'menunggu' : route.query.view === 'riwayat' ? 'riwayat' : 'semua'
+  if (operator && route.query.view === 'konfirmasi') { void router.replace('/mbg3/pengiriman/konfirmasi'); return }
+  tabOperator.value = route.query.view === 'menunggu' ? 'menunggu' : route.query.view === 'riwayat' ? 'riwayat' : 'semua'
   await muat()
   const target = String(route.query.detail ?? route.query.gagal ?? route.query.konfirmasi ?? route.query.dispatch ?? route.query.surat ?? '')
   if (target) {
@@ -265,7 +266,7 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
 
 <template>
   <section class="space-y-6">
-    <KepalaHalaman :judul="antrian ? 'Antrian Menunggu Konfirmasi' : konfirmasiOperator ? 'Konfirmasi Penerimaan' : operator ? 'Pengiriman Saya' : 'Pengiriman'" :sub="antrian ? `${daftar.filter(x => x.status === 'DALAM_PERJALANAN').length} pengiriman menunggu konfirmasi.` : konfirmasiOperator ? `${daftar.filter(x => x.status === 'DALAM_PERJALANAN').length} pengiriman dalam perjalanan menunggu konfirmasi penerimaan dari sekolah Anda.` : 'Pantau status distribusi, jadwal keberangkatan, dan penerimaan sekolah.'">
+    <KepalaHalaman :judul="antrian ? 'Antrian Menunggu Konfirmasi' : konfirmasiOperator ? 'Menunggu Konfirmasi' : operator ? 'Pengiriman Saya' : 'Pengiriman'" :sub="antrian ? `${daftar.filter(x => x.status === 'DALAM_PERJALANAN').length} pengiriman menunggu konfirmasi.` : konfirmasiOperator ? `${daftar.filter(x => x.status === 'DALAM_PERJALANAN').length} pengiriman dalam perjalanan menunggu konfirmasi penerimaan dari sekolah Anda.` : 'Pantau status distribusi, jadwal keberangkatan, dan penerimaan sekolah.'">
       <Button v-if="canDispatch && !antrian" as-child><RouterLink to="/mbg3/pengiriman/create">Buat Alokasi</RouterLink></Button>
       <Button v-if="['ADMIN', 'KOORDINATOR_BGN', 'KEPALA_SPPG'].includes(userRole) && !antrian" as-child variant="outline"><RouterLink to="/mbg3/statistik">Statistik</RouterLink></Button>
       <Button v-if="!operator && !antrian" as-child variant="outline"><RouterLink to="/mbg3/pengiriman/antrian">Antrian ({{ daftar.filter(x => x.status === 'DALAM_PERJALANAN').length }})</RouterLink></Button>
