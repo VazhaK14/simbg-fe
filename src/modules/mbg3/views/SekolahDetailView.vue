@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { sessionUser } from '@/shared/auth/session'
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { Button } from '@/components/ui/button'
@@ -10,7 +11,7 @@ import { getErrorMessage } from '@/lib/errorHandler'
 
 const route = useRoute(); const id = computed(() => String(route.params.id))
 const data = ref<SekolahDetail | null>(null); const memuat = ref(true); const galat = ref('')
-const role = JSON.parse(sessionStorage.getItem('simbg_user') ?? '{}').role as string | undefined
+const role = sessionUser.value?.role as string | undefined
 const bisaUbah = ['ADMIN', 'KOORDINATOR_BGN', 'KEPALA_SPPG'].includes(role ?? '')
 const riwayatTerbaru = computed(() => [...(data.value?.riwayatPengiriman ?? [])].sort((a, b) => b.tanggalDistribusi.localeCompare(a.tanggalDistribusi)))
 async function muat() { memuat.value = true; galat.value = ''; try { data.value = await ambilDetailSekolah(id.value) } catch (error) { galat.value = getErrorMessage(error) } finally { memuat.value = false } }
@@ -38,20 +39,20 @@ onMounted(muat)
       </dl>
       <section class="mt-10">
         <h2 class="mb-4!">Penerima Aktif MBG2</h2>
-        <div v-if="data.rekapPenerimaTersedia" class="grid grid-cols-1 gap-4 min-[701px]:grid-cols-3">
+        <div v-if="data.penerimaAktifTersedia" class="grid grid-cols-1 gap-4 min-[701px]:grid-cols-3">
           <div class="rounded-xl border bg-card p-5"><div class="text-sm text-muted-foreground">Penerima aktif</div><strong class="text-3xl">{{ data.penerimaAktifMbg2?.toLocaleString('id-ID') ?? 0 }}</strong></div>
           <div class="rounded-xl border bg-card p-5"><div class="text-sm text-muted-foreground">Kebutuhan porsi sekolah</div><strong class="text-3xl">{{ data.kebutuhanPorsiHarian?.toLocaleString('id-ID') ?? '—' }}</strong></div>
-          <div class="rounded-xl border bg-card p-5"><div class="text-sm text-muted-foreground">Sisa kebutuhan</div><strong class="text-3xl" :class="data.peringatanKebutuhanNegatif ? 'text-destructive' : ''">{{ data.penerimaAktifTersedia?.toLocaleString('id-ID') ?? '—' }}</strong></div>
+          <div class="rounded-xl border bg-card p-5"><div class="text-sm text-muted-foreground">Sisa kebutuhan</div><strong class="text-3xl" :class="data.peringatan ? 'text-destructive' : ''">{{ data.selisihKebutuhan?.toLocaleString('id-ID') ?? '—' }}</strong></div>
         </div>
         <p v-else class="pesan-info" role="status">Data penerima MBG2 tidak tersedia saat ini. Informasi sekolah dan riwayat pengiriman tetap dapat digunakan.</p>
-        <p v-if="data.peringatanKebutuhanNegatif" class="pesan-galat mt-4" role="alert">Jumlah penerima aktif MBG2 melebihi kebutuhan porsi harian sekolah.</p>
+        <p v-if="data.peringatan" class="pesan-galat mt-4" role="alert">Jumlah penerima aktif MBG2 melebihi kebutuhan porsi harian sekolah.</p>
       </section>
       <section class="mt-10">
         <h2 class="mb-4!">Riwayat Pengiriman</h2>
         <KeadaanLayar v-if="!riwayatTerbaru.length" jenis="kosong" judul="Belum ada pengiriman" pesan="Riwayat pengiriman sekolah ini akan muncul di sini." />
         <Table v-else data-uji="riwayat-pengiriman-sekolah"><TableHeader><TableRow><TableHead>Tanggal Distribusi</TableHead><TableHead>ID Pengiriman</TableHead><TableHead>Status</TableHead><TableHead class="text-right">Porsi Dikirim</TableHead><TableHead class="text-right">Porsi Diterima</TableHead></TableRow></TableHeader><TableBody><TableRow v-for="row in riwayatTerbaru" :key="row.pengirimanId"><TableCell>{{ new Date(`${row.tanggalDistribusi}T00:00:00`).toLocaleDateString('id-ID') }}</TableCell><TableCell class="font-mono">{{ row.pengirimanId }}</TableCell><TableCell>{{ row.status }}</TableCell><TableCell class="text-right">{{ row.jumlahPorsiDikirim?.toLocaleString('id-ID') }}</TableCell><TableCell class="text-right">{{ row.jumlahPorsiDiterima?.toLocaleString('id-ID') ?? '—' }}</TableCell></TableRow></TableBody></Table>
       </section>
-      <div class="mt-8 flex justify-end"><Button as-child variant="outline"><RouterLink to="/mbg3/sekolah">Kembali ke Daftar Sekolah</RouterLink></Button></div>
+      <!-- <div class="mt-8 flex justify-end"><Button as-child variant="outline"><RouterLink to="/mbg3/sekolah">Kembali ke Daftar Sekolah</RouterLink></Button></div> -->
     </template>
   </section>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { sessionUser } from '@/shared/auth/session'
 import { onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { Button } from '@/components/ui/button'
@@ -15,7 +16,7 @@ const memuat = ref(true)
 const konfirmasi = ref(false)
 const memproses = ref(false)
 const info = ref('')
-const admin = JSON.parse(sessionStorage.getItem('simbg_user') ?? '{}').role === 'ADMIN'
+const admin = sessionUser.value?.role === 'ADMIN'
 
 async function muat() {
   memuat.value = true; galat.value = ''
@@ -39,7 +40,6 @@ onMounted(muat)
     <KeadaanLayar v-else-if="galat && !data" jenis="galat" judul="Detail dapur gagal dimuat" :pesan="galat"><Button as-child variant="outline"><RouterLink to="/mbg3/dapur">Kembali ke daftar</RouterLink></Button></KeadaanLayar>
     <template v-else-if="data">
       <KepalaHalaman :judul="data.namaDapur" :sub="`${data.id} · ${data.wilayah}`">
-        <Button as-child variant="outline"><RouterLink to="/mbg3/dapur">Kembali</RouterLink></Button>
         <Button v-if="admin" as-child variant="outline"><RouterLink :to="`/mbg3/dapur/${data.id}/update`">Ubah Dapur</RouterLink></Button>
         <Button v-if="admin && data.status === 'AKTIF'" variant="destructive" @click="konfirmasi = true">Nonaktifkan</Button>
       </KepalaHalaman>

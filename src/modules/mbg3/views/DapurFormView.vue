@@ -37,7 +37,6 @@ onMounted(muat)
 <template>
   <section>
     <KepalaHalaman :judul="edit ? 'Ubah Dapur' : 'Tambah Dapur'" sub="Lengkapi informasi dapur dan kapasitas produksi hariannya.">
-      <Button as-child variant="outline"><RouterLink :to="edit ? `/mbg3/dapur/${id}` : '/mbg3/dapur'">Batal</RouterLink></Button>
     </KepalaHalaman>
     <div v-if="memuat" class="keadaan-memuat"><Spinner class="size-8 text-primary" /><p>Memuat data dapur…</p></div>
     <form v-else class="grid grid-cols-12 gap-5" @submit.prevent="simpan">

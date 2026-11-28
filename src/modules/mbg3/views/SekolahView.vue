@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { sessionUser } from '@/shared/auth/session'
 import { onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { Button } from '@/components/ui/button'
@@ -13,8 +14,9 @@ import { getErrorMessage } from '@/lib/errorHandler'
 
 const daftar = ref<Sekolah[]>([]); const dapur = ref<Dapur[]>([])
 const filter = reactive({ q: '', status: '', jenjang: '', dapurId: '', penugasan: '' })
-const role = JSON.parse(sessionStorage.getItem('simbg_user') ?? '{}').role as string | undefined
+const role = sessionUser.value?.role as string | undefined
 const admin = role === 'ADMIN'
+const operator = role === 'OPERATOR_SEKOLAH'
 const memuat = ref(true); const galat = ref(''); const info = ref(''); const sinkronMemuat = ref(false); const terakhirSinkron = ref('')
 let jedaCari: ReturnType<typeof setTimeout> | undefined
 
@@ -23,7 +25,7 @@ async function muat() {
   try {
     const [schools, kitchens] = await Promise.all([
       ambilSekolah({ q: filter.q || undefined, status: filter.status || undefined, jenjang: filter.jenjang || undefined, dapurId: filter.dapurId || undefined, penugasan: filter.penugasan || undefined }),
-      ambilDapur(),
+      operator ? Promise.resolve([] as Dapur[]) : ambilDapur(),
     ])
     daftar.value = schools; dapur.value = kitchens
     const sync = schools.map(s => s.terakhirSinkronAt).filter((v): v is string => Boolean(v)).sort().at(-1)
@@ -55,7 +57,7 @@ watch(() => filter.q, () => { clearTimeout(jedaCari); jedaCari = setTimeout(() =
       <div class="grid min-w-52 content-start gap-2.5"><Label for="cari-sekolah">Cari nama sekolah atau NPSN</Label><Input id="cari-sekolah" v-model="filter.q" type="search" placeholder="Ketik nama atau NPSN" /></div>
       <div class="grid min-w-36 content-start gap-2.5"><Label for="status-sekolah">Status</Label><NativeSelect id="status-sekolah" v-model="filter.status"><option value="">Semua status</option><option value="AKTIF">Aktif</option><option value="NONAKTIF">Nonaktif</option></NativeSelect></div>
       <div class="grid min-w-36 content-start gap-2.5"><Label for="jenjang-sekolah">Jenjang</Label><NativeSelect id="jenjang-sekolah" v-model="filter.jenjang"><option value="">Semua jenjang</option><option value="SD">SD</option><option value="SMP">SMP</option><option value="SMA_SMK">SMA/SMK</option></NativeSelect></div>
-      <div class="grid min-w-44 content-start gap-2.5"><Label for="dapur-sekolah">Dapur</Label><NativeSelect id="dapur-sekolah" v-model="filter.dapurId"><option value="">Semua dapur</option><option v-for="d in dapur" :key="d.id" :value="d.id">{{ d.namaDapur }}</option></NativeSelect></div>
+      <div v-if="!operator" class="grid min-w-44 content-start gap-2.5"><Label for="dapur-sekolah">Dapur</Label><NativeSelect id="dapur-sekolah" v-model="filter.dapurId"><option value="">Semua dapur</option><option v-for="d in dapur" :key="d.id" :value="d.id">{{ d.namaDapur }}</option></NativeSelect></div>
       <div class="grid min-w-44 content-start gap-2.5"><Label for="penugasan-sekolah">Penugasan</Label><NativeSelect id="penugasan-sekolah" v-model="filter.penugasan"><option value="">Semua sekolah</option><option value="SUDAH_DITUGASKAN">Sudah ditugaskan</option><option value="BELUM_DITUGASKAN">Belum ditugaskan</option></NativeSelect></div>
       <Button variant="outline" @click="reset">Reset filter</Button>
     </div>

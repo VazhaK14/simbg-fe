@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { sessionUser } from '@/shared/auth/session'
 import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { Button } from '@/components/ui/button'
@@ -11,7 +12,7 @@ import { getErrorMessage } from '@/lib/errorHandler'
 interface Ringkasan { jadwalHariIni: Jadwal[]; sedangDalamPerjalanan: number; tingkatKeberhasilanBulanIni: number; pengirimanGagalKedaluwarsaBulanIni: number; porsiTerbuangBulanIni: number }
 const ringkasan = ref<Ringkasan | null>(null)
 const galat = ref(''); const memuat = ref(true)
-const role = JSON.parse(sessionStorage.getItem('simbg_user') ?? '{}').role as string | undefined
+const role = sessionUser.value?.role as string | undefined
 const operator = role === 'OPERATOR_SEKOLAH'
 
 async function muat() {
