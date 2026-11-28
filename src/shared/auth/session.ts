@@ -1,4 +1,4 @@
-import { readonly, shallowRef } from 'vue'
+import { computed, readonly, shallowRef } from 'vue'
 import { z } from 'zod'
 import { env } from '@/lib/env'
 import { ApiError } from '@/lib/errorHandler'
@@ -16,7 +16,14 @@ const loginSchema = userSchema.extend({ token: z.string().min(1) })
 export type User = z.infer<typeof userSchema>
 
 const user = shallowRef<User>()
+const pendingSignIn = shallowRef<AbortController>()
 export const sessionUser = readonly(user)
+export const sessionDapurId = computed(() => {
+  if (!user.value || !accessToken) return undefined
+  return z.object({ dapurId: z.string().min(1) }).safeParse(readTokenPayload(accessToken)).data
+    ?.dapurId
+})
+export const signInPending = computed(() => pendingSignIn.value !== undefined)
 
 const request = buatHttp(env.PROFILE_BASE_URL)
 let accessToken: string | undefined
@@ -24,29 +31,35 @@ let expirationTimer: ReturnType<typeof setTimeout> | undefined
 let pendingRestore: Promise<User | undefined> | undefined
 let onExpired: (() => void) | undefined
 
-function expiresAt(token: string) {
+function readTokenPayload(token: string): unknown {
   try {
     const payload = token.split('.')[1]
-    if (!payload) return 0
-    const { exp } = z
-      .object({ exp: z.number().finite() })
-      .parse(JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))))
-    return exp * 1000
+    return payload ? JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) : undefined
   } catch {
-    return 0
+    return undefined
   }
 }
 
-export function clearSession() {
+function expiresAt(token: string) {
+  const result = z.object({ exp: z.number().finite() }).safeParse(readTokenPayload(token))
+  return result.success ? result.data.exp * 1000 : 0
+}
+
+function resetSession() {
   clearTimeout(expirationTimer)
   sessionStorage.removeItem(storageKey)
   accessToken = undefined
   user.value = undefined
 }
 
+export function clearSession() {
+  pendingSignIn.value?.abort()
+  resetSession()
+}
+
 export function expireSession(token: string) {
   if (accessToken !== token) return
-  clearSession()
+  resetSession()
   onExpired?.()
 }
 
@@ -81,15 +94,28 @@ export function renameUser(nama: string) {
 }
 
 export async function signIn(username: string, password: string) {
-  const { token, ...profile } = await request({
-    path: '/auth/login',
-    method: 'POST',
-    body: { username, password },
-    schema: loginSchema,
-  })
-  if (expiresAt(token) <= Date.now()) throw new ApiError('Sesi sudah kedaluwarsa.', 401)
+  if (pendingSignIn.value) throw new ApiError('Sedang masuk. Coba lagi sebentar.', 409)
+  const controller = new AbortController()
+  pendingSignIn.value = controller
+  try {
+    const { token, ...profile } = await request({
+      path: '/auth/login',
+      method: 'POST',
+      body: { username, password },
+      schema: loginSchema,
+      signal: controller.signal,
+    })
+    controller.signal.throwIfAborted()
+    if (expiresAt(token) <= Date.now()) throw new ApiError('Sesi sudah kedaluwarsa.', 401)
 
-  startSession(token, profile)
+    sessionStorage.setItem(storageKey, token)
+    accessToken = token
+    user.value = profile
+    scheduleExpiration(token)
+    return profile
+  } finally {
+    pendingSignIn.value = undefined
+  }
 }
 
 export async function restoreSession() {
@@ -101,7 +127,7 @@ export async function restoreSession() {
   const storedToken = sessionStorage.getItem(storageKey)
   if (!storedToken) return
   if (expiresAt(storedToken) <= Date.now()) {
-    clearSession()
+    resetSession()
     return
   }
 
@@ -119,7 +145,7 @@ export async function restoreSession() {
     .catch((error: unknown) => {
       if (accessToken !== storedToken) return user.value
       if (error instanceof ApiError && error.status === 401) {
-        clearSession()
+        resetSession()
         return undefined
       }
       throw error
