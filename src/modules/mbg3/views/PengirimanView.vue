@@ -223,7 +223,7 @@ function cetakSurat(item: Pengiriman) {
   void lihat(item).then(() => {
     if (!detail.value) return
     const d = detail.value
-    unduhSuratJalan(d)
+    void unduhSuratJalan(d)
   })
 }
 
