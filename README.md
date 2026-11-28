@@ -14,6 +14,7 @@ Dibuat untuk Tugas Individu APAP (CSIM603026), Fasilkom UI, NPM 2406496422. Back
 - [Route dan Fitur](#route-dan-fitur)
 - [Integrasi API](#integrasi-api)
 - [Endpoint MBG2](#endpoint-mbg2)
+- [Anggaran (SIMBG5)](#anggaran-simbg5)
 - [Alur Status Penerima](#alur-status-penerima)
 - [Catatan Implementasi](#catatan-implementasi)
 - [Membuat Modul](#membuat-modul)
@@ -155,7 +156,7 @@ BASE_URL=/
 ├── env.d.ts                          # Tipe variabel import.meta.env
 ├── eslint.config.ts                  # Konfigurasi ESLint
 ├── index.html                        # Dokumen HTML entry Vite
-├── nginx.conf                        # SPA fallback dan cache aset produksi
+├── nginx.conf                        # Template Nginx: SPA fallback, cache aset, dan proxy /proxy/mbgN/
 ├── package.json                      # Script, dependency, dan versi Node
 ├── package-lock.json                 # Lockfile dependency npm
 ├── playwright.config.ts              # Konfigurasi runner E2E Chromium
@@ -198,10 +199,27 @@ Saat menjalankan `npm run dev`, gunakan pill **Ganti akun** di pojok kanan bawah
 | `/penerima/:id/tinjau-ulang`   | Kembalikan status untuk ditinjau         |
 | `/penerima/antrian-verifikasi` | Antrian verifikasi                       |
 | `/penerima/statistik`          | Statistik penerima                       |
+| `/login`                       | Halaman masuk (khusus yang belum login)  |
+| `/profil`                      | Profil sendiri: data akun, ubah nama, ganti password |
+| `/akun`                        | Daftar, tambah, ubah, dan nonaktifkan akun (ADMIN) |
+| `/akun/:id`                    | Detail akun (ADMIN)                      |
+| `/403`                         | Halaman akses ditolak                    |
 | `/ds`                          | Galeri Design System                     |
 | Route lain                     | Halaman tidak ditemukan                  |
 
 Route MBG2 lama pada tabel diteruskan ke URL dengan awalan `/mbg2`.
+
+## Autentikasi dan Akun (Profile)
+
+Login memakai `src/shared/auth/session.ts`: `POST /auth/login` pada layanan Profile, lalu token disimpan di `sessionStorage` dan data pengguna dipulihkan lewat `GET /auth/me`. Klien HTTP mengirim token sebagai header `Authorization: Bearer`. Token yang sudah kedaluwarsa atau ditolak server (401) menghapus sesi dan mengarahkan pengguna ke halaman login. Modul `src/modules/profile/` memuat halaman profil dan manajemen akun, serta `session.ts` sebagai lapisan tipis di atas sesi bersama tersebut.
+
+`/akun` mengambil akun aktif dan nonaktif dari `GET /api/akun`. Filter `role` dan pencarian `q` (username atau nama) diproses oleh layanan Profile. `/akun/:id` mengambil detail dari `GET /api/akun/{id}`, menampilkan label role dan waktu pembuatan serta pembaruan, dan memberi pesan saat akun tidak ditemukan.
+
+Akun nonaktif, akun sendiri, dan akun bawaan `dummy_admin` tidak memiliki aksi Ubah atau Nonaktifkan. ADMIN lain yang aktif bisa diubah, tetapi tidak bisa dinonaktifkan. Form Ubah hanya mengirim nama dan role. Pilihan role terkait dapur atau sekolah memerlukan ID relasi yang sudah tersimpan, karena `PUT /api/akun/{id}` tidak dapat mengisi ID tersebut. Daftar atau detail dimuat ulang setelah perubahan berhasil.
+
+ADMIN bisa membuat akun lewat **Tambah Akun** dan **Simpan**. Form mengirim username, password, nama, dan role ke `POST /api/akun`. Kepala SPPG, Ahli Gizi, dan Petugas SPPG juga wajib memilih dapur dari MBG3 atau mengisi ID dapur secara manual jika daftar dapur gagal dimuat. Setelah akun dibuat, modal tertutup dan tabel dimuat ulang. Filter direset agar akun baru terlihat.
+
+Route dapat dibatasi lewat `meta` pada `src/router/index.ts` dan `src/modules/*/routes.ts`: `roles` (hanya role tertentu, selain itu diarahkan ke `/403`) dan `requiresAuth` (cukup sudah login). Halaman MBG2 dibatasi per role memakai daftar di `src/modules/mbg2/utils/akses.ts`, dan menu modul memakai daftar yang sama. Halaman `/profil` dapat dibuka semua pengguna yang sudah login, sedangkan menu **Akun** hanya muncul untuk role ADMIN.
 
 ## Endpoint MBG2
 
@@ -238,6 +256,20 @@ Modul MBG2 memanggil API melalui fungsi di `src/modules/mbg2/api/`. Klien bersam
 | GET    | `/wilayah/villages/{code}`            | Daftar desa/kelurahan           |
 
 Untuk endpoint, payload, dan aturan bisnis terbaru, lihat dokumentasi backend terkait. Kartu penerima dibuat di browser sebagai PDF. Status penerima dan operasi yang memengaruhi data mengikuti aturan backend.
+
+## Anggaran (SIMBG5)
+
+| Halaman | Route | Role |
+| --- | --- | --- |
+| Beranda dan daftar sekolah | `/mbg5`, `/mbg5/sekolah` | ADMIN, KOORDINATOR_BGN, KEPALA_SPPG |
+| Daftar, tambah, dan detail anggaran | `/mbg5/anggaran`, `/mbg5/anggaran/tambah`, `/mbg5/anggaran/:anggaranId` | ADMIN, KOORDINATOR_BGN |
+| Daftar, tambah, detail, dan ubah komponen | `/mbg5/anggaran/:anggaranId/komponen` dengan halaman `tambah`, `:komponenId`, dan `:komponenId/ubah` | ADMIN, KOORDINATOR_BGN |
+
+Beranda menampilkan nilai dari `GET /home`, termasuk jumlah dan nominal invoice sesuai scope pengguna yang diterapkan backend. Daftar dan pilihan sekolah memakai `GET /sekolah` SIMBG5. Detail anggaran dan daftar komponen mengambil pagu, alokasi, dan sisa dana dari backend. Buka **Lihat Komponen** dari detail anggaran untuk melihat dan mengubah komponen di bawah anggaran tersebut.
+
+Form komponen mengambil katalog dari `GET /api/bahan` SIMBG4 memakai JWT Profile. Tambah komponen hanya menawarkan bahan aktif. Saat mengubah komponen, pengguna dapat mempertahankan bahan lama yang sudah nonaktif. SIMBG5 mengambil nama komponen dari katalog dan memvalidasi pagu, dana terpakai, serta tarif maksimum saat menyimpan. Pesan penolakan tampil di form.
+
+Untuk menjalankan paket secara lokal, arahkan `VITE_MBG5_API_URL` ke SIMBG5 tanpa akhiran `/api`, `VITE_MBG4_API_URL` ke SIMBG4 dengan akhiran `/api`, dan `VITE_PROFILE_API_URL` ke Profile. SIMBG5 juga memerlukan akses ke SIMBG2 untuk membaca sekolah.
 
 ## Alur Status Penerima
 
@@ -290,3 +322,11 @@ npm run preview
 ```
 
 Build produksi berada di `dist/`. Dockerfile repository menyalin hasil build tersebut ke Nginx; jalankan `npm run build` sebelum membangun image. Konfigurasi Nginx menyediakan fallback ke `index.html` agar route Vue Router dapat dibuka langsung.
+
+Untuk menjalankan pemeriksaan yang sama dengan pipeline merge request, gunakan `npm run lint-ci`, `npm run test:unit -- --run`, dan `npm run build`.
+
+### Alamat backend di Nginx
+
+Nginx di dalam image meneruskan `/proxy/mbg1/` sampai `/proxy/mbg5/` dan `/proxy/profile/` ke backend masing-masing. Alamat tujuannya dibaca dari variabel environment `UPSTREAM_MBG1` sampai `UPSTREAM_MBG5` dan `UPSTREAM_PROFILE` (contoh `http://54.198.37.238:8082`, tanpa garis miring di akhir). Nilai bawaannya sudah ditulis di `Dockerfile`.
+
+Kalau IP atau port sebuah backend berubah, tidak perlu mengubah kode. Buat atau ubah variabel CI/CD dengan nama yang sama di GitLab (misalnya `UPSTREAM_MBG4`), lalu jalankan ulang job `deploy`. Job `deploy` meneruskan hanya variabel yang terisi ke container, dan menolak nilai yang tidak diawali `http://` atau `https://`. `UPSTREAM_PROFILE` berisi alamat Profile tanpa `/api` (bawaan `http://18.205.125.141`), karena `/api` sudah ada di `VITE_PROFILE_API_URL=/proxy/profile/api`.

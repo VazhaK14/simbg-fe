@@ -160,7 +160,11 @@ function nonaktif(indeks: number): boolean {
 </script>
 
 <template>
-  <div v-for="(item, indeks) in tingkat" :key="item.kunci" class="bidang kolom-6">
+  <div
+    v-for="(item, indeks) in tingkat"
+    :key="item.kunci"
+    class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6"
+  >
     <Label :for="`wilayah-${item.kunci}`"
       >{{ item.label }}<Spinner v-if="memuat[item.kunci]" class="text-primary"
     /></Label>

@@ -5,9 +5,15 @@ import { ApiError } from '@/lib/errorHandler'
 import { buatHttp } from '@/shared/api/http'
 
 const storageKey = 'simbg.session'
-const userSchema = z.object({ id: z.string(), nama: z.string(), role: z.string() })
+const userSchema = z.object({
+  id: z.string(),
+  nama: z.string(),
+  role: z.string(),
+  username: z.string().optional(),
+  roleLabel: z.string().optional(),
+})
 const loginSchema = userSchema.extend({ token: z.string().min(1) })
-type User = z.infer<typeof userSchema>
+export type User = z.infer<typeof userSchema>
 
 const user = shallowRef<User>()
 const pendingSignIn = shallowRef<AbortController>()
@@ -74,6 +80,17 @@ function scheduleExpiration(token: string) {
 export function currentToken() {
   if (accessToken && expiresAt(accessToken) <= Date.now()) expireSession(accessToken)
   return accessToken
+}
+
+export function startSession(token: string, profile: User) {
+  sessionStorage.setItem(storageKey, token)
+  accessToken = token
+  user.value = profile
+  scheduleExpiration(token)
+}
+
+export function renameUser(nama: string) {
+  if (user.value) user.value = { ...user.value, nama }
 }
 
 export async function signIn(username: string, password: string) {

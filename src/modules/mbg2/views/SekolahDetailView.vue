@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/table'
 
 import { Button } from '@/components/ui/button'
+import { useAkses, ROLE_KELOLA_SEKOLAH } from '@/modules/mbg2/utils/akses'
 
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
@@ -23,6 +24,7 @@ import { formatDate, formatDateTime } from '@/lib/format'
 import { labelJenjang } from '@/modules/mbg2/utils/format'
 import type { SekolahDetail } from '@/modules/mbg2/types/api'
 
+const { bisa } = useAkses()
 const props = defineProps<{ id: string }>()
 const router = useRouter()
 
@@ -90,17 +92,25 @@ onMounted(muat)
 
     <template v-else-if="data">
       <KepalaHalaman :judul="data.namaSekolah" :sub="`${data.id} · NPSN ${data.npsn}`">
-        <Button as-child variant="outline"><RouterLink to="/mbg2/sekolah">Kembali</RouterLink></Button>
         <Button as-child variant="outline"
+          ><RouterLink to="/mbg2/sekolah">Kembali</RouterLink></Button
+        >
+        <Button
+          as-child
+          variant="outline"
+          v-if="bisa(ROLE_KELOLA_SEKOLAH) && data.statusMitra === 'AKTIF'"
           ><RouterLink :to="`/mbg2/sekolah/${data.id}/update`">Ubah Sekolah</RouterLink></Button
         >
-        <Button as-child variant="default" v-if="data.statusMitra === 'AKTIF'"
+        <Button
+          as-child
+          variant="default"
+          v-if="bisa(ROLE_KELOLA_SEKOLAH) && data.statusMitra === 'AKTIF'"
           ><RouterLink :to="{ path: '/mbg2/rombel/create', query: { sekolahId: data.id } }">
             Tambah Rombel
           </RouterLink></Button
         >
         <Button
-          v-if="data.statusMitra === 'AKTIF'"
+          v-if="bisa(ROLE_KELOLA_SEKOLAH) && data.statusMitra === 'AKTIF'"
           type="button"
           @click="konfirmasi = true"
           variant="destructive"
@@ -134,6 +144,10 @@ onMounted(muat)
           </dd>
         </div>
         <div class="pasangan__item">
+          <dt>Operator Sekolah</dt>
+          <dd data-uji="operator-sekolah">{{ data.namaOperator || '-' }}</dd>
+        </div>
+        <div class="pasangan__item">
           <dt>Tanggal Bergabung</dt>
           <dd>{{ formatDate(data.tanggalBergabung) }}</dd>
         </div>
@@ -147,43 +161,41 @@ onMounted(muat)
         </div>
       </dl>
 
-      <h2 class="jarak-atas kartu__judul">Rombongan Belajar</h2>
+      <h2 class="mt-8! mb-4!">Rombongan Belajar</h2>
       <KeadaanLayar
         v-if="data.rombel.length === 0"
         jenis="kosong"
         judul="Belum ada rombongan belajar"
         pesan="Tambahkan rombel agar sekolah ini bisa menerima pengajuan penerima manfaat."
       />
-      <div v-else class="tabel-bungkus">
-        <Table class="tabel" data-uji="tabel-rombel-sekolah">
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col">ID</TableHead>
-              <TableHead scope="col">Nama Rombel</TableHead>
-              <TableHead scope="col">Tahun Ajaran</TableHead>
-              <TableHead scope="col">Terisi</TableHead>
-              <TableHead scope="col">Status</TableHead>
-              <TableHead scope="col"></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <TableRow v-for="r in data.rombel" :key="r.id">
-              <TableCell class="kode">{{ r.id }}</TableCell>
-              <TableCell>{{ r.namaRombel }}</TableCell>
-              <TableCell>{{ r.tahunAjaran }}</TableCell>
-              <TableCell class="angka"
-                >{{ r.jumlahPenerimaTerdaftar }} / {{ r.kuotaPenerima }}</TableCell
+      <Table v-else data-uji="tabel-rombel-sekolah">
+        <TableHeader>
+          <TableRow>
+            <TableHead scope="col">ID</TableHead>
+            <TableHead scope="col">Nama Rombel</TableHead>
+            <TableHead scope="col">Tahun Ajaran</TableHead>
+            <TableHead scope="col">Terisi</TableHead>
+            <TableHead scope="col">Status</TableHead>
+            <TableHead scope="col"></TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow v-for="r in data.rombel" :key="r.id">
+            <TableCell class="font-mono text-[0.8125rem]">{{ r.id }}</TableCell>
+            <TableCell>{{ r.namaRombel }}</TableCell>
+            <TableCell>{{ r.tahunAjaran }}</TableCell>
+            <TableCell class="text-right tabular-nums"
+              >{{ r.jumlahPenerimaTerdaftar }} / {{ r.kuotaPenerima }}</TableCell
+            >
+            <TableCell><StatusBadge jenis="rombel" :nilai="r.status" /></TableCell>
+            <TableCell>
+              <Button as-child variant="outline"
+                ><RouterLink :to="`/mbg2/rombel/${r.id}`">Detail</RouterLink></Button
               >
-              <TableCell><StatusBadge jenis="rombel" :nilai="r.status" /></TableCell>
-              <TableCell>
-                <Button as-child variant="outline"
-                  ><RouterLink :to="`/mbg2/rombel/${r.id}`">Detail</RouterLink></Button
-                >
-              </TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
-      </div>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
 
       <ModalKonfirmasi
         :tampil="konfirmasi"

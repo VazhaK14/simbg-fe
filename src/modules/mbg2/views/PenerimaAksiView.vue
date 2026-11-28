@@ -1,14 +1,14 @@
 <script setup lang="ts">
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Spinner } from '@/components/ui/spinner'
 import { Label } from '@/components/ui/label'
-import { NativeSelect } from '@/components/ui/native-select'
+import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import {
-  ambilDaftarPetugas,
   ambilDetailPenerima,
   nonaktifkanPenerima,
   tinjauUlangPenerima,
@@ -20,7 +20,8 @@ import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
 import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
 import ModalFeedback from '@/components/elements/ModalFeedback.vue'
 import StatusBadge from '@/modules/mbg2/components/StatusBadge.vue'
-import type { PenerimaDetail, Petugas } from '@/modules/mbg2/types/api'
+import { useSesi } from '@/modules/profile/session'
+import type { PenerimaDetail } from '@/modules/mbg2/types/api'
 
 import type { AksiPenerima } from '../types/routes'
 
@@ -60,14 +61,13 @@ const konfigurasi: Record<
 
 const props = defineProps<{ id: string; aksi: AksiPenerima }>()
 const router = useRouter()
+const { pengguna } = useSesi()
 
 const id = computed(() => props.id)
 const aksi = computed(() => props.aksi)
 const tampilan = computed(() => konfigurasi[aksi.value])
 
 const data = ref<PenerimaDetail | null>(null)
-const daftarPetugas = ref<Petugas[]>([])
-const petugasId = ref('')
 const teks = ref('')
 
 const memuat = ref(true)
@@ -81,9 +81,6 @@ const berhasil = ref(false)
 async function muatAwal() {
   try {
     data.value = await ambilDetailPenerima(id.value)
-    if (aksi.value === 'verifikasi') {
-      daftarPetugas.value = await ambilDaftarPetugas()
-    }
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) {
       tidakAda.value = true
@@ -98,9 +95,6 @@ async function muatAwal() {
 async function kirim() {
   galatKirim.value = ''
   kesalahan.value = {}
-  if (aksi.value === 'verifikasi' && !petugasId.value) {
-    kesalahan.value.petugas = 'Petugas verifikasi wajib dipilih.'
-  }
   if (!teks.value.trim()) {
     kesalahan.value.teks = `${tampilan.value.label} wajib diisi.`
   }
@@ -111,7 +105,7 @@ async function kirim() {
   try {
     switch (aksi.value) {
       case 'verifikasi':
-        await verifikasiPenerima(id.value, petugasId.value, teks.value.trim())
+        await verifikasiPenerima(id.value, teks.value.trim())
         break
       case 'tolak':
         await tolakPenerima(id.value, teks.value.trim())
@@ -139,7 +133,9 @@ onMounted(muatAwal)
 
     <KeadaanLayar v-if="memuat" jenis="memuat" />
     <KeadaanLayar v-else-if="tidakAda" jenis="kosong" judul="Penerima tidak ditemukan">
-      <Button as-child variant="default"><RouterLink to="/mbg2/penerima">Kembali</RouterLink></Button>
+      <Button as-child variant="default"
+        ><RouterLink to="/mbg2/penerima">Kembali</RouterLink></Button
+      >
     </KeadaanLayar>
     <KeadaanLayar
       v-else-if="galatMuat"
@@ -148,33 +144,51 @@ onMounted(muatAwal)
       :pesan="galatMuat"
     />
 
-    <form v-else-if="data" class="formulir" novalidate @submit.prevent="kirim">
-      <div class="pesan-info">
-        <strong>{{ data.nama }}</strong> · NISN {{ data.nisn }} · {{ data.namaSekolah }} ·
-        <StatusBadge jenis="penerima" :nilai="data.status" />
-      </div>
-      <p v-if="galatKirim" class="pesan-galat" role="alert" data-uji="galat-form">
-        {{ galatKirim }}
-      </p>
+    <form v-else-if="data" class="grid gap-5" novalidate @submit.prevent="kirim">
+      <dl class="pasangan" data-uji="info-penerima">
+        <div class="pasangan__item">
+          <dt>ID</dt>
+          <dd class="font-mono text-[0.8125rem]">{{ data.id }}</dd>
+        </div>
+        <div class="pasangan__item">
+          <dt>Nama</dt>
+          <dd>{{ data.nama }}</dd>
+        </div>
+        <div class="pasangan__item">
+          <dt>NISN</dt>
+          <dd class="font-mono text-[0.8125rem]">{{ data.nisn }}</dd>
+        </div>
+        <div class="pasangan__item">
+          <dt>Rombel/Sekolah</dt>
+          <dd>{{ data.namaRombel }} / {{ data.namaSekolah }}</dd>
+        </div>
+        <div class="pasangan__item">
+          <dt>Status</dt>
+          <dd><StatusBadge jenis="penerima" :nilai="data.status" /></dd>
+        </div>
+      </dl>
+      <Alert v-if="galatKirim" role="alert" data-uji="galat-form" variant="destructive"
+        ><AlertDescription>{{ galatKirim }}</AlertDescription></Alert
+      >
 
-      <div v-if="aksi === 'verifikasi'" class="bidang">
-        <Label for="petugas">Petugas verifikasi</Label>
-        <NativeSelect id="petugas" v-model="petugasId">
-          <option value="">Pilih petugas</option>
-          <option v-for="p in daftarPetugas" :key="p.id" :value="p.id">
-            {{ p.nama }} · {{ p.nip }} · {{ p.wilayahTugas }}
-          </option>
-        </NativeSelect>
-        <span v-if="kesalahan.petugas" class="pesan-galat">{{ kesalahan.petugas }}</span>
+      <div v-if="aksi === 'verifikasi'" class="grid min-w-0 content-start gap-2.5">
+        <Label for="verifikator">Nama verifikator</Label>
+        <Input
+          id="verifikator"
+          :model-value="pengguna?.nama ?? ''"
+          readonly
+          disabled
+          data-uji="verifikator"
+        />
       </div>
 
-      <div class="bidang">
+      <div class="grid min-w-0 content-start gap-2.5">
         <Label for="teks">{{ tampilan.label }}</Label>
         <Textarea id="teks" v-model="teks" rows="4"></Textarea>
-        <span v-if="kesalahan.teks" class="pesan-galat">{{ kesalahan.teks }}</span>
+        <p v-if="kesalahan.teks" class="text-sm text-destructive">{{ kesalahan.teks }}</p>
       </div>
 
-      <div class="formulir__aksi">
+      <div class="mt-2 flex flex-wrap justify-end gap-3">
         <Button as-child variant="outline"
           ><RouterLink :to="`/mbg2/penerima/${id}`">Batal</RouterLink></Button
         >

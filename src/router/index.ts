@@ -18,7 +18,7 @@ const moduleRoutes: RouteRecordRaw[] = moduleCatalog.map((module) => ({
   path: `/${module.id}`,
   component: () => import('@/layouts/ModuleLayout.vue'),
   props: { module },
-  meta: { pageTitle: module.name },
+  meta: { pageTitle: module.name, requiresAuth: true },
   children: routesByModule[`../modules/${module.id}/routes.ts`] ?? [
     {
       path: '',
@@ -74,6 +74,25 @@ const router = createRouter({
           meta: { pageTitle: 'Layanan tidak tersedia' },
         },
         {
+          path: 'profil',
+          name: 'profil',
+          component: () => import('@/modules/profile/views/ProfilView.vue'),
+          meta: { pageTitle: 'Profil Saya', requiresAuth: true },
+        },
+        {
+          path: 'akun',
+          name: 'akun',
+          component: () => import('@/modules/profile/views/AkunListView.vue'),
+          meta: { pageTitle: 'Akun Pengguna', roles: ['ADMIN'] },
+        },
+        {
+          path: 'akun/:id',
+          name: 'akun-detail',
+          component: () => import('@/modules/profile/views/AkunDetailView.vue'),
+          props: true,
+          meta: { pageTitle: 'Detail Akun', roles: ['ADMIN'] },
+        },
+        {
           path: 'ds',
           name: 'design-system',
           component: () => import('@/views/DesignSystemView.vue'),
@@ -98,12 +117,16 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to) => {
-  if (!to.meta.roles) return
+  const isLoginPage = to.name === 'login'
+  if (!isLoginPage && !to.meta.roles && !to.meta.requiresAuth) return
+  const hadStoredSession = Boolean(sessionStorage.getItem('simbg.session'))
   try {
     const user = await restoreSession()
-    if (!user) return { name: 'login', query: { redirect: to.fullPath } }
-    if (!to.meta.roles.includes(user.role)) return { name: 'forbidden' }
+    if (isLoginPage) return user ? { name: 'home', replace: true } : undefined
+    if (!user) return { name: 'login', query: { redirect: to.fullPath, ...(hadStoredSession ? { expired: '1' } : {}) } }
+    if (to.meta.roles && !to.meta.roles.includes(user.role)) return { name: 'forbidden' }
   } catch (error) {
+    if (isLoginPage) return
     sessionFailure = getErrorMessage(error)
     return { name: 'session-unavailable', query: { redirect: to.fullPath } }
   }
@@ -111,7 +134,7 @@ router.beforeEach(async (to) => {
 
 onSessionExpired(() => {
   const route = router.currentRoute.value
-  if (route.meta.roles) void router.replace({ name: 'login', query: { redirect: route.fullPath } })
+  if (route.meta.roles) void router.replace({ name: 'login', query: { redirect: route.fullPath, expired: '1' } })
 })
 
 router.afterEach((route, _from, failure) => {

@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     tampil: boolean
     judul: string
@@ -21,6 +21,7 @@ withDefaults(
     labelBatal?: string
     bahaya?: boolean
     memproses?: boolean
+    fokusCadangan?: HTMLElement | null
   }>(),
   { labelYa: 'Ya, lanjutkan', labelBatal: 'Batal', bahaya: false, memproses: false },
 )
@@ -36,7 +37,8 @@ function simpanFokus() {
 }
 function pulihkanFokus(event: Event) {
   event.preventDefault()
-  pemicu?.focus()
+  const tujuan = pemicu?.isConnected ? pemicu : props.fokusCadangan
+  tujuan?.focus()
 }
 </script>
 

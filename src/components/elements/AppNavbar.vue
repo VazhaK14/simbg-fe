@@ -90,6 +90,12 @@ function signOut() {
             </PopoverContent>
           </PopoverPortal>
         </PopoverRoot>
+        <Button v-if="sessionUser" as-child variant="ghost" class="min-h-11"
+          ><RouterLink :to="{ name: 'profil' }" data-uji="tombol-profil">Profil</RouterLink></Button
+        >
+        <Button v-if="sessionUser?.role === 'ADMIN'" as-child variant="ghost" class="min-h-11"
+          ><RouterLink :to="{ name: 'akun' }">Akun</RouterLink></Button
+        >
         <Button v-if="sessionUser" variant="outline" class="min-h-11" @click="signOut"
           >Keluar</Button
         >
