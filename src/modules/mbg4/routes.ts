@@ -3,6 +3,7 @@ import type { RouteRecordRaw } from 'vue-router'
 import {
   mbg4Features,
   pemasokWriteRoles,
+  pemakaianWriteRoles,
   penerimaanWriteRoles,
   pesananWriteRoles,
   stockWriteRoles,
@@ -115,6 +116,12 @@ mbg4Routes.push(
     component: () => import('./views/KeluarkanStokView.vue'),
     props: true,
     meta: { pageTitle: 'Keluarkan Stok Kedaluwarsa', roles: stockWriteRoles },
+  },
+  {
+    path: 'pemakaian/catat',
+    name: 'mbg4-pemakaian-catat',
+    component: () => import('./views/CatatPemakaianView.vue'),
+    meta: { pageTitle: 'Catat Pemakaian Bahan', roles: pemakaianWriteRoles },
   },
   {
     path: 'pemakaian/:id',

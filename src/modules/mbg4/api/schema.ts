@@ -62,6 +62,31 @@ export const pemakaianSchema = z.array(
   }),
 )
 
+export const menuTersediaSchema = z
+  .object({
+    menuSiklusId: z.string(),
+    namaMenu: z.string(),
+    tanggal: z.iso.date(),
+    sekolahId: z.string(),
+    namaSekolah: z.string(),
+    targetPenerima: z.number().int(),
+  })
+  .array()
+
+export const kekuranganPemakaianSchema = z.object({
+  data: z
+    .object({
+      id: z.string(),
+      namaBahan: z.string(),
+      satuan: z.string(),
+      dibutuhkan: z.number(),
+      stokLayak: z.number(),
+      kurang: z.number(),
+    })
+    .array()
+    .min(1),
+})
+
 export const daftarDapurSchema = itemSchema
   .extend({
     lokasi: z.string(),
@@ -311,6 +336,13 @@ export const detailPemakaianSchema = z
       alasanPembatalan: z.string().nullish(),
       namaPengonfirmasi: z.string().nullish(),
       dikonfirmasiAt: tanggalWaktuLokal.nullish(),
+      mutasiStok: mutasiStokSchema
+        .extend({
+          kodeBatch: z.string(),
+          tanggalKedaluwarsa: z.iso.date(),
+        })
+        .array()
+        .nullish(),
       detail: z.array(
         z.object({
           id: z.string(),
@@ -327,5 +359,6 @@ export const detailPemakaianSchema = z
   .transform(([detail]) => detail)
 
 export type MutasiStok = z.output<typeof mutasiStokSchema>
+export type DetailPemakaian = z.output<typeof detailPemakaianSchema>
 
 export type PesananUntukPenerimaan = z.output<typeof pesananUntukPenerimaanSchema>

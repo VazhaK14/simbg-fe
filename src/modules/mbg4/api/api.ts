@@ -32,6 +32,7 @@ import {
   type statusBahanBakuSchema,
   homeSummarySchema,
   masaSimpanSchema,
+  menuTersediaSchema,
   pemakaianSchema,
   type PemasokPayload,
   pesananUntukPenerimaanSchema,
@@ -67,11 +68,14 @@ export function fetchMasaSimpan(signal: AbortSignal) {
   return mbg4Request({ path: '/persediaan/masa-simpan', schema: masaSimpanSchema, signal })
 }
 
-export function fetchPemakaian(
-  status: z.infer<typeof statusPemakaianSchema> | undefined,
-  signal: AbortSignal,
-) {
-  return mbg4Request({ path: '/pemakaian', schema: pemakaianSchema, query: { status }, signal })
+export interface FilterPemakaian {
+  status?: z.infer<typeof statusPemakaianSchema>
+  tanggalMulai?: string
+  tanggalSelesai?: string
+}
+
+export function fetchPemakaian(filter: FilterPemakaian, signal: AbortSignal) {
+  return mbg4Request({ path: '/pemakaian', schema: pemakaianSchema, query: { ...filter }, signal })
 }
 
 export function fetchDapur(signal: AbortSignal, status?: 'AKTIF') {
@@ -331,5 +335,49 @@ export function fetchDetailPemakaian(id: string, signal: AbortSignal) {
     path: `/pemakaian/${encodeURIComponent(id)}`,
     schema: detailPemakaianSchema,
     signal,
+  })
+}
+
+export function fetchMenuTersedia(
+  tanggal: string,
+  dapurId: string | undefined,
+  signal: AbortSignal,
+) {
+  return mbg4Request({
+    path: '/pemakaian/menu-tersedia',
+    schema: menuTersediaSchema,
+    query: { tanggal, dapurId },
+    signal,
+  })
+}
+
+export function catatPemakaian(
+  body: { menuSiklusId: string; jumlahPorsi: number },
+  dapurId?: string,
+) {
+  return mbg4Request({
+    path: '/pemakaian/create',
+    method: 'POST',
+    schema: detailPemakaianSchema,
+    query: { dapurId },
+    body,
+  })
+}
+
+export function konfirmasiPemakaian(id: string, detail: { id: string; jumlahDipakai: number }[]) {
+  return mbg4Request({
+    path: `/pemakaian/${encodeURIComponent(id)}/konfirmasi`,
+    method: 'PUT',
+    schema: detailPemakaianSchema,
+    body: { detail },
+  })
+}
+
+export function batalkanPemakaian(id: string, alasan: string) {
+  return mbg4Request({
+    path: '/pemakaian/batalkan',
+    method: 'PUT',
+    schema: detailPemakaianSchema,
+    body: { id, alasan },
   })
 }
