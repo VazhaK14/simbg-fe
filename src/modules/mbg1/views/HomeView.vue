@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import {
   ArrowUpRight,
@@ -206,7 +205,7 @@ const modules = [
 
           <p class="mt-2 text-2xl font-bold tracking-tight text-foreground tabular-nums">
             {{
-              card.money
+              'money' in card && card.money
                 ? rupiah.format(data[card.key])
                 : angka.format(data[card.key])
             }}

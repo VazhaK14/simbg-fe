@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -81,11 +80,9 @@ const kolom: KolomTabel<BahanBaku>[] = [
     judul: 'Status',
     data: x => x.status,
     tampil: x => ({
-      'LAYAK': 'Layak',
-      'PERLU_REVISI': 'Perlu Revisi',
-      'TIDAK_LAYAK': 'Tidak Layak',
+      'TERSEDIA': 'Tersedia',
       'NONAKTIF': 'Nonaktif',
-    }[x.status] ?? x.status),
+    } as Record<string, string>)[x.status] ?? x.status,
   },
   {
     judul: 'Aksi',
@@ -284,4 +281,3 @@ const bolehTambah = computed(() =>
   color: #ffffff !important;
 }
 </style>
-
