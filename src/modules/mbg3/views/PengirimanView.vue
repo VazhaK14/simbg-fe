@@ -3,7 +3,7 @@ import { sessionUser } from '@/shared/auth/session'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { ambilAntrianKonfirmasi, ambilDapur, ambilDetailPengiriman, ambilKurir, ambilPengiriman, berangkatkan, batalkanAlokasi, ubahAlokasi, cekKonfirmasi, konfirmasiPenerimaan, tandaiGagal, type Pengiriman, type PengirimanDetail } from '../api'
 import { pesanGalat } from '@/shared/api/http'
-import { jsPDF } from 'jspdf'
+import { unduhSuratJalan } from '../utils/suratJalan'
 import { useRoute, useRouter } from 'vue-router'
 import { RouterLink } from 'vue-router'
 import DataTabel, { type KolomTabel } from '@/components/elements/DataTabel.vue'
@@ -223,15 +223,7 @@ function cetakSurat(item: Pengiriman) {
   void lihat(item).then(() => {
     if (!detail.value) return
     const d = detail.value
-    const pdf = new jsPDF()
-    pdf.setFontSize(18)
-    pdf.text('Surat Jalan Distribusi Porsi', 14, 20)
-    pdf.setFontSize(11)
-    const lines = [`ID Pengiriman: ${d.id}`, `Tanggal distribusi: ${d.tanggalDistribusi ?? '—'}`, `Jadwal: ${d.jadwalId}`, `Dapur: ${d.dapur?.namaDapur ?? '—'}`, `Sekolah: ${d.sekolah.namaSekolah} (${d.sekolah.npsn})`, `Alamat: ${d.sekolah.alamat}`, `Kontak sekolah: ${d.sekolah.namaKontak ?? '—'} · ${d.sekolah.teleponKontak ?? '—'}`, `Porsi dikirim: ${d.jumlahPorsiDikirim}`, `Kurir: ${d.kurir?.nama ?? '—'} · ${d.kurir?.telepon ?? '—'}`, `Kendaraan: ${d.kurir?.jenisKendaraan ?? '—'} · ${d.kurir?.platNomor ?? '—'}`, `Berangkat: ${d.waktuBerangkat ?? '—'}`, `Estimasi batas tiba: ${d.batasWaktuTiba ?? '—'}`, `Diterima: ${d.waktuDiterima ?? '—'}`, `Porsi diterima: ${d.jumlahPorsiDiterima ?? '—'}`, `Status/kondisi: ${d.status} · ${d.kondisiPenerimaan ?? '—'}`, `Porsi terbuang: ${d.porsiTerbuang ?? '—'}`, `Penerima: ${d.namaPenerimaSekolah ?? '—'}`, `Kode konfirmasi: ${d.kodeKonfirmasi ?? '—'}`, `Catatan: ${d.catatanPenerimaan ?? '—'}`]
-    pdf.text(lines, 14, 34, { maxWidth: 180 })
-    pdf.text('Tanda tangan penerima: __________________________', 14, 177)
-    pdf.text('Tanda tangan kurir: ______________________________', 14, 189)
-    pdf.save(`SuratJalan-${d.id}.pdf`)
+    unduhSuratJalan(d)
   })
 }
 

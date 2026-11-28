@@ -12,7 +12,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Spinner } from '@/components/ui/spinner'
 import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
 import ModalFeedback from '@/components/elements/ModalFeedback.vue'
-import { cekKonfirmasi, konfirmasiPenerimaan } from '../api'
+import { ambilPengiriman, cekKonfirmasi, konfirmasiPenerimaan, type Pengiriman } from '../api'
 
 type Ringkasan = { id: string; namaSekolah: string; namaDapur: string; namaKurir: string; jumlahPorsiDikirim: number; waktuBerangkat: string; batasWaktuTiba: string }
 const route = useRoute()
@@ -23,6 +23,7 @@ const idPengiriman = ref(''); const kode = ref('')
 const verifikasi = ref<Ringkasan | null>(null)
 const jenis = ref<'TERIMA' | 'TOLAK'>('TERIMA'); const diterima = ref(0); const kondisi = ref('BAIK')
 const waktuDiterima = ref(lokal()); const nama = ref(user.nama ?? ''); const catatan = ref('')
+const menunggu = ref<Pengiriman[]>([]); const daftarDimuat = ref(false)
 const memeriksa = ref(false); const menyimpan = ref(false); const galat = ref(''); const berhasil = ref(false)
 
 const idBersih = computed(() => idPengiriman.value.trim().toUpperCase())
@@ -48,7 +49,14 @@ async function cek() {
     const hasil = await cekKonfirmasi(idBersih.value, kodeBersih.value)
     verifikasi.value = hasil; diterima.value = hasil.jumlahPorsiDikirim
     jenis.value = 'TERIMA'; kondisi.value = 'BAIK'; catatan.value = ''; waktuDiterima.value = lokal()
-  } catch (e) { verifikasi.value = null; galat.value = pesanGalat(e) } finally { memeriksa.value = false }
+  } catch (e) {
+    verifikasi.value = null; galat.value = pesanGalat(e)
+    if (daftarDimuat.value && !menunggu.value.some(x => x.id === idBersih.value)) {
+      galat.value += ` ID ${idBersih.value} tidak termasuk pengiriman Dalam Perjalanan untuk sekolah pada akun ini. Pastikan Anda login sebagai operator sekolah tujuan pengiriman tersebut dan pengiriman sudah diberangkatkan.`
+    } else if (daftarDimuat.value) {
+      galat.value += ' Periksa kembali kode pada surat jalan (huruf O dan angka 0, huruf I dan angka 1 mudah tertukar).'
+    }
+  } finally { memeriksa.value = false }
 }
 
 async function simpan() {
@@ -74,7 +82,10 @@ async function simpan() {
 }
 
 function ulangi() { berhasil.value = false; verifikasi.value = null; idPengiriman.value = ''; kode.value = ''; galat.value = '' }
-onMounted(() => { if (route.query.id) idPengiriman.value = String(route.query.id) })
+async function muatMenunggu() {
+  try { menunggu.value = (await ambilPengiriman()).filter(x => x.status === 'DALAM_PERJALANAN'); daftarDimuat.value = true } catch { daftarDimuat.value = false }
+}
+onMounted(() => { if (route.query.id) idPengiriman.value = String(route.query.id); void muatMenunggu() })
 </script>
 
 <template>
@@ -87,6 +98,11 @@ onMounted(() => { if (route.query.id) idPengiriman.value = String(route.query.id
     <Card>
       <CardHeader><CardTitle>1. Verifikasi Kode</CardTitle><CardDescription>Kode terdiri dari huruf dan angka, tidak peka huruf besar/kecil.</CardDescription></CardHeader>
       <CardContent>
+        <div v-if="daftarDimuat" class="mb-4 text-sm">
+          <p v-if="menunggu.length" class="mb-2 text-muted-foreground">Pengiriman Dalam Perjalanan ke sekolah Anda (klik untuk mengisi ID):</p>
+          <p v-else class="text-muted-foreground">Tidak ada pengiriman Dalam Perjalanan untuk sekolah pada akun ini.</p>
+          <div class="flex flex-wrap gap-2"><Button v-for="p in menunggu" :key="p.id" type="button" size="sm" :variant="idBersih === p.id ? 'default' : 'outline'" @click="idPengiriman = p.id">{{ p.id }} · {{ p.jumlahPorsiDikirim.toLocaleString('id-ID') }} porsi</Button></div>
+        </div>
         <form class="grid max-w-2xl grid-cols-1 gap-4 min-[601px]:grid-cols-[1fr_1fr_auto] min-[601px]:items-end" @submit.prevent="cek">
           <div class="grid gap-2"><Label for="id-konfirmasi">ID pengiriman</Label><Input id="id-konfirmasi" v-model="idPengiriman" placeholder="PGR0001" required autocomplete="off" /></div>
           <div class="grid gap-2"><Label for="kode-konfirmasi">Kode konfirmasi</Label><Input id="kode-konfirmasi" v-model="kode" maxlength="6" required autocomplete="off" /></div>
