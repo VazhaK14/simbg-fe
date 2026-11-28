@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { ArrowLeft } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
 import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
@@ -14,6 +16,14 @@ import BidangForm from '../components/BidangForm.vue'
 import { perbaruiNama } from '../session'
 import type { PenggunaSaatIni } from '../types'
 import { labelRole } from '../utils'
+
+const router = useRouter()
+
+// Kembali ke halaman sebelumnya; jika tidak ada riwayat, ke beranda
+function kembali() {
+  if (window.history.state?.back) router.back()
+  else router.push('/')
+}
 
 const profil = ref<PenggunaSaatIni | null>(null)
 const memuat = ref(true)
@@ -96,6 +106,11 @@ onMounted(muat)
 
 <template>
   <section>
+    <Button type="button" class="mb-4" data-uji="tombol-kembali" @click="kembali">
+      <ArrowLeft class="size-4" />
+      Back
+    </Button>
+
     <KepalaHalaman judul="Profil Saya" sub="Lihat data akun Anda, ubah nama, dan ganti password." />
 
     <KeadaanLayar v-if="memuat" jenis="memuat" />

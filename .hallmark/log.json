@@ -1,0 +1,48 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "page",
+  "theme": "brand",
+  "shape": "index editorial",
+  "hero": "settled: head on 1-7, photo on 8-12",
+  "nav": "kept, solid surface",
+  "footer": "mast: BGN logo + wordmark beside a photo",
+  "imagery": "library photos already in public/assets",
+  "photos": [
+   "piring-gizi-seimbang",
+   "sayuran-segar",
+   "bekal-bergizi",
+   "buah-segar"
+  ],
+  "signature": "five-stage chain band, dapur to sekolah",
+  "sections": [
+   "hero",
+   "alur band",
+   "modul index",
+   "pilar split",
+   "penutup",
+   "footer"
+  ],
+  "waived": [
+   "styling: tailwind-only, no tokens.css/base.css/stamp per user",
+   "26b disabled: links only, no form controls"
+  ],
+  "prompt": "SIMBG portal landing page for program operators",
+  "date": "2026-11-28"
+ },
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "theme": "brand",
+  "shape": "app screen",
+  "signature": "persediaan batch ledger",
+  "prompt": "SIMBG4 pengadaan dan persediaan app screens",
+  "waived": [
+   "63 CatatPemakaian option text (asserted by e2e)",
+   "styling: tailwind-only, no tokens.css/base.css/stamp per user"
+  ],
+  "date": "2026-11-28"
+ }
+]

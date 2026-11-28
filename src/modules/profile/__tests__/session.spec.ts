@@ -78,9 +78,12 @@ describe('utilitas akun', () => {
     expect(tujuanAman(undefined)).toBe('/')
   })
 
-  it('tidak mengizinkan ubah atau nonaktifkan akun ADMIN atau akun nonaktif', () => {
-    expect(akunDapatDiubah({ role: 'ADMIN', status: 'ACTIVE' })).toBe(false)
-    expect(akunDapatDiubah({ role: 'AHLI_GIZI', status: 'INACTIVE' })).toBe(false)
-    expect(akunDapatDiubah({ role: 'AHLI_GIZI', status: 'ACTIVE' })).toBe(true)
+  it('hanya mengizinkan ubah akun aktif selain akun sendiri dan akun admin seeder', () => {
+    const akun = { id: 'USR0002', username: 'admin_lain', status: 'ACTIVE' } as const
+
+    expect(akunDapatDiubah(akun, 'USR0001')).toBe(true)
+    expect(akunDapatDiubah(akun, 'USR0002')).toBe(false)
+    expect(akunDapatDiubah({ ...akun, username: 'dummy_admin' }, 'USR0001')).toBe(false)
+    expect(akunDapatDiubah({ ...akun, status: 'INACTIVE' }, 'USR0001')).toBe(false)
   })
 })

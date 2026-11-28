@@ -8,6 +8,8 @@ import {
 } from '@/lib/errorHandler'
 import { responseEnvelopeSchema } from '@/lib/schema'
 
+export { getErrorMessage as pesanGalat } from '@/lib/errorHandler'
+
 type Method = 'GET' | 'POST' | 'PUT' | 'DELETE'
 type Params = Record<string, string | number | null | undefined>
 
@@ -73,8 +75,29 @@ export function buatHttp(baseUrl: string, opsi: OpsiHttp = {}) {
 
     if (!response.ok) {
       if (response.status === 401 && token) opsi.saatTidakSah?.()
+      if (response.status === 403 && typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('simbg:forbidden', { detail: { message: getApiMessage(payload) } }))
+      }
+      if (response.status === 503 && typeof window !== 'undefined') {
+        const detail = getApiMessage(payload)
+        const serviceUrl = new URL(base, window.location.origin)
+        const port = serviceUrl.port
+        const named = detail.match(/MBG[1-5]|Profile/i)?.[0]
+        const service = named ?? ({
+          '8081': 'MBG1', '8082': 'MBG2', '8083': 'MBG3', '8084': 'MBG4', '8085': 'MBG5', '8080': 'Profile',
+          '52.87.56.189': 'MBG1', '54.198.37.238': 'MBG2', '52.206.144.46': 'MBG3',
+          '44.210.155.137': 'MBG4', '18.205.125.141': 'Profile', 'simbg5.trueardian.com': 'MBG5',
+        }[port || serviceUrl.hostname] ?? 'Layanan SIMBG')
+        window.dispatchEvent(new CustomEvent('simbg:service-unavailable', { detail: { service, message: detail } }))
+      }
       throw createHttpError(response.status, payload)
     }
     return schema.parse(responseEnvelopeSchema.parse(payload).data)
   }
+}
+
+function getApiMessage(payload: unknown): string {
+  if (!payload || typeof payload !== 'object' || !('message' in payload)) return 'Terjadi kesalahan pada server.'
+  const message = (payload as { message?: unknown }).message
+  return typeof message === 'string' && message.trim() ? message : 'Terjadi kesalahan pada server.'
 }

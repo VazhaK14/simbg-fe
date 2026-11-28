@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { toast } from 'vue-sonner'
 import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
@@ -21,31 +21,35 @@ import { ambilDaftarAkun, nonaktifkanAkun, type FilterAkun } from '../api/akun'
 import AkunFormModal from '../components/AkunFormModal.vue'
 import BidangForm from '../components/BidangForm.vue'
 import StatusAkunBadge from '../components/StatusAkunBadge.vue'
+import { useSesi } from '../session'
 import type { Akun, Role } from '../types'
 import { akunDapatDiubah, labelRole } from '../utils'
 
 const filter = reactive<FilterAkun>({ role: '', q: '' })
-const semua = ref<Akun[]>([])
+const daftar = ref<Akun[]>([])
 const memuat = ref(true)
 const galat = ref('')
+const halaman = ref<HTMLElement | null>(null)
+const { pengguna } = useSesi()
 let tunda: ReturnType<typeof setTimeout> | undefined
-let permintaanTerakhir = 0
+let batalMuat: AbortController | undefined
 
-// Akun yang dinonaktifkan tidak lagi ditampilkan pada tabel.
-const daftar = computed(() => semua.value.filter((a) => a.status === 'ACTIVE'))
 const opsiFilterRole = Object.entries(labelRole) as [Role, string][]
 
 async function muat() {
-  const nomor = ++permintaanTerakhir
+  clearTimeout(tunda)
+  batalMuat?.abort()
+  batalMuat = new AbortController()
+  const { signal } = batalMuat
   memuat.value = true
   galat.value = ''
   try {
-    const hasil = await ambilDaftarAkun(filter)
-    if (nomor === permintaanTerakhir) semua.value = hasil
+    const hasil = await ambilDaftarAkun(filter, signal)
+    if (!signal.aborted) daftar.value = hasil
   } catch (e) {
-    if (nomor === permintaanTerakhir) galat.value = getErrorMessage(e)
+    if (!signal.aborted) galat.value = getErrorMessage(e)
   } finally {
-    if (nomor === permintaanTerakhir) memuat.value = false
+    if (!signal.aborted) memuat.value = false
   }
 }
 
@@ -55,19 +59,18 @@ function reset() {
 }
 
 onMounted(muat)
-onBeforeUnmount(() => clearTimeout(tunda))
+onBeforeUnmount(() => {
+  clearTimeout(tunda)
+  batalMuat?.abort()
+})
 
-watch(
-  () => filter.role,
-  () => muat(),
-)
-watch(
-  () => filter.q,
-  () => {
-    clearTimeout(tunda)
-    tunda = setTimeout(muat, 350)
-  },
-)
+watch([() => filter.role, () => filter.q], ([role, q], [roleSebelumnya]) => {
+  clearTimeout(tunda)
+  batalMuat?.abort()
+  memuat.value = true
+  if (role !== roleSebelumnya || q.trim() === '') void muat()
+  else tunda = setTimeout(muat, 350)
+})
 
 const modalForm = reactive<{ tampil: boolean; mode: 'tambah' | 'ubah'; akun: Akun | null }>({
   tampil: false,
@@ -85,11 +88,15 @@ function bukaUbah(akun: Akun) {
 
 async function setelahTersimpan(akun: { username: string }) {
   modalForm.tampil = false
-  toast.success(
-    modalForm.mode === 'tambah'
-      ? `Akun ${akun.username} berhasil dibuat.`
-      : `Akun ${akun.username} berhasil diperbarui.`,
-  )
+  if (modalForm.mode === 'tambah') {
+    toast.success(`Akun ${akun.username} berhasil dibuat.`)
+    if (filter.role || filter.q) {
+      reset()
+      return
+    }
+  } else {
+    toast.success(`Akun ${akun.username} berhasil diperbarui.`)
+  }
   await muat()
 }
 
@@ -98,13 +105,13 @@ const memprosesNonaktif = ref(false)
 
 async function konfirmasiNonaktif() {
   const akun = sasaranNonaktif.value
-  if (!akun) return
+  if (!akun || memprosesNonaktif.value) return
   memprosesNonaktif.value = true
   try {
     await nonaktifkanAkun(akun.id)
     sasaranNonaktif.value = null
     toast.success(`Akun ${akun.username} berhasil dinonaktifkan.`)
-    await muat()
+    if (halaman.value) await muat()
   } catch (e) {
     sasaranNonaktif.value = null
     toast.error(getErrorMessage(e), { duration: 7000 })
@@ -115,7 +122,7 @@ async function konfirmasiNonaktif() {
 </script>
 
 <template>
-  <section>
+  <section ref="halaman" tabindex="-1">
     <KepalaHalaman judul="Akun Pengguna" sub="Kelola akun pengguna SIMBG.">
       <Button type="button" data-uji="tambah-akun" @click="bukaTambah">Tambah Akun</Button>
     </KepalaHalaman>
@@ -172,17 +179,26 @@ async function konfirmasiNonaktif() {
           <TableCell><StatusAkunBadge :nilai="a.status" /></TableCell>
           <TableCell>
             <div class="flex flex-wrap gap-2">
-              <Button as-child variant="outline"
-                ><RouterLink :to="`/akun/${a.id}`">Detail</RouterLink></Button
-              >
-              <template v-if="akunDapatDiubah(a)">
-                <Button type="button" variant="outline" data-uji="ubah-akun" @click="bukaUbah(a)"
+              <Button as-child variant="outline">
+                <RouterLink :to="{ name: 'akun-detail', params: { id: a.id } }">
+                  Detail<span class="sr-only"> {{ a.username }}</span>
+                </RouterLink>
+              </Button>
+              <template v-if="akunDapatDiubah(a, pengguna?.id)">
+                <Button
+                  type="button"
+                  variant="outline"
+                  data-uji="ubah-akun"
+                  :aria-label="`Ubah ${a.username}`"
+                  @click="bukaUbah(a)"
                   >Ubah</Button
                 >
                 <Button
+                  v-if="a.role !== 'ADMIN'"
                   type="button"
                   variant="destructive"
                   data-uji="nonaktifkan-akun"
+                  :aria-label="`Nonaktifkan ${a.username}`"
                   @click="sasaranNonaktif = a"
                   >Nonaktifkan</Button
                 >
@@ -197,6 +213,7 @@ async function konfirmasiNonaktif() {
       :tampil="modalForm.tampil"
       :mode="modalForm.mode"
       :akun="modalForm.akun"
+      :fokus-cadangan="halaman"
       @tutup="modalForm.tampil = false"
       @tersimpan="setelahTersimpan"
     />
@@ -208,6 +225,7 @@ async function konfirmasiNonaktif() {
       label-ya="Nonaktifkan"
       bahaya
       :memproses="memprosesNonaktif"
+      :fokus-cadangan="halaman"
       @konfirmasi="konfirmasiNonaktif"
       @batal="sasaranNonaktif = null"
     />

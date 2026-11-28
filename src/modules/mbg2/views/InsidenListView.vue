@@ -3,7 +3,7 @@ import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { buttonVariants, Button } from '@/components/ui/button'
 
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ambilDaftarInsiden } from '@/modules/mbg2/api/insiden'
 import { getErrorMessage } from '@/lib/errorHandler'
@@ -96,11 +96,17 @@ async function muat() {
 }
 
 function reset() {
+  const sudahKosong = !filter.status && !filter.jenis && !filter.tingkatKeparahan
   filter.status = ''
   filter.jenis = ''
   filter.tingkatKeparahan = ''
-  void muat()
+  if (sudahKosong) void muat()
 }
+
+watch(
+  () => [filter.status, filter.jenis, filter.tingkatKeparahan],
+  () => void muat(),
+)
 
 onMounted(muat)
 </script>
@@ -119,7 +125,7 @@ onMounted(muat)
     <form class="alat" novalidate @submit.prevent="muat">
       <div class="grid min-w-0 content-start gap-2.5">
         <Label for="filter-status">Status</Label>
-        <NativeSelect id="filter-status" v-model="filter.status" @change="muat">
+        <NativeSelect id="filter-status" v-model="filter.status">
           <option value="">Semua status</option>
           <option v-for="o in opsi(labelStatusInsiden)" :key="o.nilai" :value="o.nilai">
             {{ o.label }}
@@ -128,7 +134,7 @@ onMounted(muat)
       </div>
       <div class="grid min-w-0 content-start gap-2.5">
         <Label for="filter-jenis">Jenis</Label>
-        <NativeSelect id="filter-jenis" v-model="filter.jenis" @change="muat">
+        <NativeSelect id="filter-jenis" v-model="filter.jenis">
           <option value="">Semua jenis</option>
           <option v-for="o in opsi(labelJenisInsiden)" :key="o.nilai" :value="o.nilai">
             {{ o.label }}
@@ -137,7 +143,7 @@ onMounted(muat)
       </div>
       <div class="grid min-w-0 content-start gap-2.5">
         <Label for="filter-keparahan">Tingkat keparahan</Label>
-        <NativeSelect id="filter-keparahan" v-model="filter.tingkatKeparahan" @change="muat">
+        <NativeSelect id="filter-keparahan" v-model="filter.tingkatKeparahan">
           <option value="">Semua tingkat</option>
           <option v-for="o in opsi(labelTingkatKeparahan)" :key="o.nilai" :value="o.nilai">
             {{ o.label }}
