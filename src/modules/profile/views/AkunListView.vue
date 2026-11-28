@@ -110,8 +110,9 @@ async function konfirmasiNonaktif() {
   try {
     await nonaktifkanAkun(akun.id)
     sasaranNonaktif.value = null
+    // PBI-FE-PR-07: akun yang berhasil dinonaktifkan langsung dihapus dari tabel.
+    daftar.value = daftar.value.filter(({ id }) => id !== akun.id)
     toast.success(`Akun ${akun.username} berhasil dinonaktifkan.`)
-    if (halaman.value) await muat()
   } catch (e) {
     sasaranNonaktif.value = null
     toast.error(getErrorMessage(e), { duration: 7000 })
@@ -194,7 +195,6 @@ async function konfirmasiNonaktif() {
                   >Ubah</Button
                 >
                 <Button
-                  v-if="a.role !== 'ADMIN'"
                   type="button"
                   variant="destructive"
                   data-uji="nonaktifkan-akun"

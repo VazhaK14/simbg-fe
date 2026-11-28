@@ -105,7 +105,6 @@ const barisDetail = computed(() => {
           >Ubah</Button
         >
         <Button
-          v-if="akun.role !== 'ADMIN'"
           type="button"
           variant="destructive"
           data-uji="nonaktifkan-akun"
