@@ -103,7 +103,7 @@ const kolomTabel = computed<KolomTabel<Pengiriman>[]>(() => antrian.value ? [
   { judul: 'Berangkat', data: x => x.waktuBerangkat ?? '' },
   { judul: 'Batas Tiba', data: x => x.batasWaktuTiba ?? '' },
   { judul: 'Hitung Mundur', data: x => x.batasWaktuTiba ? Math.max(0, new Date(x.batasWaktuTiba).getTime() - sekarang.value) : Number.MAX_SAFE_INTEGER, tampil: x => hitungSisaWaktu(x) },
-  { judul: 'Aksi', data: x => x.id, tampil: x => `<a data-rute="/mbg3/pengiriman?detail=${encodeURIComponent(x.id)}" href="/mbg3/pengiriman?detail=${encodeURIComponent(x.id)}" class="${buttonVariants({ variant: 'outline', size: 'sm' })}">Detail</a>${x.batasWaktuTiba && new Date(x.batasWaktuTiba).getTime() <= sekarang.value ? ` <a data-rute="/mbg3/pengiriman/${encodeURIComponent(x.id)}/gagal" href="/mbg3/pengiriman/${encodeURIComponent(x.id)}/gagal" class="${buttonVariants({ variant: 'destructive', size: 'sm' })}">Tandai gagal</a>` : ''}`, bisaUrut: false },
+  { judul: 'Aksi', data: x => x.id, tampil: x => `<a data-rute="/mbg3/pengiriman/${encodeURIComponent(x.id)}" href="/mbg3/pengiriman/${encodeURIComponent(x.id)}" class="${buttonVariants({ variant: 'outline', size: 'sm' })}">Detail</a>${canDispatch && x.batasWaktuTiba && new Date(x.batasWaktuTiba).getTime() <= sekarang.value ? ` <a data-rute="/mbg3/pengiriman/${encodeURIComponent(x.id)}/gagal" href="/mbg3/pengiriman/${encodeURIComponent(x.id)}/gagal" class="${buttonVariants({ variant: 'destructive', size: 'sm' })}">Tandai gagal</a>` : ''}`, bisaUrut: false },
 ] : [
   { judul: 'ID Pengiriman', data: x => x.id }, { judul: 'Tanggal Distribusi', data: x => x.tanggalDistribusi ?? '' },
   { judul: 'Dapur', data: x => x.namaDapur ?? '' }, { judul: 'Sekolah', data: x => x.sekolah?.namaSekolah ?? '' },
@@ -111,7 +111,7 @@ const kolomTabel = computed<KolomTabel<Pengiriman>[]>(() => antrian.value ? [
   { judul: 'Status', data: x => x.status },
   ...(operator ? [{ judul: 'Sisa Waktu', data: (x: Pengiriman) => x.batasWaktuTiba ? new Date(x.batasWaktuTiba).getTime() : Number.MAX_SAFE_INTEGER, tampil: (x: Pengiriman) => x.status === 'DALAM_PERJALANAN' ? hitungSisaWaktu(x) : '—', bisaUrut: false }] : []),
   { judul: 'Aksi', data: x => x.id, tampil: x => {
-    const detailUrl = `/mbg3/pengiriman?detail=${encodeURIComponent(x.id)}`
+    const detailUrl = `/mbg3/pengiriman/${encodeURIComponent(x.id)}`
     const links = [`<a data-rute="${detailUrl}" href="${detailUrl}" class="${buttonVariants({ variant: 'outline', size: 'sm' })}">Detail</a>`]
     if (canPrintWaybill && !['DIJADWALKAN','DIBATALKAN'].includes(x.status)) { const url = `/mbg3/pengiriman?surat=${encodeURIComponent(x.id)}`; links.push(`<a data-rute="${url}" href="${url}" class="${buttonVariants({ variant: 'outline', size: 'sm' })}">Surat jalan</a>`) }
     if (canDispatch && x.status === 'DIJADWALKAN') { const url = `/mbg3/pengiriman/${encodeURIComponent(x.id)}/berangkat`; links.push(`<a data-rute="${url}" href="${url}" class="${buttonVariants({ size: 'sm' })}">Berangkat</a>`) }
@@ -213,18 +213,9 @@ async function konfirmasi() {
   } catch (error) { galat.value = pesanGalat(error) }
 }
 
-async function lihat(item: Pengiriman) {
-  try { detail.value = await ambilDetailPengiriman(item.id) }
-  catch (error) { galat.value = pesanGalat(error) }
-}
-
 function cetakSurat(item: Pengiriman) {
   if (['DIJADWALKAN', 'DIBATALKAN'].includes(item.status)) return
-  void lihat(item).then(() => {
-    if (!detail.value) return
-    const d = detail.value
-    void unduhSuratJalan(d)
-  })
+  ambilDetailPengiriman(item.id).then(unduhSuratJalan).catch((error: unknown) => { galat.value = pesanGalat(error) })
 }
 
 const konfirmasiOperator = computed(() => operator && tabOperator.value === 'menunggu')
@@ -238,13 +229,13 @@ function pilihTab(tab: TabOperator) {
 let timer: ReturnType<typeof setInterval> | undefined
 async function bukaDariRute() {
   if (route.query.status) statusFilter.value = String(route.query.status)
+  if (route.query.detail) { void router.replace(`/mbg3/pengiriman/${String(route.query.detail)}`); return }
   if (operator && route.query.view === 'konfirmasi') { void router.replace('/mbg3/pengiriman/konfirmasi'); return }
   tabOperator.value = route.query.view === 'menunggu' ? 'menunggu' : route.query.view === 'riwayat' ? 'riwayat' : 'semua'
   await muat()
   const target = String(route.query.detail ?? route.query.gagal ?? route.query.konfirmasi ?? route.query.dispatch ?? route.query.surat ?? '')
   if (target) {
     const row = daftar.value.find(x => x.id === target)
-    if (route.query.detail && row) await lihat(row)
     if (route.query.gagal && row) await gagal(row)
     if (route.query.konfirmasi && row) mulaiKonfirmasi(row)
     if (route.query.dispatch && row) dispatchPilihan.value = row

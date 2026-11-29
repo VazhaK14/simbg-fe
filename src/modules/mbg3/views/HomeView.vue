@@ -35,7 +35,7 @@ onMounted(muat)
     <KeadaanLayar v-else-if="galat" jenis="galat" judul="Ringkasan gagal dimuat" :pesan="galat"><Button variant="outline" @click="muat">Coba lagi</Button></KeadaanLayar>
     <template v-else-if="ringkasan">
       <div v-if="operator" class="grid grid-cols-1 gap-4 min-[701px]:grid-cols-2">
-        <RouterLink to="/mbg3/pengiriman?view=konfirmasi" class="block rounded-xl border bg-primary p-6 text-primary-foreground shadow-sm transition hover:brightness-95">
+        <RouterLink to="/mbg3/pengiriman/konfirmasi" class="block rounded-xl border bg-primary p-6 text-primary-foreground shadow-sm transition hover:brightness-95">
           <span class="text-xs font-semibold uppercase tracking-wider">Pengiriman menunggu konfirmasi</span>
           <strong class="mt-3 block text-4xl font-extrabold">{{ angka(ringkasan.sedangDalamPerjalanan) }}</strong>
           <span class="mt-2 block text-sm">Lihat pengiriman untuk sekolah Anda</span>
