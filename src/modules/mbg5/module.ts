@@ -35,10 +35,11 @@ export const mbg5Module: ModuleDefinition = {
       label: 'Pertanggungjawaban',
       items: [
         { label: 'Klaim', icon: FileText, to: '/mbg5/klaim', roles: roleRingkasan },
-        { label: 'Invoice', icon: Receipt, roles: roleRingkasan },
+        { label: 'Invoice', icon: Receipt, to: '/mbg5/invoice', roles: roleRingkasan },
         {
           label: 'Statistik Klaim dan Invoice',
           icon: ChartNoAxesColumn,
+          to: '/mbg5/statistik',
           roles: roleKelolaAnggaran,
         },
         { label: 'Denda Insiden', icon: Siren, roles: [...roleKelolaAnggaran, 'OPERATOR_SEKOLAH'] },
