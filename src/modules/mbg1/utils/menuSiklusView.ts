@@ -100,28 +100,77 @@ export interface Ringkas {
   diperbarui: string | null
 }
 
+
 export function bacaRingkas(raw: Raw): Ringkas {
-  const targetPenerima = keAngka(ambil(raw, 'targetPenerima', 'target_penerima'))
-  const biayaPerPorsi = keAngka(ambil(raw, 'biayaPerPorsi', 'biaya_per_porsi'))
+  const targetPenerima = keAngka(
+    ambil(raw, 'targetPenerima', 'target_penerima')
+  )
+
+  const biayaPerPorsi = keAngka(
+    ambil(raw, 'biayaPerPorsi', 'biaya_per_porsi')
+  )
+
   const totalBiaya =
     keAngka(ambil(raw, 'totalBiayaHari', 'totalBiaya', 'total_biaya')) ??
-    (biayaPerPorsi != null && targetPenerima != null ? biayaPerPorsi * targetPenerima : null)
+    (biayaPerPorsi != null && targetPenerima != null
+      ? biayaPerPorsi * targetPenerima
+      : null)
+
+  // Ambil nama sekolah terlebih dahulu
+  const namaSekolah = ambil(
+    raw,
+    'namaSekolah',
+    'sekolahNama',
+    'sekolah.nama',
+    'sekolahTujuan.nama'
+  )
+
+  // Jika nama tidak tersedia, gunakan ID sekolah
+  const sekolahId = ambil(
+    raw,
+    'sekolahId',
+    'sekolah_id',
+    'sekolah.id',
+    'sekolahTujuan.id'
+  )
+
+  const sekolah =
+    namaSekolah != null &&
+    String(namaSekolah).trim() !== '' &&
+    String(namaSekolah).trim() !== '-'
+      ? String(namaSekolah)
+      : keTeks(sekolahId, 'Belum ditentukan')
 
   return {
     id: keTeks(ambil(raw, 'id'), ''),
-    namaMenu: keTeks(ambil(raw, 'resepNamaMenu', 'namaMenu', 'namaResep', 'resep.nama', 'resep.namaResep'), 'Menu Siklus'),
-    kelompok: keTeks(ambil(raw, 'kelompokSasaranNama', 'namaKelompok', 'kelompokSasaran.nama', 'kelompok.nama', 'kelompok')),
-    resep: keTeks(ambil(raw, 'resepNamaMenu', 'namaResep', 'resep.nama', 'resep.namaResep', 'namaMenu')),
-    resepKode: keTeks(ambil(raw, 'resepId', 'resep.id', 'kodeResep'), ''),
-    sekolah: keTeks(ambil(raw, 'namaSekolah', 'sekolahNama', 'sekolah.nama', 'sekolahTujuan.nama'), 'Belum ditentukan'),
+    namaMenu: keTeks(
+      ambil(raw, 'resepNamaMenu', 'namaMenu', 'namaResep', 'resep.nama', 'resep.namaResep'),
+      'Menu Siklus'
+    ),
+    kelompok: keTeks(
+      ambil(raw, 'kelompokSasaranNama', 'namaKelompok', 'kelompokSasaran.nama', 'kelompok.nama', 'kelompok')
+    ),
+    resep: keTeks(
+      ambil(raw, 'resepNamaMenu', 'namaResep', 'resep.nama', 'resep.namaResep', 'namaMenu')
+    ),
+    resepKode: keTeks(
+      ambil(raw, 'resepId', 'resep.id', 'kodeResep'),
+      ''
+    ),
+    sekolah,
     tanggal: keTeks(ambil(raw, 'tanggal'), ''),
     targetPenerima,
     biayaPerPorsi,
     totalBiaya,
-    dibuat: keTeksNullable(ambil(raw, 'createdAt', 'dibuatPada', 'dibuat', 'created_at')),
-    diperbarui: keTeksNullable(ambil(raw, 'updatedAt', 'diperbaruiPada', 'diperbarui', 'updated_at')),
+    dibuat: keTeksNullable(
+      ambil(raw, 'createdAt', 'dibuatPada', 'dibuat', 'created_at')
+    ),
+    diperbarui: keTeksNullable(
+      ambil(raw, 'updatedAt', 'diperbaruiPada', 'diperbarui', 'updated_at')
+    ),
   }
 }
+
 
 function keTeksNullable(v: unknown): string | null {
   if (v == null || v === '') return null

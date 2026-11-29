@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/shared/auth/session', () => ({
-  onSessionExpired: vi.fn(),
-  restoreSession: vi.fn(),
+  onSessionExpired: vi.fn<() => void>(),
+  restoreSession: vi.fn<() => void>(),
 }))
 
 import { restoreSession } from '@/shared/auth/session'
