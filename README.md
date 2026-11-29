@@ -14,6 +14,7 @@ Dibuat untuk Tugas Individu APAP (CSIM603026), Fasilkom UI, NPM 2406496422. Back
 - [Route dan Fitur](#route-dan-fitur)
 - [Integrasi API](#integrasi-api)
 - [Endpoint MBG2](#endpoint-mbg2)
+- [Anggaran (SIMBG5)](#anggaran-simbg5)
 - [Alur Status Penerima](#alur-status-penerima)
 - [Catatan Implementasi](#catatan-implementasi)
 - [Membuat Modul](#membuat-modul)
@@ -200,7 +201,7 @@ Saat menjalankan `npm run dev`, gunakan pill **Ganti akun** di pojok kanan bawah
 | `/penerima/statistik`          | Statistik penerima                       |
 | `/login`                       | Halaman masuk (khusus yang belum login)  |
 | `/profil`                      | Profil sendiri: data akun, ubah nama, ganti password |
-| `/akun`                        | Daftar akun, tambah, ubah, nonaktifkan (ADMIN) |
+| `/akun`                        | Daftar, tambah, ubah, dan nonaktifkan akun (ADMIN) |
 | `/akun/:id`                    | Detail akun (ADMIN)                      |
 | `/403`                         | Halaman akses ditolak                    |
 | `/ds`                          | Galeri Design System                     |
@@ -210,7 +211,13 @@ Route MBG2 lama pada tabel diteruskan ke URL dengan awalan `/mbg2`.
 
 ## Autentikasi dan Akun (Profile)
 
-Login memakai `src/shared/auth/session.ts`: `POST /auth/login` pada layanan Profile, lalu token disimpan di `sessionStorage` dan data pengguna dipulihkan lewat `GET /auth/me`. Klien HTTP mengirim token sebagai header `Authorization: Bearer`. Token yang sudah kedaluwarsa atau ditolak server (401) menghapus sesi dan mengarahkan pengguna ke halaman login. Modul `src/modules/profile/` memuat halaman profil dan manajemen akun, serta `session.ts` sebagai lapisan tipis di atas sesi bersama tersebut. Respons `PUT /akun/{id}` berupa daftar berisi satu akun tanpa `status`, `email`, dan `telepon`, sedangkan `DELETE /akun/{id}` berupa daftar kosong. Klien di `api/akun.ts` menyesuaikan keduanya. Mengubah role ke Kepala SPPG, Ahli Gizi, atau Petugas SPPG ditolak backend jika akun belum punya dapur (Operator Sekolah butuh sekolah), dan pesannya ditampilkan pada form.
+Login memakai `src/shared/auth/session.ts`: `POST /auth/login` pada layanan Profile, lalu token disimpan di `sessionStorage` dan data pengguna dipulihkan lewat `GET /auth/me`. Klien HTTP mengirim token sebagai header `Authorization: Bearer`. Token yang sudah kedaluwarsa atau ditolak server (401) menghapus sesi dan mengarahkan pengguna ke halaman login. Modul `src/modules/profile/` memuat halaman profil dan manajemen akun, serta `session.ts` sebagai lapisan tipis di atas sesi bersama tersebut.
+
+`/akun` mengambil akun aktif dan nonaktif dari `GET /api/akun`. Filter `role` dan pencarian `q` (username atau nama) diproses oleh layanan Profile. `/akun/:id` mengambil detail dari `GET /api/akun/{id}`, menampilkan label role dan waktu pembuatan serta pembaruan, dan memberi pesan saat akun tidak ditemukan.
+
+Akun nonaktif, akun sendiri, dan akun ADMIN tidak memiliki aksi Ubah atau Nonaktifkan. Akun ADMIN hanya dibuat oleh seeder (`dummy_admin` dan admin dari `AdminSeeder`), karena `POST /api/akun` menolak role ADMIN dan form Ubah tidak menawarkan role ADMIN. Form Ubah (PBI-FE-PR-06) hanya menampilkan dan mengirim nama dan role ke `PUT /api/akun/{id}`; username dan password tidak ditampilkan. Pilihan role terkait dapur atau sekolah memerlukan ID relasi yang sudah tersimpan, karena endpoint tersebut tidak dapat mengisi ID tersebut. Setelah berhasil, modal tertutup dan daftar atau detail dimuat ulang. Nonaktifkan (PBI-FE-PR-07) membuka dialog konfirmasi sebelum `DELETE /api/akun/{id}`. Jika berhasil, akun langsung dihapus dari tabel; jika gagal, pesan dari backend ditampilkan.
+
+ADMIN bisa membuat akun lewat **Tambah Akun** dan **Simpan**. Form mengirim username, password, nama, dan role ke `POST /api/akun`. Kepala SPPG, Ahli Gizi, dan Petugas SPPG juga wajib memilih dapur dari MBG3 atau mengisi ID dapur secara manual jika daftar dapur gagal dimuat. Setelah akun dibuat, modal tertutup dan tabel dimuat ulang. Filter direset agar akun baru terlihat.
 
 Route dapat dibatasi lewat `meta` pada `src/router/index.ts` dan `src/modules/*/routes.ts`: `roles` (hanya role tertentu, selain itu diarahkan ke `/403`) dan `requiresAuth` (cukup sudah login). Halaman MBG2 dibatasi per role memakai daftar di `src/modules/mbg2/utils/akses.ts`, dan menu modul memakai daftar yang sama. Halaman `/profil` dapat dibuka semua pengguna yang sudah login, sedangkan menu **Akun** hanya muncul untuk role ADMIN.
 
@@ -249,6 +256,20 @@ Modul MBG2 memanggil API melalui fungsi di `src/modules/mbg2/api/`. Klien bersam
 | GET    | `/wilayah/villages/{code}`            | Daftar desa/kelurahan           |
 
 Untuk endpoint, payload, dan aturan bisnis terbaru, lihat dokumentasi backend terkait. Kartu penerima dibuat di browser sebagai PDF. Status penerima dan operasi yang memengaruhi data mengikuti aturan backend.
+
+## Anggaran (SIMBG5)
+
+| Halaman | Route | Role |
+| --- | --- | --- |
+| Beranda dan daftar sekolah | `/mbg5`, `/mbg5/sekolah` | ADMIN, KOORDINATOR_BGN, KEPALA_SPPG |
+| Daftar, tambah, dan detail anggaran | `/mbg5/anggaran`, `/mbg5/anggaran/tambah`, `/mbg5/anggaran/:anggaranId` | ADMIN, KOORDINATOR_BGN |
+| Daftar, tambah, detail, dan ubah komponen | `/mbg5/anggaran/:anggaranId/komponen` dengan halaman `tambah`, `:komponenId`, dan `:komponenId/ubah` | ADMIN, KOORDINATOR_BGN |
+
+Beranda menampilkan nilai dari `GET /home`, termasuk jumlah dan nominal invoice sesuai scope pengguna yang diterapkan backend. Daftar dan pilihan sekolah memakai `GET /sekolah` SIMBG5. Detail anggaran dan daftar komponen mengambil pagu, alokasi, dan sisa dana dari backend. Buka **Lihat Komponen** dari detail anggaran untuk melihat dan mengubah komponen di bawah anggaran tersebut.
+
+Form komponen mengambil katalog dari `GET /api/bahan` SIMBG4 memakai JWT Profile. Tambah komponen hanya menawarkan bahan aktif. Saat mengubah komponen, pengguna dapat mempertahankan bahan lama yang sudah nonaktif. SIMBG5 mengambil nama komponen dari katalog dan memvalidasi pagu, dana terpakai, serta tarif maksimum saat menyimpan. Pesan penolakan tampil di form.
+
+Untuk menjalankan paket secara lokal, arahkan `VITE_MBG5_API_URL` ke SIMBG5 tanpa akhiran `/api`, `VITE_MBG4_API_URL` ke SIMBG4 dengan akhiran `/api`, dan `VITE_PROFILE_API_URL` ke Profile. SIMBG5 juga memerlukan akses ke SIMBG2 untuk membaca sekolah.
 
 ## Alur Status Penerima
 
@@ -301,6 +322,8 @@ npm run preview
 ```
 
 Build produksi berada di `dist/`. Dockerfile repository menyalin hasil build tersebut ke Nginx; jalankan `npm run build` sebelum membangun image. Konfigurasi Nginx menyediakan fallback ke `index.html` agar route Vue Router dapat dibuka langsung.
+
+Untuk menjalankan pemeriksaan yang sama dengan pipeline merge request, gunakan `npm run lint-ci`, `npm run test:unit -- --run`, dan `npm run build`.
 
 ### Alamat backend di Nginx
 

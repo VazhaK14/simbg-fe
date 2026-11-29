@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { CircleDot, Eye } from '@lucide/vue'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { z } from 'zod'
@@ -6,8 +7,6 @@ import Mbg4PageHeader from '../components/Mbg4PageHeader.vue'
 import KeadaanLayar from '@/components/elements/KeadaanLayar.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import {
   Table,
@@ -23,6 +22,9 @@ import { sessionUser } from '@/shared/auth/session'
 import { fetchPemakaian } from '../api/api'
 import { statusPemakaianSchema } from '../api/schema'
 import { useMbg4ScopedResource } from '../api/useMbg4Resource'
+import FilterField from '../components/FilterField.vue'
+import Mbg4Toolbar from '../components/Mbg4Toolbar.vue'
+import FilterDateRange from '../components/FilterDateRange.vue'
 import { pemakaianWriteRoles } from '../module'
 
 const route = useRoute()
@@ -39,6 +41,21 @@ const invalidRange = computed(
 function setFilter(key: 'status' | 'tanggalMulai' | 'tanggalSelesai', value: unknown) {
   void router.replace({
     query: { ...route.query, [key]: typeof value === 'string' && value ? value : undefined },
+  })
+}
+
+const activeCount = computed(
+  () => [status.value, tanggalMulai.value, tanggalSelesai.value].filter(Boolean).length,
+)
+
+function resetFilter() {
+  void router.replace({
+    query: {
+      ...route.query,
+      status: undefined,
+      tanggalMulai: undefined,
+      tanggalSelesai: undefined,
+    },
   })
 }
 
@@ -78,9 +95,8 @@ const badgeVariants = {
         <RouterLink :to="{ name: 'mbg4-pemakaian-catat' }">Catat Pemakaian</RouterLink>
       </Button>
     </Mbg4PageHeader>
-    <div class="grid gap-4 sm:max-w-3xl sm:grid-cols-3">
-      <div class="grid gap-2">
-        <Label for="status-pemakaian">Status pemakaian</Label>
+    <Mbg4Toolbar :aktif="activeCount" label="Filter pemakaian" @reset="resetFilter">
+      <FilterField :icon="CircleDot" label="Status pemakaian" for="status-pemakaian">
         <NativeSelect
           id="status-pemakaian"
           :model-value="status ?? ''"
@@ -91,26 +107,20 @@ const badgeVariants = {
             {{ item }}
           </option>
         </NativeSelect>
-      </div>
-      <div class="grid gap-2">
-        <Label for="pemakaian-mulai">Tanggal produksi mulai</Label>
-        <Input
-          id="pemakaian-mulai"
-          type="date"
-          :model-value="tanggalMulai ?? ''"
-          @update:model-value="setFilter('tanggalMulai', $event)"
-        />
-      </div>
-      <div class="grid gap-2">
-        <Label for="pemakaian-selesai">Tanggal produksi selesai</Label>
-        <Input
-          id="pemakaian-selesai"
-          type="date"
-          :model-value="tanggalSelesai ?? ''"
-          @update:model-value="setFilter('tanggalSelesai', $event)"
-        />
-      </div>
-    </div>
+      </FilterField>
+      <FilterDateRange
+        class="sm:max-w-none! sm:flex-[1_1_20rem]!"
+        id-mulai="pemakaian-mulai"
+        id-selesai="pemakaian-selesai"
+        label-mulai="Tanggal produksi mulai"
+        label-selesai="Tanggal produksi selesai"
+        :mulai="tanggalMulai ?? ''"
+        :selesai="tanggalSelesai ?? ''"
+        :invalid="Boolean(invalidRange)"
+        @update:mulai="setFilter('tanggalMulai', $event)"
+        @update:selesai="setFilter('tanggalSelesai', $event)"
+      />
+    </Mbg4Toolbar>
     <p v-if="invalidRange" role="alert" class="text-sm text-destructive">
       Tanggal produksi mulai harus sebelum atau sama dengan tanggal selesai.
     </p>
@@ -132,7 +142,7 @@ const badgeVariants = {
               v-for="column in columns"
               :key="column"
               scope="col"
-              :class="{ 'text-right': column === 'Aksi' }"
+              :class="{ 'text-right': ['Jumlah porsi', 'Aksi'].includes(column) }"
               >{{ column }}</TableHead
             ></TableRow
           >
@@ -143,7 +153,9 @@ const badgeVariants = {
             <TableCell>{{ item.namaDapur }}</TableCell>
             <TableCell>{{ item.namaMenu }}</TableCell>
             <TableCell>{{ formatDate(item.tanggalProduksi) }}</TableCell>
-            <TableCell class="tabular-nums">{{ number.format(item.jumlahPorsi) }}</TableCell>
+            <TableCell class="text-right tabular-nums">{{
+              number.format(item.jumlahPorsi)
+            }}</TableCell>
             <TableCell
               ><Badge :variant="badgeVariants[item.status]">{{ item.status }}</Badge></TableCell
             >
@@ -151,7 +163,7 @@ const badgeVariants = {
             <TableCell class="text-right">
               <Button as-child variant="outline" size="sm">
                 <RouterLink :to="{ name: 'mbg4-pemakaian-detail', params: { id: item.id } }">
-                  Detail<span class="sr-only"> {{ item.id }}</span>
+                  <Eye aria-hidden="true" />Detail<span class="sr-only"> {{ item.id }}</span>
                 </RouterLink>
               </Button>
             </TableCell>

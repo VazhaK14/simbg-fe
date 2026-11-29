@@ -32,6 +32,7 @@ const columns = ['ID', 'Nama dapur', 'Lokasi', 'Status', 'Pembaruan hasil sinkro
       :pending="pending"
       :error="error"
       :has-rows="Boolean(data?.length)"
+      :jumlah="data?.length ?? 0"
       empty-message="Belum ada dapur untuk ditampilkan"
       @retry="retry"
     >
@@ -44,7 +45,7 @@ const columns = ['ID', 'Nama dapur', 'Lokasi', 'Status', 'Pembaruan hasil sinkro
         </TableHeader>
         <TableBody>
           <TableRow v-for="dapur in data" :key="dapur.id">
-            <TableCell class="font-medium tabular-nums">{{ dapur.id }}</TableCell>
+            <TableCell class="font-mono text-xs font-medium">{{ dapur.id }}</TableCell>
             <TableCell>{{ dapur.nama }}</TableCell>
             <TableCell>{{ dapur.lokasi }}</TableCell>
             <TableCell>

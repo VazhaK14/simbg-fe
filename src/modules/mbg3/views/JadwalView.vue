@@ -14,7 +14,7 @@ import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 
 const daftar = ref<Jadwal[]>([]); const dapur = ref<Dapur[]>([]); const galat = ref(''); const info = ref(''); const memuat = ref(false)
-const userRole = sessionUser.value?.role; const isHead = userRole === 'KEPALA_SPPG'; const isPetugas = userRole === 'PETUGAS_SPPG'; const canBa = ['ADMIN','KOORDINATOR_BGN','KEPALA_SPPG'].includes(userRole)
+const isPetugas = sessionUser.value?.role === 'PETUGAS_SPPG'
 const filterStatus = ref(''); const filterDapur = ref(''); const filterCari = ref(''); const filterDari = ref(''); const filterSampai = ref('')
 const kolom: KolomTabel<Jadwal>[] = [
   { judul: 'ID Jadwal', data: x => x.id, tampil: x => `<a data-rute="/mbg3/jadwal/${encodeURIComponent(x.id)}" href="/mbg3/jadwal/${encodeURIComponent(x.id)}" class="${buttonVariants({ variant: 'link', size: 'sm' })} font-mono">${x.id}</a>` },

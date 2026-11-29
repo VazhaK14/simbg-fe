@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Ban, CircleCheck } from '@lucide/vue'
 import { onScopeDispose, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
@@ -10,6 +11,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogIcon,
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -140,6 +142,10 @@ async function submit() {
       @close-auto-focus="restoreFocus"
     >
       <DialogHeader>
+        <DialogIcon :tone="action === 'batalkan' ? 'danger' : 'success'">
+          <Ban v-if="action === 'batalkan'" />
+          <CircleCheck v-else />
+        </DialogIcon>
         <DialogTitle>{{
           action === 'konfirmasi' ? 'Konfirmasi Pemakaian Bahan' : 'Batalkan Pemakaian Bahan'
         }}</DialogTitle>

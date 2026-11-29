@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/shared/auth/session', () => ({
-  onSessionExpired: vi.fn<() => void>(),
-  restoreSession: vi.fn<() => void>(),
+  onSessionExpired: vi.fn<typeof onSessionExpired>(),
+  restoreSession: vi.fn<typeof restoreSession>(),
 }))
 
-import { restoreSession } from '@/shared/auth/session'
+import { type onSessionExpired, restoreSession } from '@/shared/auth/session'
 import router from '@/router'
 
 describe('login route guard', () => {

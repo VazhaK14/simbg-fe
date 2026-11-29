@@ -1,14 +1,16 @@
 import {
-  LayoutDashboard,
   Banknote,
-  Boxes,
   ChartNoAxesColumn,
   FileText,
+  LayoutDashboard,
   Receipt,
   School,
   Siren,
 } from '@lucide/vue'
 import type { ModuleDefinition } from '../types'
+
+export const roleKelolaAnggaran = ['ADMIN', 'KOORDINATOR_BGN'] as const
+export const roleRingkasan = [...roleKelolaAnggaran, 'KEPALA_SPPG'] as const
 
 export const mbg5Module: ModuleDefinition = {
   id: 'mbg5',
@@ -17,22 +19,28 @@ export const mbg5Module: ModuleDefinition = {
   description: 'Pantau anggaran, klaim, tagihan, dan denda insiden untuk pertanggungjawaban biaya.',
   icon: Banknote,
   navigation: [
-    { label: 'Utama', items: [{ label: 'Beranda', icon: LayoutDashboard, to: '/mbg5' }] },
+    {
+      label: 'Utama',
+      items: [{ label: 'Beranda', icon: LayoutDashboard, to: '/mbg5', roles: roleRingkasan }],
+    },
     {
       label: 'Data dan Anggaran',
       items: [
-        { label: 'Sekolah', icon: School },
-        { label: 'Anggaran', icon: Banknote },
-        { label: 'Komponen Anggaran', icon: Boxes },
+        { label: 'Sekolah', icon: School, to: '/mbg5/sekolah', roles: roleRingkasan },
+        { label: 'Anggaran', icon: Banknote, to: '/mbg5/anggaran', roles: roleKelolaAnggaran },
       ],
     },
     {
       label: 'Pertanggungjawaban',
       items: [
-        { label: 'Klaim', icon: FileText },
-        { label: 'Invoice', icon: Receipt },
-        { label: 'Statistik Klaim dan Invoice', icon: ChartNoAxesColumn },
-        { label: 'Denda Insiden', icon: Siren },
+        { label: 'Klaim', icon: FileText, roles: roleRingkasan },
+        { label: 'Invoice', icon: Receipt, roles: roleRingkasan },
+        {
+          label: 'Statistik Klaim dan Invoice',
+          icon: ChartNoAxesColumn,
+          roles: roleKelolaAnggaran,
+        },
+        { label: 'Denda Insiden', icon: Siren, roles: [...roleKelolaAnggaran, 'OPERATOR_SEKOLAH'] },
       ],
     },
   ],

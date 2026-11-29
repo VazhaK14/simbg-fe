@@ -90,32 +90,19 @@ async function mockMbg2(page: Page) {
 }
 
 test('landing page connects all five modules and offers sign-in for guests', async ({ page }) => {
-  await mockMbg2(page)
   const modules = [
-    ['Dapur dan Menu', 'Menu Siklus'],
-    ['Sekolah dan Penerima Manfaat', 'Antrian Verifikasi'],
-    ['Distribusi Porsi', 'Jadwal Distribusi'],
-    ['Pengadaan dan Persediaan', 'Pesanan Pembelian'],
-    ['Anggaran', 'Komponen Anggaran'],
+    'Dapur dan Menu',
+    'Sekolah dan Penerima Manfaat',
+    'Distribusi Porsi',
+    'Pengadaan dan Persediaan',
+    'Anggaran',
   ]
-  for (const [index, [name, feature]] of modules.entries()) {
+  for (const [index, name] of modules.entries()) {
     await page.goto('/')
     await page.getByRole('button', { name: 'Modul SIMBG' }).click()
     await page.getByRole('link', { name: `SIMBG ${index + 1} ${name}`, exact: true }).click()
-    if (index === 3) {
-      await expect(page).toHaveURL(/\/login\?redirect=/)
-      expect(new URL(page.url()).searchParams.get('redirect')).toBe('/mbg4')
-      continue
-    }
-    await expect(page).toHaveURL(new RegExp(`/mbg${index + 1}$`))
-    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
-    const nav = page.getByRole('navigation', { name: `Navigasi SIMBG ${index + 1}` })
-    await expect(nav.getByRole('link', { name: 'Beranda' })).toHaveAttribute('aria-current', 'page')
-    await expect(nav.getByText(feature, { exact: true })).toBeVisible()
-    if (index !== 1) {
-      await expect(nav.getByText('Belum tersedia').first()).toBeVisible()
-      await expect(nav.getByRole('link')).toHaveCount(1)
-    }
+    await expect(page).toHaveURL(/\/login\?redirect=/)
+    expect(new URL(page.url()).searchParams.get('redirect')).toBe(`/mbg${index + 1}`)
   }
 
   await page.goto('/')
