@@ -25,7 +25,6 @@ import {
   bacaBahan,
   bacaGizi,
   bacaRingkas,
-  labelKondisi,
   subjudulMenu,
   tanggalWaktu,
   type Raw,
@@ -46,7 +45,7 @@ const gizi = computed(() => bacaGizi(raw.value))
 const ringkas = computed(() => bacaRingkas(raw.value))
 const subjudul = computed(() => subjudulMenu(ringkas.value))
 
-// Kolom stok hanya muncul kalau BE mengirim datanya (KEPALA_SPPG, AHLI_GIZI, PETUGAS_SPPG)
+// Kolom stok hanya muncul kalau BE mengirim datanya (KEPALA_SPPG, AHLI_GIZI, PETUGAS_SPPG, ADMIN). Jika SIMBG4 tidak tersedia, kolom disembunyikan
 const adaStok = computed(() => bahanList.value.some(b => b.stokLayak != null))
 
 /* ------------------------------ Hak akses ------------------------------ */
@@ -270,13 +269,15 @@ async function batalkan() {
                   {{ angka(bahan.stokLayak) }}
                 </td>
                 <td v-if="adaStok" class="px-3 py-3">
+                  <span v-if="bahan.kondisiStok == null" class="text-muted-foreground">-</span>
                   <span
+                    v-else
                     class="rounded-full px-2 py-0.5 text-xs font-medium"
-                    :class="bahan.kondisiStok?.toUpperCase() === 'AMAN'
+                    :class="bahan.kondisiStok.toUpperCase() === 'AMAN'
                       ? 'bg-emerald-100 text-emerald-800'
                       : 'bg-red-100 text-red-800'"
                   >
-                    {{ labelKondisi(bahan.kondisiStok) }}
+                    {{ bahan.kondisiStok.toUpperCase() === 'AMAN' ? 'Aman' : 'Stok rendah' }}
                   </span>
                 </td>
               </tr>

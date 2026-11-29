@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, useId } from 'vue'
-import { TriangleAlert } from '@lucide/vue'
+import { PencilLine, TriangleAlert } from '@lucide/vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -9,6 +9,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogIcon,
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -69,8 +70,12 @@ async function submit() {
       @close-auto-focus.prevent
     >
       <DialogHeader>
+        <DialogIcon><PencilLine /></DialogIcon>
         <DialogTitle>Ubah Stok Minimum</DialogTitle>
-        <DialogDescription>{{ bahan.nama }} ({{ bahan.id }})</DialogDescription>
+        <DialogDescription class="flex flex-wrap items-center gap-2">
+          <span class="font-medium text-foreground">{{ bahan.nama }}</span>
+          <span class="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs">{{ bahan.id }}</span>
+        </DialogDescription>
       </DialogHeader>
       <form class="grid gap-4" novalidate @submit.prevent="submit">
         <Alert v-if="requestError" variant="destructive">

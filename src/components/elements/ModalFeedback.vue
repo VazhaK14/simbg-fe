@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { CircleCheck } from '@lucide/vue'
 import {
   Dialog,
   DialogContent,
@@ -6,6 +7,7 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
+  DialogIcon,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 
@@ -45,6 +47,7 @@ function pulihkanFokus(event: Event) {
       :show-close-button="false"
     >
       <DialogHeader>
+        <DialogIcon tone="success"><CircleCheck /></DialogIcon>
         <DialogTitle>{{ judul }}</DialogTitle>
         <DialogDescription>{{ pesan }}</DialogDescription>
       </DialogHeader>

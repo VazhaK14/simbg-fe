@@ -19,7 +19,7 @@ const props = withDefaults(
     :as-child="asChild"
     :class="
       cn(
-        'flex min-h-11 w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[active=true]:bg-sidebar-accent data-[active=true]:font-semibold data-[active=true]:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0',
+        'flex min-h-11 w-full items-center gap-3 rounded-2xl px-3.5 py-2 text-left text-sm text-background/75 outline-none transition-colors duration-150 hover:bg-background/10 hover:text-background focus-visible:ring-2 focus-visible:ring-secondary motion-reduce:transition-none data-[active=true]:bg-secondary data-[active=true]:font-semibold data-[active=true]:text-secondary-foreground [&>svg]:size-5 [&>svg]:shrink-0',
         props.class,
       )
     "

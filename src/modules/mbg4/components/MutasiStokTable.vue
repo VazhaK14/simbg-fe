@@ -40,6 +40,7 @@ const columns = [
             : columns"
           :key="column"
           scope="col"
+          :class="{ 'text-right': column === 'Jumlah' }"
         >
           {{ column }}
         </TableHead>
@@ -47,19 +48,21 @@ const columns = [
     </TableHeader>
     <TableBody>
       <TableRow v-for="item in rows" :key="item.id">
-        <TableCell class="font-mono">{{ item.id }}</TableCell>
+        <TableCell class="font-mono text-xs font-medium">{{ item.id }}</TableCell>
         <TableCell>{{ formatDateTime(item.tanggalMutasi) }}</TableCell>
         <TableCell v-if="!ringkas">{{ item.namaDapur }}</TableCell>
         <TableCell v-if="!ringkas">{{ item.namaBahan }}</TableCell>
-        <TableCell class="font-mono">{{ item.batchId }}</TableCell>
+        <TableCell class="font-mono text-xs font-medium">{{ item.batchId }}</TableCell>
         <TableCell
           ><Badge :variant="item.jenis === 'MASUK' ? 'secondary' : 'outline'">{{
             item.jenis
           }}</Badge></TableCell
         >
-        <TableCell class="tabular-nums">{{ formatJumlahStok.format(item.jumlah) }}</TableCell>
+        <TableCell class="text-right tabular-nums">{{
+          formatJumlahStok.format(item.jumlah)
+        }}</TableCell>
         <TableCell>{{ item.alasan }}</TableCell>
-        <TableCell class="font-mono">
+        <TableCell class="font-mono text-xs font-medium">
           <RouterLink
             v-if="item.alasan === 'PEMAKAIAN' && item.referensiId && item.pemakaianId"
             :to="{ name: 'mbg4-pemakaian-detail', params: { id: item.pemakaianId } }"

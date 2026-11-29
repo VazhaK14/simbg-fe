@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onScopeDispose, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ArrowLeft, PackageCheck, Pencil } from '@lucide/vue'
+import { ArrowLeft, Ban, PackageCheck, PackageX, Pencil } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import Mbg4PageHeader from '../components/Mbg4PageHeader.vue'
 import Mbg4Section from '../components/Mbg4Section.vue'
@@ -14,6 +14,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogIcon,
   DialogTitle,
 } from '@/components/ui/dialog'
 import {
@@ -310,6 +311,10 @@ async function finalize() {
         @close-auto-focus="restoreFocus"
       >
         <DialogHeader>
+          <DialogIcon tone="danger">
+            <PackageX v-if="action === 'close'" />
+            <Ban v-else />
+          </DialogIcon>
           <DialogTitle>{{
             action === 'close' ? 'Tutup pesanan?' : 'Batalkan pesanan?'
           }}</DialogTitle>
@@ -323,7 +328,7 @@ async function finalize() {
         </DialogHeader>
         <ul
           v-if="action === 'close'"
-          class="divide-y divide-border rounded-lg border border-border px-3 text-sm"
+          class="divide-y divide-border rounded-2xl border border-border bg-muted/40 px-4 text-sm"
           aria-label="Sisa bahan yang tidak akan diterima"
         >
           <li

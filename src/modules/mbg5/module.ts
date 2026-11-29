@@ -10,6 +10,7 @@ import {
 import type { ModuleDefinition } from '../types'
 
 export const roleKelolaAnggaran = ['ADMIN', 'KOORDINATOR_BGN'] as const
+export const roleKelolaKlaim = ['ADMIN', 'KEPALA_SPPG'] as const
 export const roleRingkasan = [...roleKelolaAnggaran, 'KEPALA_SPPG'] as const
 
 export const mbg5Module: ModuleDefinition = {
@@ -33,7 +34,7 @@ export const mbg5Module: ModuleDefinition = {
     {
       label: 'Pertanggungjawaban',
       items: [
-        { label: 'Klaim', icon: FileText, roles: roleRingkasan },
+        { label: 'Klaim', icon: FileText, to: '/mbg5/klaim', roles: roleRingkasan },
         { label: 'Invoice', icon: Receipt, roles: roleRingkasan },
         {
           label: 'Statistik Klaim dan Invoice',

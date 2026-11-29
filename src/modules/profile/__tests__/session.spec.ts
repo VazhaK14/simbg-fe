@@ -79,11 +79,11 @@ describe('utilitas akun', () => {
   })
 
   it('hanya mengizinkan ubah akun aktif selain akun sendiri dan akun admin seeder', () => {
-    const akun = { id: 'USR0002', username: 'admin_lain', status: 'ACTIVE' } as const
+    const akun = { id: 'USR0002', role: 'PETUGAS_SPPG', status: 'ACTIVE' } as const
 
     expect(akunDapatDiubah(akun, 'USR0001')).toBe(true)
     expect(akunDapatDiubah(akun, 'USR0002')).toBe(false)
-    expect(akunDapatDiubah({ ...akun, username: 'dummy_admin' }, 'USR0001')).toBe(false)
+    expect(akunDapatDiubah({ ...akun, role: 'ADMIN' }, 'USR0001')).toBe(false)
     expect(akunDapatDiubah({ ...akun, status: 'INACTIVE' }, 'USR0001')).toBe(false)
   })
 })

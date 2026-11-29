@@ -31,7 +31,7 @@ export const mbg3Module: ModuleDefinition = {
         { label: 'Jadwal Distribusi', icon: CalendarDays, to: '/mbg3/jadwal', roles: ['ADMIN', 'KOORDINATOR_BGN', 'KEPALA_SPPG', 'PETUGAS_SPPG'] },
         { label: 'Pengiriman', icon: Truck, to: '/mbg3/pengiriman', roles: ['ADMIN', 'KOORDINATOR_BGN', 'KEPALA_SPPG', 'PETUGAS_SPPG'] },
         { label: 'Pengiriman Saya', icon: PackageCheck, to: '/mbg3/pengiriman', roles: ['OPERATOR_SEKOLAH'] },
-        { label: 'Konfirmasi Penerimaan', icon: ClipboardCheck, to: '/mbg3/pengiriman?view=konfirmasi', roles: ['OPERATOR_SEKOLAH'] },
+        { label: 'Konfirmasi Penerimaan', icon: ClipboardCheck, to: '/mbg3/pengiriman/konfirmasi', roles: ['OPERATOR_SEKOLAH'] },
         { label: 'Antrian Menunggu Konfirmasi', icon: ClipboardCheck, to: '/mbg3/pengiriman/antrian', roles: ['ADMIN', 'KOORDINATOR_BGN', 'KEPALA_SPPG', 'PETUGAS_SPPG'] },
         { label: 'Laporan Realisasi', icon: ClipboardCheck, to: '/mbg3/laporan', roles: ['ADMIN', 'KOORDINATOR_BGN', 'KEPALA_SPPG'] },
         { label: 'Statistik Distribusi', icon: ChartNoAxesColumn, to: '/mbg3/statistik', roles: ['ADMIN', 'KOORDINATOR_BGN', 'KEPALA_SPPG'] },

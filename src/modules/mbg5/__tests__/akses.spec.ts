@@ -9,6 +9,12 @@ vi.mock('@/shared/auth/session', () => ({
 }))
 
 const halamanRingkasan = ['/mbg5', '/mbg5/sekolah']
+const halamanLihatKlaim = ['/mbg5/klaim', '/mbg5/klaim/CLM0901']
+const halamanKelolaKlaim = [
+  '/mbg5/klaim/tambah',
+  '/mbg5/klaim/CLM0901/item/tambah',
+  '/mbg5/klaim/CLM0901/item/CLI0901/ubah',
+]
 const halamanAnggaran = [
   '/mbg5/anggaran',
   '/mbg5/anggaran/tambah',
@@ -32,13 +38,18 @@ describe('akses halaman SIMBG5', () => {
 
       const bisaKelola = role === 'ADMIN' || role === 'KOORDINATOR_BGN'
       const bisaLihat = bisaKelola || role === 'KEPALA_SPPG'
-      for (const path of halamanRingkasan) {
+      const bisaKelolaKlaim = role === 'ADMIN' || role === 'KEPALA_SPPG'
+      for (const path of [...halamanRingkasan, ...halamanLihatKlaim]) {
         await router.push(path)
         expect(router.currentRoute.value.path).toBe(bisaLihat ? path : '/403')
       }
       for (const path of halamanAnggaran) {
         await router.push(path)
         expect(router.currentRoute.value.path).toBe(bisaKelola ? path : '/403')
+      }
+      for (const path of halamanKelolaKlaim) {
+        await router.push(path)
+        expect(router.currentRoute.value.path).toBe(bisaKelolaKlaim ? path : '/403')
       }
 
       const menu = mbg5Module.navigation
@@ -48,6 +59,7 @@ describe('akses halaman SIMBG5', () => {
       expect(menu).toEqual([
         ...(bisaLihat ? halamanRingkasan : []),
         ...(bisaKelola ? ['/mbg5/anggaran'] : []),
+        ...(bisaLihat ? ['/mbg5/klaim'] : []),
       ])
     },
   )

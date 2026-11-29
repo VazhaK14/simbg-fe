@@ -62,7 +62,6 @@ onMounted(muat)
         <div class="col-span-12 min-[701px]:col-span-6 grid gap-2"><Label for="kebutuhan-porsi">Kebutuhan porsi harian</Label><Input id="kebutuhan-porsi" v-model.number="form.kebutuhanPorsiHarian" type="number" min="1" :max="dapurTerpilih?.kapasitasProduksiHarian" required /></div>
         <div class="col-span-12 min-[701px]:col-span-6 grid gap-2"><Label for="nama-kontak">Nama kontak</Label><Input id="nama-kontak" v-model="form.namaKontak" required /></div>
         <div class="col-span-12 min-[701px]:col-span-6 grid gap-2"><Label for="telepon-kontak">Telepon kontak</Label><Input id="telepon-kontak" v-model="form.teleponKontak" type="tel" required /></div>
-        <p v-if="galat" class="pesan-galat col-span-12" role="alert">{{ galat }}</p>
         <div class="col-span-12 mt-2 flex justify-end gap-3"><Button as-child variant="outline"><RouterLink :to="`/mbg3/sekolah/${id}`">Cancel</RouterLink></Button><Button type="submit" :disabled="mengirim || !dapurId"><Spinner v-if="mengirim" />{{ mengirim ? 'Menyimpan…' : 'Save' }}</Button></div>
       </form>
     </template>

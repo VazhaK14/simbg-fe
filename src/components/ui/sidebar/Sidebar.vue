@@ -17,19 +17,18 @@ const { id, isMobile, open } = useSidebar()
 
 <template>
   <DialogPortal v-if="isMobile">
-    <DialogOverlay class="bg-black/35 motion-reduce:animate-none" />
+    <DialogOverlay class="motion-reduce:animate-none" />
     <DialogContent
       data-slot="sidebar"
       data-mobile="true"
-      class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[calc(100%-2rem)] flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground shadow-lg outline-none duration-200 data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left data-[state=open]:animate-in data-[state=open]:slide-in-from-left motion-reduce:animate-none"
+      data-state-sidebar="expanded"
+      class="group/sidebar fixed inset-y-2 left-2 z-50 flex w-72 max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-3xl bg-foreground text-background shadow-2xl outline-none duration-200 data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left data-[state=open]:animate-in data-[state=open]:slide-in-from-left motion-reduce:animate-none"
     >
-      <div
-        class="flex items-center justify-between gap-2 border-b border-sidebar-border py-2 pr-2 pl-4"
-      >
+      <div class="flex items-center justify-between gap-2 py-2 pr-2 pl-5">
         <DialogTitle class="text-base! leading-tight! font-semibold!">{{ title }}</DialogTitle>
         <DialogDescription class="sr-only">{{ description }}</DialogDescription>
         <DialogClose
-          class="grid size-10 shrink-0 place-items-center rounded-md hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
+          class="grid size-10 shrink-0 place-items-center rounded-full hover:bg-background/10 focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none"
           aria-label="Tutup sidebar"
         >
           <X class="size-5" aria-hidden="true" />
@@ -43,13 +42,13 @@ const { id, isMobile, open } = useSidebar()
 
   <aside
     v-else
-    v-show="open"
     :id="id"
     data-slot="sidebar"
     :data-state="open ? 'expanded' : 'collapsed'"
     :class="
       cn(
-        'w-52 shrink-0 self-start overflow-y-auto rounded-lg border border-sidebar-border bg-sidebar text-sidebar-foreground',
+        'group/sidebar shrink-0 bg-foreground text-background transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+        open ? 'w-64' : 'w-18',
         props.class,
       )
     "

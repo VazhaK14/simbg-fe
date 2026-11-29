@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import { Eye, Gauge, Tag } from '@lucide/vue'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Mbg4PageHeader from '../components/Mbg4PageHeader.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import {
   Table,
@@ -21,6 +21,8 @@ import { kondisiStokSchema } from '../api/schema'
 import { useMbg4ScopedResource } from '../api/useMbg4Resource'
 import MasterDataListState from '../components/MasterDataListState.vue'
 import StatusStokBadge from '../components/StatusStokBadge.vue'
+import FilterField from '../components/FilterField.vue'
+import Mbg4Toolbar from '../components/Mbg4Toolbar.vue'
 import { filterDapurRoles, mbg4Features, stockWriteRoles } from '../module'
 import { bacaFilterStok, formatJumlahStok } from '../stok'
 
@@ -38,6 +40,12 @@ const filtered = computed(() => Object.values(filter.value).some(Boolean))
 
 function setFilter(key: keyof typeof filter.value, value: unknown) {
   void router.replace({ query: { ...route.query, [key]: bacaFilterStok(value) || undefined } })
+}
+
+function resetFilter() {
+  void router.replace({
+    query: { ...route.query, dapurId: undefined, kategori: undefined, kondisi: undefined },
+  })
 }
 
 const all = useMbg4ScopedResource((signal) => fetchPersediaan({}, signal))
@@ -79,11 +87,17 @@ const columns = [
         <RouterLink :to="{ name: 'mbg4-masaSimpan' }">Prioritas Masa Simpan</RouterLink>
       </Button>
     </Mbg4PageHeader>
-    <div
-      class="grid gap-4 rounded-lg bg-muted/70 p-4 [&_input]:bg-background [&_select]:bg-background [&_textarea]:bg-background sm:grid-cols-2 lg:grid-cols-3"
+    <Mbg4Toolbar
+      :aktif="Object.values(filter).filter(Boolean).length"
+      label="Filter persediaan"
+      @reset="resetFilter"
     >
-      <div v-if="canFilterDapur" class="grid gap-2">
-        <Label for="stok-dapur">Dapur</Label>
+      <FilterField
+        v-if="canFilterDapur"
+        :icon="mbg4Features.dapur.icon"
+        label="Dapur"
+        for="stok-dapur"
+      >
         <NativeSelect
           id="stok-dapur"
           :model-value="filter.dapurId"
@@ -95,9 +109,8 @@ const columns = [
           </option>
           <option v-for="[id, nama] in dapur" :key="id" :value="id">{{ nama }}</option>
         </NativeSelect>
-      </div>
-      <div class="grid gap-2">
-        <Label for="stok-kategori">Kategori</Label>
+      </FilterField>
+      <FilterField :icon="Tag" label="Kategori" for="stok-kategori">
         <NativeSelect
           id="stok-kategori"
           :model-value="filter.kategori"
@@ -112,9 +125,8 @@ const columns = [
           </option>
           <option v-for="item in kategori" :key="item" :value="item">{{ item }}</option>
         </NativeSelect>
-      </div>
-      <div class="grid gap-2">
-        <Label for="stok-kondisi">Kondisi stok</Label>
+      </FilterField>
+      <FilterField :icon="Gauge" label="Kondisi stok" for="stok-kondisi">
         <NativeSelect
           id="stok-kondisi"
           :model-value="filter.kondisi ?? ''"
@@ -124,19 +136,22 @@ const columns = [
           <option value="AMAN">Aman</option>
           <option value="STOK_RENDAH">Stok Rendah</option>
         </NativeSelect>
-      </div>
-      <Alert v-if="filtered && all.error.value" variant="destructive" class="sm:col-span-full">
-        <AlertDescription>
-          Pilihan filter belum dapat dimuat. {{ all.error.value.message }}
-          <Button type="button" variant="outline" size="sm" @click="all.retry">Coba lagi</Button>
-        </AlertDescription>
-      </Alert>
-    </div>
+      </FilterField>
+      <template #pesan>
+        <Alert v-if="filtered && all.error.value" variant="destructive">
+          <AlertDescription>
+            Pilihan filter belum dapat dimuat. {{ all.error.value.message }}
+            <Button type="button" variant="outline" size="sm" @click="all.retry">Coba lagi</Button>
+          </AlertDescription>
+        </Alert>
+      </template>
+    </Mbg4Toolbar>
 
     <MasterDataListState
       :pending="resource.pending.value"
       :error="resource.error.value"
       :has-rows="rows.length > 0"
+      :jumlah="rows.length"
       empty-message="Tidak ada persediaan untuk ditampilkan"
       @retry="resource.retry"
     >
@@ -144,9 +159,13 @@ const columns = [
         <TableCaption class="sr-only">Daftar persediaan</TableCaption>
         <TableHeader>
           <TableRow
-            ><TableHead v-for="column in columns" :key="column" scope="col">{{
-              column
-            }}</TableHead></TableRow
+            ><TableHead
+              v-for="column in columns"
+              :key="column"
+              scope="col"
+              :class="{ 'text-right': ['Total Stok Layak', 'Stok Minimum'].includes(column) }"
+              >{{ column }}</TableHead
+            ></TableRow
           >
         </TableHeader>
         <TableBody>
@@ -154,10 +173,10 @@ const columns = [
             <TableCell>{{ row.namaDapur }}</TableCell>
             <TableCell>{{ row.namaBahan }}</TableCell>
             <TableCell>{{ row.satuan.toLowerCase() }}</TableCell>
-            <TableCell class="tabular-nums">{{
+            <TableCell class="text-right tabular-nums">{{
               formatJumlahStok.format(row.totalStokTersedia)
             }}</TableCell>
-            <TableCell class="tabular-nums">{{
+            <TableCell class="text-right tabular-nums">{{
               formatJumlahStok.format(row.stokMinimum)
             }}</TableCell>
             <TableCell><StatusStokBadge :status="row.kondisiStok" /></TableCell>
@@ -169,7 +188,7 @@ const columns = [
                     params: { dapurId: row.dapurId, bahanId: row.bahanBakuId },
                   }"
                   :aria-label="`Detail ${row.namaBahan} di ${row.namaDapur}`"
-                  >Detail</RouterLink
+                  ><Eye aria-hidden="true" />Detail</RouterLink
                 >
               </Button>
             </TableCell>
