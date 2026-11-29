@@ -94,4 +94,29 @@ export default [
     props: true,
     meta: { pageTitle: 'Ubah Komponen', roles: roleKelolaAnggaran },
   },
+  {
+    path: 'invoice',
+    name: 'mbg5-invoice',
+    component: () => import('./views/InvoiceListView.vue'),
+    meta: { pageTitle: 'Daftar Invoice', roles: roleRingkasan },
+  },
+  {
+    path: 'invoice/terbitkan',
+    name: 'mbg5-invoice-terbitkan',
+    component: () => import('./views/InvoiceFormView.vue'),
+    meta: { pageTitle: 'Terbitkan Invoice', roles: roleKelolaAnggaran },
+  },
+  {
+    path: 'invoice/:invoiceNumber',
+    name: 'mbg5-invoice-detail',
+    component: () => import('./views/InvoiceDetailView.vue'),
+    props: true,
+    meta: { pageTitle: 'Detail Invoice', roles: roleRingkasan },
+  },
+  {
+    path: 'statistik',
+    name: 'mbg5-statistik',
+    component: () => import('./views/StatistikInvoiceView.vue'),
+    meta: { pageTitle: 'Statistik Klaim dan Invoice', roles: roleKelolaAnggaran },
+  },
 ] satisfies RouteRecordRaw[]

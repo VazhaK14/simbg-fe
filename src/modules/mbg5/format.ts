@@ -9,3 +9,19 @@ export const labelBasisTarif = {
   PER_HARI: 'Per hari',
   TOTAL: 'Total',
 } as const
+
+export const labelStatusInvoice = {
+  BELUM_DIBAYAR: 'Belum dibayar',
+  DIBAYAR_SEBAGIAN: 'Dibayar sebagian',
+  LUNAS: 'Lunas',
+} as const
+
+const bulanInvoice = new Intl.DateTimeFormat('id-ID', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+export function formatBulanInvoice(periode: string) {
+  return bulanInvoice.format(new Date(periode.slice(0, 7) + '-01'))
+}
