@@ -1,5 +1,9 @@
 import type { RouteRecordRaw } from 'vue-router'
+<<<<<<< HEAD
 import { roleKelolaAnggaran, roleRingkasan } from './module'
+=======
+import { roleKelolaAnggaran, roleKelolaKlaim, roleRingkasan } from './module'
+>>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
 
 export default [
   {
@@ -55,10 +59,74 @@ export default [
     meta: { pageTitle: 'Detail Komponen', roles: roleKelolaAnggaran },
   },
   {
+<<<<<<< HEAD
+=======
+    path: 'klaim',
+    name: 'mbg5-klaim',
+    component: () => import('./views/KlaimListView.vue'),
+    meta: { pageTitle: 'Daftar Klaim', roles: roleRingkasan },
+  },
+  {
+    path: 'klaim/tambah',
+    name: 'mbg5-klaim-tambah',
+    component: () => import('./views/KlaimFormView.vue'),
+    meta: { pageTitle: 'Buat Klaim', roles: roleKelolaKlaim },
+  },
+  {
+    path: 'klaim/:claimId',
+    name: 'mbg5-klaim-detail',
+    component: () => import('./views/KlaimDetailView.vue'),
+    props: true,
+    meta: { pageTitle: 'Detail Klaim', roles: roleRingkasan },
+  },
+  {
+    path: 'klaim/:claimId/item/tambah',
+    name: 'mbg5-klaim-item-tambah',
+    component: () => import('./views/ItemKlaimFormView.vue'),
+    props: true,
+    meta: { pageTitle: 'Tambah Item Klaim', roles: roleKelolaKlaim },
+  },
+  {
+    path: 'klaim/:claimId/item/:itemId/ubah',
+    name: 'mbg5-klaim-item-ubah',
+    component: () => import('./views/ItemKlaimFormView.vue'),
+    props: true,
+    meta: { pageTitle: 'Ubah Item Klaim', roles: roleKelolaKlaim },
+  },
+  {
+>>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
     path: 'anggaran/:anggaranId/komponen/:komponenId/ubah',
     name: 'mbg5-komponen-ubah',
     component: () => import('./views/KomponenFormView.vue'),
     props: true,
     meta: { pageTitle: 'Ubah Komponen', roles: roleKelolaAnggaran },
   },
+<<<<<<< HEAD
+=======
+  {
+    path: 'invoice',
+    name: 'mbg5-invoice',
+    component: () => import('./views/InvoiceListView.vue'),
+    meta: { pageTitle: 'Daftar Invoice', roles: roleRingkasan },
+  },
+  {
+    path: 'invoice/terbitkan',
+    name: 'mbg5-invoice-terbitkan',
+    component: () => import('./views/InvoiceFormView.vue'),
+    meta: { pageTitle: 'Terbitkan Invoice', roles: roleKelolaAnggaran },
+  },
+  {
+    path: 'invoice/:invoiceNumber',
+    name: 'mbg5-invoice-detail',
+    component: () => import('./views/InvoiceDetailView.vue'),
+    props: true,
+    meta: { pageTitle: 'Detail Invoice', roles: roleRingkasan },
+  },
+  {
+    path: 'statistik',
+    name: 'mbg5-statistik',
+    component: () => import('./views/StatistikInvoiceView.vue'),
+    meta: { pageTitle: 'Statistik Klaim dan Invoice', roles: roleKelolaAnggaran },
+  },
+>>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
 ] satisfies RouteRecordRaw[]

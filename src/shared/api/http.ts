@@ -10,17 +10,28 @@ import { responseEnvelopeSchema } from '@/lib/schema'
 
 export { getErrorMessage as pesanGalat } from '@/lib/errorHandler'
 
+<<<<<<< HEAD
 type Method = 'GET' | 'POST' | 'PUT' | 'DELETE'
+=======
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+>>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
 type Params = Record<string, string | number | null | undefined>
 
-interface RequestOptions<T extends ZodType> {
+interface RequestBase {
   path: string
-  schema: T
   method?: Method
   query?: Params
   body?: unknown
   signal?: AbortSignal
   token?: string
+}
+
+export interface RequestOptions<T extends ZodType> extends RequestBase {
+  schema: T
+}
+
+interface BlobRequestOptions extends RequestBase {
+  response: 'blob'
 }
 
 export function buatQuery(params?: Params): string {
@@ -44,22 +55,31 @@ export interface OpsiHttp {
 export function buatHttp(baseUrl: string, opsi: OpsiHttp = {}) {
   const base = baseUrl.replace(/\/+$/, '')
 
-  return async function request<T extends ZodType>(options: RequestOptions<T>): Promise<output<T>> {
-    const { path, schema, method = 'GET', query, body, signal } = options
+  function request<T extends ZodType>(options: RequestOptions<T>): Promise<output<T>>
+  function request(options: BlobRequestOptions): Promise<Blob>
+  async function request(options: RequestOptions<ZodType> | BlobRequestOptions): Promise<unknown> {
+    const { path, method = 'GET', query, body, signal } = options
     const url = `${base}/${path.replace(/^\/+/, '')}${buatQuery(query)}`
-    const headers = new Headers({ Accept: 'application/json' })
-    const serialized = body === undefined ? undefined : JSON.stringify(body)
-    if (serialized !== undefined) headers.set('Content-Type', 'application/json')
+    const headers = new Headers({ Accept: 'response' in options ? '*/*' : 'application/json' })
+    let requestBody: BodyInit | undefined
+    if (body instanceof FormData) {
+      requestBody = body
+    } else if (body !== undefined) {
+      requestBody = JSON.stringify(body)
+      headers.set('Content-Type', 'application/json')
+    }
     const token = options.token ?? opsi.token?.() ?? null
     if (token) headers.set('Authorization', `Bearer ${token}`)
 
     let response: Response
     try {
-      response = await fetch(url, { method, headers, body: serialized, signal })
+      response = await fetch(url, { method, headers, body: requestBody, signal })
     } catch (error) {
       if (signal?.aborted || isAbortError(error)) throw error
       throw createNetworkError()
     }
+
+    if ('response' in options && response.ok) return response.blob()
 
     let payload: unknown
     try {
@@ -92,8 +112,16 @@ export function buatHttp(baseUrl: string, opsi: OpsiHttp = {}) {
       }
       throw createHttpError(response.status, payload)
     }
-    return schema.parse(responseEnvelopeSchema.parse(payload).data)
+    if ('schema' in options) return options.schema.parse(responseEnvelopeSchema.parse(payload).data)
+    throw new ApiError(INVALID_RESPONSE_MESSAGE, response.status)
   }
+  return request
+}
+
+function getApiMessage(payload: unknown): string {
+  if (!payload || typeof payload !== 'object' || !('message' in payload)) return 'Terjadi kesalahan pada server.'
+  const message = (payload as { message?: unknown }).message
+  return typeof message === 'string' && message.trim() ? message : 'Terjadi kesalahan pada server.'
 }
 
 function getApiMessage(payload: unknown): string {

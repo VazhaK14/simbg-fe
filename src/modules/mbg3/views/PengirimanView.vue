@@ -103,7 +103,11 @@ const kolomTabel = computed<KolomTabel<Pengiriman>[]>(() => antrian.value ? [
   { judul: 'Berangkat', data: x => x.waktuBerangkat ?? '' },
   { judul: 'Batas Tiba', data: x => x.batasWaktuTiba ?? '' },
   { judul: 'Hitung Mundur', data: x => x.batasWaktuTiba ? Math.max(0, new Date(x.batasWaktuTiba).getTime() - sekarang.value) : Number.MAX_SAFE_INTEGER, tampil: x => hitungSisaWaktu(x) },
+<<<<<<< HEAD
   { judul: 'Aksi', data: x => x.id, tampil: x => `<a data-rute="/mbg3/pengiriman?detail=${encodeURIComponent(x.id)}" href="/mbg3/pengiriman?detail=${encodeURIComponent(x.id)}" class="${buttonVariants({ variant: 'outline', size: 'sm' })}">Detail</a>${x.batasWaktuTiba && new Date(x.batasWaktuTiba).getTime() <= sekarang.value ? ` <a data-rute="/mbg3/pengiriman/${encodeURIComponent(x.id)}/gagal" href="/mbg3/pengiriman/${encodeURIComponent(x.id)}/gagal" class="${buttonVariants({ variant: 'destructive', size: 'sm' })}">Tandai gagal</a>` : ''}`, bisaUrut: false },
+=======
+  { judul: 'Aksi', data: x => x.id, tampil: x => `<a data-rute="/mbg3/pengiriman/${encodeURIComponent(x.id)}" href="/mbg3/pengiriman/${encodeURIComponent(x.id)}" class="${buttonVariants({ variant: 'outline', size: 'sm' })}">Detail</a>${canDispatch && x.batasWaktuTiba && new Date(x.batasWaktuTiba).getTime() <= sekarang.value ? ` <a data-rute="/mbg3/pengiriman/${encodeURIComponent(x.id)}/gagal" href="/mbg3/pengiriman/${encodeURIComponent(x.id)}/gagal" class="${buttonVariants({ variant: 'destructive', size: 'sm' })}">Tandai gagal</a>` : ''}`, bisaUrut: false },
+>>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
 ] : [
   { judul: 'ID Pengiriman', data: x => x.id }, { judul: 'Tanggal Distribusi', data: x => x.tanggalDistribusi ?? '' },
   { judul: 'Dapur', data: x => x.namaDapur ?? '' }, { judul: 'Sekolah', data: x => x.sekolah?.namaSekolah ?? '' },
@@ -111,7 +115,11 @@ const kolomTabel = computed<KolomTabel<Pengiriman>[]>(() => antrian.value ? [
   { judul: 'Status', data: x => x.status },
   ...(operator ? [{ judul: 'Sisa Waktu', data: (x: Pengiriman) => x.batasWaktuTiba ? new Date(x.batasWaktuTiba).getTime() : Number.MAX_SAFE_INTEGER, tampil: (x: Pengiriman) => x.status === 'DALAM_PERJALANAN' ? hitungSisaWaktu(x) : '—', bisaUrut: false }] : []),
   { judul: 'Aksi', data: x => x.id, tampil: x => {
+<<<<<<< HEAD
     const detailUrl = `/mbg3/pengiriman?detail=${encodeURIComponent(x.id)}`
+=======
+    const detailUrl = `/mbg3/pengiriman/${encodeURIComponent(x.id)}`
+>>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
     const links = [`<a data-rute="${detailUrl}" href="${detailUrl}" class="${buttonVariants({ variant: 'outline', size: 'sm' })}">Detail</a>`]
     if (canPrintWaybill && !['DIJADWALKAN','DIBATALKAN'].includes(x.status)) { const url = `/mbg3/pengiriman?surat=${encodeURIComponent(x.id)}`; links.push(`<a data-rute="${url}" href="${url}" class="${buttonVariants({ variant: 'outline', size: 'sm' })}">Surat jalan</a>`) }
     if (canDispatch && x.status === 'DIJADWALKAN') { const url = `/mbg3/pengiriman/${encodeURIComponent(x.id)}/berangkat`; links.push(`<a data-rute="${url}" href="${url}" class="${buttonVariants({ size: 'sm' })}">Berangkat</a>`) }
@@ -213,6 +221,7 @@ async function konfirmasi() {
   } catch (error) { galat.value = pesanGalat(error) }
 }
 
+<<<<<<< HEAD
 async function lihat(item: Pengiriman) {
   try { detail.value = await ambilDetailPengiriman(item.id) }
   catch (error) { galat.value = pesanGalat(error) }
@@ -225,6 +234,11 @@ function cetakSurat(item: Pengiriman) {
     const d = detail.value
     void unduhSuratJalan(d)
   })
+=======
+function cetakSurat(item: Pengiriman) {
+  if (['DIJADWALKAN', 'DIBATALKAN'].includes(item.status)) return
+  ambilDetailPengiriman(item.id).then(unduhSuratJalan).catch((error: unknown) => { galat.value = pesanGalat(error) })
+>>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
 }
 
 const konfirmasiOperator = computed(() => operator && tabOperator.value === 'menunggu')
@@ -238,13 +252,20 @@ function pilihTab(tab: TabOperator) {
 let timer: ReturnType<typeof setInterval> | undefined
 async function bukaDariRute() {
   if (route.query.status) statusFilter.value = String(route.query.status)
+<<<<<<< HEAD
+=======
+  if (route.query.detail) { void router.replace(`/mbg3/pengiriman/${String(route.query.detail)}`); return }
+>>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
   if (operator && route.query.view === 'konfirmasi') { void router.replace('/mbg3/pengiriman/konfirmasi'); return }
   tabOperator.value = route.query.view === 'menunggu' ? 'menunggu' : route.query.view === 'riwayat' ? 'riwayat' : 'semua'
   await muat()
   const target = String(route.query.detail ?? route.query.gagal ?? route.query.konfirmasi ?? route.query.dispatch ?? route.query.surat ?? '')
   if (target) {
     const row = daftar.value.find(x => x.id === target)
+<<<<<<< HEAD
     if (route.query.detail && row) await lihat(row)
+=======
+>>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
     if (route.query.gagal && row) await gagal(row)
     if (route.query.konfirmasi && row) mulaiKonfirmasi(row)
     if (route.query.dispatch && row) dispatchPilihan.value = row
@@ -281,8 +302,13 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
         </div>
         <KeadaanLayar v-if="memuat" jenis="memuat" judul="Memuat pengiriman…" />
         <KeadaanLayar v-else-if="galat && !daftar.length" jenis="galat" judul="Pengiriman gagal dimuat" :pesan="galat"><Button variant="outline" @click="muat">Coba lagi</Button></KeadaanLayar>
+<<<<<<< HEAD
         <DataTabel v-else-if="antrian" :kolom="kolomTabel" :baris="filtered" :urut-kolom="5" urut-arah="asc" :kelas-baris="kelasAntrian" teks-kosong="Semua pengiriman sudah dikonfirmasi." nomor />
         <DataTabel v-else :kolom="kolomTabel" :baris="filtered" :urut-kolom="1" urut-arah="desc" :teks-kosong="konfirmasiOperator ? 'Tidak ada pengiriman yang menunggu konfirmasi.' : 'Tidak ada pengiriman yang cocok.'" nomor />
+=======
+        <DataTabel v-else-if="antrian" :kolom="kolomTabel" :baris="filtered" tanpa-cari :urut-kolom="5" urut-arah="asc" :kelas-baris="kelasAntrian" teks-kosong="Semua pengiriman sudah dikonfirmasi." nomor />
+        <DataTabel v-else :kolom="kolomTabel" :baris="filtered" tanpa-cari :urut-kolom="1" urut-arah="desc" :teks-kosong="konfirmasiOperator ? 'Tidak ada pengiriman yang menunggu konfirmasi.' : 'Tidak ada pengiriman yang cocok.'" nomor />
+>>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
       </CardContent>
     </Card>
     <Dialog :open="!!detail" @update:open="open => { if (!open) detail = null }"><DialogContent class="max-h-[88vh] overflow-y-auto sm:max-w-3xl"><DialogHeader><DialogTitle>Detail Pengiriman {{ detail?.id }}</DialogTitle><DialogDescription>{{ detail?.sekolah.namaSekolah }} · {{ detail?.status }}</DialogDescription></DialogHeader><div v-if="detail" class="grid grid-cols-1 gap-4 min-[701px]:grid-cols-2"><Card class="p-4"><h3 class="font-semibold">Alokasi</h3><p class="mt-2 text-sm">{{ detail.jadwalId }} · {{ detail.dapur.namaDapur }}</p><p class="text-sm">{{ detail.jumlahPorsiDikirim.toLocaleString('id-ID') }} porsi dikirim</p><p class="text-sm">Menu: {{ detail.menuSiklusId ?? '—' }}</p></Card><Card class="p-4"><h3 class="font-semibold">Keberangkatan</h3><p class="mt-2 text-sm">Kurir: {{ detail.kurir?.nama ?? '—' }}</p><p class="text-sm">Berangkat: {{ detail.waktuBerangkat ?? 'Belum berangkat' }}</p><p class="text-sm">Batas tiba: {{ detail.batasWaktuTiba ?? '—' }}</p></Card><Card class="p-4 min-[701px]:col-span-2"><h3 class="font-semibold">Penerimaan</h3><div class="mt-3 grid grid-cols-2 gap-3 text-sm"><p>Waktu: {{ detail.waktuDiterima ?? 'Belum diterima' }}</p><p>Diterima: {{ detail.jumlahPorsiDiterima ?? '—' }} porsi</p><p>Terbuang: {{ detail.porsiTerbuang ?? '—' }} porsi</p><p>Lama perjalanan: {{ detail.lamaPerjalananMenit ?? '—' }} menit</p><p>Kondisi: {{ detail.kondisiPenerimaan ?? '—' }}</p><p v-if="canPrintWaybill && detail.kodeKonfirmasi && !['DIJADWALKAN','DIBATALKAN'].includes(detail.status)">Kode konfirmasi: <span class="font-mono">{{ detail.kodeKonfirmasi }}</span></p><p>Penerima: {{ detail.namaPenerimaSekolah ?? '—' }}</p><p class="col-span-2">Catatan: {{ detail.catatanPenerimaan ?? '—' }}</p></div></Card></div><div v-if="detail" class="space-y-3"><h3 class="font-semibold">Riwayat status</h3><ol class="space-y-2"> <li v-for="row in detail.riwayat" :key="row.id" class="rounded-lg border p-3 text-sm"><p class="font-medium">{{ row.statusSebelumnya ?? 'Awal' }} <span class="text-muted-foreground">→</span> {{ row.statusBaru }}</p><p class="text-muted-foreground">{{ new Date(row.tanggalPerubahan).toLocaleString('id-ID') }} · {{ row.namaPelaku }} ({{ row.rolePengubah }})</p><p v-if="row.keterangan" class="mt-1">{{ row.keterangan }}</p></li></ol></div><div v-if="galat && detail" class="pesan-galat" role="alert">{{ galat }}</div><DialogFooter class="flex-wrap gap-2"><Button v-if="bisaKelola" variant="outline" @click="bukaAksi('ubah')">Ubah Alokasi</Button><Button v-if="bisaKelola" variant="destructive" @click="bukaAksi('batal')">Batalkan Alokasi</Button><Button v-if="bisaBerangkat" as-child><RouterLink :to="`/mbg3/pengiriman/${detail?.id}/berangkat`">Berangkatkan</RouterLink></Button><Button v-if="canDispatch && detail?.status === 'DALAM_PERJALANAN'" variant="destructive" as-child><RouterLink :to="`/mbg3/pengiriman/${detail?.id}/gagal`">Tandai Gagal</RouterLink></Button><Button v-if="detail && canPrintWaybill && !['DIJADWALKAN','DIBATALKAN'].includes(detail.status)" variant="outline" @click="cetakSurat(detail)">Unduh Surat Jalan</Button><Button variant="outline" @click="detail = null">Kembali</Button></DialogFooter></DialogContent></Dialog>

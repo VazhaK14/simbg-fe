@@ -9,6 +9,16 @@ vi.mock('@/shared/auth/session', () => ({
 }))
 
 const halamanRingkasan = ['/mbg5', '/mbg5/sekolah']
+<<<<<<< HEAD
+=======
+const halamanLihatKlaim = ['/mbg5/klaim', '/mbg5/klaim/CLM0901']
+const halamanLihatInvoice = ['/mbg5/invoice', '/mbg5/invoice/INV-MBG-2026-0901']
+const halamanKelolaKlaim = [
+  '/mbg5/klaim/tambah',
+  '/mbg5/klaim/CLM0901/item/tambah',
+  '/mbg5/klaim/CLM0901/item/CLI0901/ubah',
+]
+>>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
 const halamanAnggaran = [
   '/mbg5/anggaran',
   '/mbg5/anggaran/tambah',
@@ -32,6 +42,7 @@ describe('akses halaman SIMBG5', () => {
 
       const bisaKelola = role === 'ADMIN' || role === 'KOORDINATOR_BGN'
       const bisaLihat = bisaKelola || role === 'KEPALA_SPPG'
+<<<<<<< HEAD
       for (const path of halamanRingkasan) {
         await router.push(path)
         expect(router.currentRoute.value.path).toBe(bisaLihat ? path : '/403')
@@ -40,6 +51,21 @@ describe('akses halaman SIMBG5', () => {
         await router.push(path)
         expect(router.currentRoute.value.path).toBe(bisaKelola ? path : '/403')
       }
+=======
+      const bisaKelolaKlaim = role === 'ADMIN' || role === 'KEPALA_SPPG'
+      for (const path of [...halamanRingkasan, ...halamanLihatKlaim, ...halamanLihatInvoice]) {
+        await router.push(path)
+        expect(router.currentRoute.value.path).toBe(bisaLihat ? path : '/403')
+      }
+      for (const path of [...halamanAnggaran, '/mbg5/invoice/terbitkan', '/mbg5/statistik']) {
+        await router.push(path)
+        expect(router.currentRoute.value.path).toBe(bisaKelola ? path : '/403')
+      }
+      for (const path of halamanKelolaKlaim) {
+        await router.push(path)
+        expect(router.currentRoute.value.path).toBe(bisaKelolaKlaim ? path : '/403')
+      }
+>>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
 
       const menu = mbg5Module.navigation
         .flatMap(({ items }) => items)
@@ -48,6 +74,11 @@ describe('akses halaman SIMBG5', () => {
       expect(menu).toEqual([
         ...(bisaLihat ? halamanRingkasan : []),
         ...(bisaKelola ? ['/mbg5/anggaran'] : []),
+<<<<<<< HEAD
+=======
+        ...(bisaLihat ? ['/mbg5/klaim', '/mbg5/invoice'] : []),
+        ...(bisaKelola ? ['/mbg5/statistik'] : []),
+>>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
       ])
     },
   )
