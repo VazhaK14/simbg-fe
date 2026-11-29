@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue'
-import { useEventListener, useMediaQuery } from '@vueuse/core'
+import { useEventListener, useMediaQuery, useStorage } from '@vueuse/core'
 import { DialogRoot } from 'reka-ui'
 import { computed, ref, useId, watch } from 'vue'
 import { cn } from '@/lib/utils'
@@ -19,7 +19,7 @@ const props = withDefaults(
 const id = useId()
 const isDesktop = useMediaQuery(computed(() => `(min-width: ${props.desktopBreakpoint}px)`))
 const isMobile = computed(() => !isDesktop.value)
-const open = ref(props.defaultOpen)
+const open = useStorage('simbg-sidebar-open', props.defaultOpen)
 const openMobile = ref(false)
 
 function setOpenMobile(value: boolean) {

@@ -215,7 +215,7 @@ Login memakai `src/shared/auth/session.ts`: `POST /auth/login` pada layanan Prof
 
 `/akun` mengambil akun aktif dan nonaktif dari `GET /api/akun`. Filter `role` dan pencarian `q` (username atau nama) diproses oleh layanan Profile. `/akun/:id` mengambil detail dari `GET /api/akun/{id}`, menampilkan label role dan waktu pembuatan serta pembaruan, dan memberi pesan saat akun tidak ditemukan.
 
-Akun nonaktif, akun sendiri, dan akun bawaan `dummy_admin` tidak memiliki aksi Ubah atau Nonaktifkan. ADMIN lain yang aktif bisa diubah, tetapi tidak bisa dinonaktifkan. Form Ubah hanya mengirim nama dan role. Pilihan role terkait dapur atau sekolah memerlukan ID relasi yang sudah tersimpan, karena `PUT /api/akun/{id}` tidak dapat mengisi ID tersebut. Daftar atau detail dimuat ulang setelah perubahan berhasil.
+Akun nonaktif, akun sendiri, dan akun ADMIN tidak memiliki aksi Ubah atau Nonaktifkan. Akun ADMIN hanya dibuat oleh seeder (`dummy_admin` dan admin dari `AdminSeeder`), karena `POST /api/akun` menolak role ADMIN dan form Ubah tidak menawarkan role ADMIN. Form Ubah (PBI-FE-PR-06) hanya menampilkan dan mengirim nama dan role ke `PUT /api/akun/{id}`; username dan password tidak ditampilkan. Pilihan role terkait dapur atau sekolah memerlukan ID relasi yang sudah tersimpan, karena endpoint tersebut tidak dapat mengisi ID tersebut. Setelah berhasil, modal tertutup dan daftar atau detail dimuat ulang. Nonaktifkan (PBI-FE-PR-07) membuka dialog konfirmasi sebelum `DELETE /api/akun/{id}`. Jika berhasil, akun langsung dihapus dari tabel; jika gagal, pesan dari backend ditampilkan.
 
 ADMIN bisa membuat akun lewat **Tambah Akun** dan **Simpan**. Form mengirim username, password, nama, dan role ke `POST /api/akun`. Kepala SPPG, Ahli Gizi, dan Petugas SPPG juga wajib memilih dapur dari MBG3 atau mengisi ID dapur secara manual jika daftar dapur gagal dimuat. Setelah akun dibuat, modal tertutup dan tabel dimuat ulang. Filter direset agar akun baru terlihat.
 
@@ -264,12 +264,20 @@ Untuk endpoint, payload, dan aturan bisnis terbaru, lihat dokumentasi backend te
 | Beranda dan daftar sekolah | `/mbg5`, `/mbg5/sekolah` | ADMIN, KOORDINATOR_BGN, KEPALA_SPPG |
 | Daftar, tambah, dan detail anggaran | `/mbg5/anggaran`, `/mbg5/anggaran/tambah`, `/mbg5/anggaran/:anggaranId` | ADMIN, KOORDINATOR_BGN |
 | Daftar, tambah, detail, dan ubah komponen | `/mbg5/anggaran/:anggaranId/komponen` dengan halaman `tambah`, `:komponenId`, dan `:komponenId/ubah` | ADMIN, KOORDINATOR_BGN |
+| Daftar dan detail klaim | `/mbg5/klaim`, `/mbg5/klaim/:claimId` | ADMIN, KOORDINATOR_BGN, KEPALA_SPPG |
+| Buat klaim, tambah dan ubah item | `/mbg5/klaim/tambah` dan halaman `item/tambah` serta `item/:itemId/ubah` di bawah detail klaim | ADMIN, KEPALA_SPPG |
 
 Beranda menampilkan nilai dari `GET /home`, termasuk jumlah dan nominal invoice sesuai scope pengguna yang diterapkan backend. Daftar dan pilihan sekolah memakai `GET /sekolah` SIMBG5. Detail anggaran dan daftar komponen mengambil pagu, alokasi, dan sisa dana dari backend. Buka **Lihat Komponen** dari detail anggaran untuk melihat dan mengubah komponen di bawah anggaran tersebut.
 
 Form komponen mengambil katalog dari `GET /api/bahan` SIMBG4 memakai JWT Profile. Tambah komponen hanya menawarkan bahan aktif. Saat mengubah komponen, pengguna dapat mempertahankan bahan lama yang sudah nonaktif. SIMBG5 mengambil nama komponen dari katalog dan memvalidasi pagu, dana terpakai, serta tarif maksimum saat menyimpan. Pesan penolakan tampil di form.
 
-Untuk menjalankan paket secara lokal, arahkan `VITE_MBG5_API_URL` ke SIMBG5 tanpa akhiran `/api`, `VITE_MBG4_API_URL` ke SIMBG4 dengan akhiran `/api`, dan `VITE_PROFILE_API_URL` ke Profile. SIMBG5 juga memerlukan akses ke SIMBG2 untuk membaca sekolah.
+Daftar klaim menyaring data yang dikembalikan SIMBG5 menurut status dan anggaran. Form mengajukan klaim beserta minimal satu item dan menampilkan total, tarif maksimum, serta sisa alokasi komponen. ADMIN dan KOORDINATOR_BGN dapat menyetujui, menolak dengan alasan, atau membatalkan klaim yang diajukan. ADMIN dan KEPALA_SPPG dapat mengajukan ulang klaim sebelum penolakan ketiga dan mengubah klaim atau item saat statusnya DIAJUKAN. SIMBG5 membatasi akses KEPALA_SPPG ke dapur pada JWT.
+
+Pilih dapur saat membuat klaim pengadaan sebagai ADMIN. Form memuat pesanan lewat `GET /pesanan` SIMBG5 sesuai dapur klaim. Pilihan pesanan menyertakan nilai barang diterima, dan detail item dapat menampilkan kembali data sumber lewat `GET /pesanan/{id}`.
+
+Bukti pengeluaran tersimpan per item. Form menerima PDF, JPG, atau PNG maksimal 5 MB per file. Setelah klaim berhasil diajukan, tombol **Ulangi unggah bukti yang gagal** mengulangi unggahan tertunda menggunakan ID klaim dan item yang sudah tersimpan. Detail menyediakan lihat bukti, serta unggah dan hapus saat role dan status klaim mengizinkan.
+
+Untuk menjalankan SIMBG5 secara lokal, arahkan `VITE_MBG5_API_URL` ke SIMBG5 tanpa akhiran `/api`, `VITE_MBG4_API_URL` ke SIMBG4 dengan akhiran `/api`, dan `VITE_PROFILE_API_URL` ke Profile. SIMBG5 memerlukan akses ke SIMBG2 untuk membaca sekolah dan SIMBG4 untuk membaca pesanan.
 
 ## Alur Status Penerima
 

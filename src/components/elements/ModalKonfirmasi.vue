@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { CircleHelp, TriangleAlert } from '@lucide/vue'
 import { Spinner } from '@/components/ui/spinner'
 import {
   Dialog,
@@ -7,6 +8,7 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
+  DialogIcon,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 
@@ -65,6 +67,10 @@ function pulihkanFokus(event: Event) {
       "
     >
       <DialogHeader>
+        <DialogIcon :tone="bahaya ? 'danger' : 'default'">
+          <TriangleAlert v-if="bahaya" />
+          <CircleHelp v-else />
+        </DialogIcon>
         <DialogTitle>{{ judul }}</DialogTitle>
         <DialogDescription>{{ pesan }}</DialogDescription>
       </DialogHeader>

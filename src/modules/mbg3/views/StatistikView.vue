@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from 'vue'
-import { Chart, BarController, BarElement, CategoryScale, LinearScale, Tooltip, Legend } from 'chart.js'
+import { Chart, BarController, BarElement, LineController, LineElement, PointElement, CategoryScale, LinearScale, Tooltip, Legend } from 'chart.js'
 import { ambilStatistik, type StatistikItem } from '../api'
 import { pesanGalat } from '@/shared/api/http'
 import KepalaHalaman from '@/components/elements/KepalaHalaman.vue'
@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip, Legend)
+Chart.register(BarController, BarElement, LineController, LineElement, PointElement, CategoryScale, LinearScale, Tooltip, Legend)
 const tahun = ref(new Date().getFullYear()); const periode = ref('BULANAN'); const data = ref<StatistikItem[]>([]); const galat = ref(''); const memuat = ref(false); const canvas = ref<HTMLCanvasElement | null>(null); let chart: Chart | null = null
 function isiPeriode(items: StatistikItem[]) {
   const jumlah = periode.value === 'KUARTAL' ? 4 : 12
@@ -27,7 +27,7 @@ function isiPeriode(items: StatistikItem[]) {
   }
   return hasil
 }
-async function muat() { memuat.value = true; galat.value = ''; try { const r = await ambilStatistik(periode.value, tahun.value); data.value = isiPeriode(r.items); memuat.value = false; await nextTick(); chart?.destroy(); if (canvas.value) chart = new Chart(canvas.value, { type: 'bar', data: { labels: data.value.map(x => x.label), datasets: [{ label: 'Diterima', data: data.value.map(x => x.diterima), backgroundColor: '#3a7d44' }, { label: 'Diterima sebagian', data: data.value.map(x => x.diterimaSebagian), backgroundColor: '#4c8ec4' }, { label: 'Ditolak', data: data.value.map(x => x.ditolak), backgroundColor: '#d97942' }, { label: 'Gagal', data: data.value.map(x => x.gagal), backgroundColor: '#a93b37' }, { label: 'Kedaluwarsa', data: data.value.map(x => x.kedaluwarsa), backgroundColor: '#666' }, { label: 'Porsi terbuang', data: data.value.map(x => x.porsiTerbuang), backgroundColor: '#e2b632' }] }, options: { responsive: true, maintainAspectRatio: false } }) } catch (e) { galat.value = pesanGalat(e) } finally { memuat.value = false } }
+async function muat() { memuat.value = true; galat.value = ''; try { const r = await ambilStatistik(periode.value, tahun.value); data.value = isiPeriode(r.items); memuat.value = false; await nextTick(); chart?.destroy(); if (canvas.value) chart = new Chart(canvas.value, { type: 'bar', data: { labels: data.value.map(x => x.label), datasets: [{ label: 'Diterima', data: data.value.map(x => x.diterima), backgroundColor: '#3a7d44' }, { label: 'Diterima sebagian', data: data.value.map(x => x.diterimaSebagian), backgroundColor: '#4c8ec4' }, { label: 'Ditolak', data: data.value.map(x => x.ditolak), backgroundColor: '#d97942' }, { label: 'Gagal', data: data.value.map(x => x.gagal), backgroundColor: '#a93b37' }, { label: 'Kedaluwarsa', data: data.value.map(x => x.kedaluwarsa), backgroundColor: '#666' }, { type: 'line' as const, label: 'Porsi terbuang (sumbu kanan)', data: data.value.map(x => x.porsiTerbuang), yAxisID: 'yPorsi', borderColor: '#b8860b', backgroundColor: '#e2b632', borderWidth: 2, pointRadius: 4, tension: 0.2 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: 'Jumlah pengiriman' } }, yPorsi: { position: 'right', beginAtZero: true, ticks: { precision: 0 }, grid: { drawOnChartArea: false }, title: { display: true, text: 'Porsi terbuang' } } } } }) } catch (e) { galat.value = pesanGalat(e) } finally { memuat.value = false } }
 onMounted(muat)
 </script>
 <template>

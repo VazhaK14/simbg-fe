@@ -52,7 +52,7 @@ onMounted(muat)
         <KeadaanLayar v-if="!riwayatTerbaru.length" jenis="kosong" judul="Belum ada pengiriman" pesan="Riwayat pengiriman sekolah ini akan muncul di sini." />
         <Table v-else data-uji="riwayat-pengiriman-sekolah"><TableHeader><TableRow><TableHead>Tanggal Distribusi</TableHead><TableHead>ID Pengiriman</TableHead><TableHead>Status</TableHead><TableHead class="text-right">Porsi Dikirim</TableHead><TableHead class="text-right">Porsi Diterima</TableHead></TableRow></TableHeader><TableBody><TableRow v-for="row in riwayatTerbaru" :key="row.pengirimanId"><TableCell>{{ new Date(`${row.tanggalDistribusi}T00:00:00`).toLocaleDateString('id-ID') }}</TableCell><TableCell class="font-mono">{{ row.pengirimanId }}</TableCell><TableCell>{{ row.status }}</TableCell><TableCell class="text-right">{{ row.jumlahPorsiDikirim?.toLocaleString('id-ID') }}</TableCell><TableCell class="text-right">{{ row.jumlahPorsiDiterima?.toLocaleString('id-ID') ?? '—' }}</TableCell></TableRow></TableBody></Table>
       </section>
-      <!-- <div class="mt-8 flex justify-end"><Button as-child variant="outline"><RouterLink to="/mbg3/sekolah">Kembali ke Daftar Sekolah</RouterLink></Button></div> -->
+      <div class="mt-8 flex justify-end"><Button as-child variant="outline"><RouterLink to="/mbg3/sekolah">Kembali ke Daftar Sekolah</RouterLink></Button></div>
     </template>
   </section>
 </template>

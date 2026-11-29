@@ -33,12 +33,29 @@ async function muatAwal() {
   catch (e) { galat.value = pesanGalat(e) }
   await muat()
 }
+const tgl = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+const persen = (bagian: number, total: number) => total > 0 ? (Math.round((bagian / total) * 1000) / 10).toString().replace('.', ',') : '0'
 function unduhCsv() {
-  if (!hasil.value) return
-  const rows = [['ID Sekolah', 'Nama Sekolah', 'Jumlah Pengiriman', 'Porsi Dikirim', 'Porsi Diterima', 'Porsi Terbuang'], ...hasil.value.items.map(x => [x.sekolahId, x.namaSekolah, x.jumlahPengiriman, x.porsiDikirim, x.porsiDiterima, x.porsiTerbuang])]
-  const csv = `\uFEFF${rows.map(row => row.map(value => `"${String(value).replaceAll('"', '""')}"`).join(',')).join('\r\n')}`
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
-  const link = document.createElement('a'); link.href = url; link.download = `Realisasi-${dari.value}-${sampai.value}.csv`; link.click(); URL.revokeObjectURL(url)
+  const h = hasil.value
+  if (!h) return
+  // Pemisah titik koma dan BOM UTF-8 agar terbaca benar di Excel berlokal Indonesia.
+  const sel = (v: string | number) => { const t = String(v); return /[";\r\n]/.test(t) ? `"${t.replaceAll('"', '""')}"` : t }
+  const baris = (...kolom: (string | number)[]) => kolom.map(sel).join(';')
+  const namaDapur = dapur.value.find(d => d.id === dapurId.value)?.namaDapur
+  const namaSekolah = sekolah.value.find(x => x.id === sekolahId.value)?.namaSekolah
+  const lines = [
+    baris('LAPORAN REALISASI DISTRIBUSI PORSI'),
+    baris('Periode', `${tgl(h.dari)} s.d. ${tgl(h.sampai)}`),
+    baris('Dapur', namaDapur ? `${namaDapur} (${dapurId.value})` : 'Semua dapur'),
+    baris('Sekolah', namaSekolah ? `${namaSekolah} (${sekolahId.value})` : 'Semua sekolah'),
+    baris('Dicetak', new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' })),
+    '',
+    baris('No', 'ID Sekolah', 'Nama Sekolah', 'Jumlah Pengiriman', 'Porsi Dikirim', 'Porsi Diterima', 'Porsi Terbuang', 'Diterima (%)', 'Terbuang (%)'),
+    ...h.items.map((x, i) => baris(i + 1, x.sekolahId, x.namaSekolah, x.jumlahPengiriman, x.porsiDikirim, x.porsiDiterima, x.porsiTerbuang, persen(x.porsiDiterima, x.porsiDikirim), persen(x.porsiTerbuang, x.porsiDikirim))),
+    baris('', '', 'TOTAL', h.totalPengiriman, h.porsiDikirim, h.porsiDiterima, h.porsiTerbuang, persen(h.porsiDiterima, h.porsiDikirim), persen(h.porsiTerbuang, h.porsiDikirim)),
+  ]
+  const url = URL.createObjectURL(new Blob([`\uFEFF${lines.join('\r\n')}\r\n`], { type: 'text/csv;charset=utf-8' }))
+  const link = document.createElement('a'); link.href = url; link.download = `Laporan-Realisasi-${h.dari}_sd_${h.sampai}.csv`; link.click(); URL.revokeObjectURL(url)
 }
 onMounted(muatAwal)
 </script>

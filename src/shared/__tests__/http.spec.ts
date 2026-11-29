@@ -74,4 +74,58 @@ describe('buatHttp', () => {
       }),
     ).rejects.toMatchObject({ status: 404, message: 'Sekolah tidak ditemukan' })
   })
+
+  it('mengirim FormData dengan bearer dan membiarkan fetch mengatur batas multipart', async () => {
+    const fetchPalsu = vi.fn<FetchPalsu>().mockResolvedValue({
+      ok: true,
+      json: async () => ({ status: 201, message: 'Tersimpan', timestamp: 'x', data: 'BPE0901' }),
+    })
+    vi.stubGlobal('fetch', fetchPalsu)
+    const body = new FormData()
+    body.append('file', new File(['bukti'], 'bukti.pdf', { type: 'application/pdf' }))
+
+    await expect(
+      buatHttp('http://layanan-lain')({
+        path: '/bukti',
+        method: 'POST',
+        schema: z.string(),
+        body,
+        token: 'token',
+      }),
+    ).resolves.toBe('BPE0901')
+    expect(fetchPalsu).toHaveBeenCalledWith(
+      'http://layanan-lain/bukti',
+      expect.objectContaining({
+        body,
+        headers: new Headers({ Accept: 'application/json', Authorization: 'Bearer token' }),
+      }),
+    )
+  })
+
+  it('membaca file autentikasi sebagai Blob dan tetap membaca pesan galat JSON', async () => {
+    const file = new Blob(['bukti'], { type: 'application/pdf' })
+    const fetchPalsu = vi
+      .fn<FetchPalsu>()
+      .mockResolvedValueOnce({ ok: true, blob: async () => file })
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 404,
+        json: async () => ({ message: 'Bukti pengeluaran tidak ditemukan' }),
+      })
+    vi.stubGlobal('fetch', fetchPalsu)
+    const request = buatHttp('http://layanan-lain')
+    const opsi = { path: '/bukti/BPE0901/file', response: 'blob', token: 'token' } as const
+
+    await expect(request(opsi)).resolves.toBe(file)
+    await expect(request(opsi)).rejects.toMatchObject({
+      status: 404,
+      message: 'Bukti pengeluaran tidak ditemukan',
+    })
+    expect(fetchPalsu).toHaveBeenCalledWith(
+      'http://layanan-lain/bukti/BPE0901/file',
+      expect.objectContaining({
+        headers: new Headers({ Accept: '*/*', Authorization: 'Bearer token' }),
+      }),
+    )
+  })
 })
