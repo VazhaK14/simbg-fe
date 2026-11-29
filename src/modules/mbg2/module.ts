@@ -49,7 +49,7 @@ export const mbg2Module: ModuleDefinition = {
           roles: ROLE_ANTRIAN_PENERIMA,
         },
         {
-          label: 'Statistik Pendataan dan Verifikasi',
+          label: 'Statistik Penerima',
           icon: ChartNoAxesColumn,
           to: '/mbg2/penerima/statistik',
           roles: ROLE_ANTRIAN_PENERIMA,

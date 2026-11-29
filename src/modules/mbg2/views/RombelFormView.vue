@@ -210,11 +210,11 @@ onMounted(muatAwal)
         <template v-else>
           <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
             <Label for="nama-tetap">Nama rombel</Label>
-            <Input id="nama-tetap" :value="form.namaRombel" disabled />
+            <Input id="nama-tetap" :model-value="form.namaRombel" disabled />
           </div>
           <div class="grid min-w-0 content-start gap-2.5 col-span-12 min-[901px]:col-span-6">
             <Label for="tahun-tetap">Tahun ajaran</Label>
-            <Input id="tahun-tetap" :value="form.tahunAjaran" disabled />
+            <Input id="tahun-tetap" :model-value="form.tahunAjaran" disabled />
           </div>
         </template>
 
