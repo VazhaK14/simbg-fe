@@ -32,7 +32,7 @@ import StatusBadge from '@/modules/mbg2/components/StatusBadge.vue'
 import { useSesi } from '@/modules/profile/session'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { labelJenisInsiden, labelStatusInsiden } from '@/modules/mbg2/utils/format'
-import { boleh, ROLE_TINJAU_INSIDEN } from '@/modules/mbg2/utils/akses'
+import { boleh, ROLE_LIHAT_SEKOLAH, ROLE_TINJAU_INSIDEN } from '@/modules/mbg2/utils/akses'
 import type { InsidenDetail } from '@/modules/mbg2/types/api'
 
 const props = defineProps<{ id: string }>()
@@ -50,6 +50,7 @@ const galatSelesai = ref('')
 const memproses = ref(false)
 
 const bisaAksi = computed(() => boleh(pengguna.value?.role, ROLE_TINJAU_INSIDEN))
+const bisaLihatSekolah = computed(() => boleh(pengguna.value?.role, ROLE_LIHAT_SEKOLAH))
 
 function atauStrip(nilai: string | null | undefined): string {
   return nilai && nilai.trim() !== '' ? nilai : '-'
@@ -166,7 +167,10 @@ onMounted(muat)
         <div class="pasangan__item">
           <dt>Sekolah</dt>
           <dd>
-            <RouterLink :to="`/mbg2/sekolah/${data.sekolahId}`">{{ data.namaSekolah }}</RouterLink>
+            <RouterLink v-if="bisaLihatSekolah" :to="`/mbg2/sekolah/${data.sekolahId}`">{{
+              data.namaSekolah
+            }}</RouterLink>
+            <template v-else>{{ data.namaSekolah }}</template>
           </dd>
         </div>
         <div class="pasangan__item">
