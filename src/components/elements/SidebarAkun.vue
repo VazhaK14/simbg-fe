@@ -33,6 +33,14 @@ function signOut() {
   void router.push({ name: 'home' })
 }
 
+function bukaProfil() {
+  void router.push({ name: 'profil' })
+}
+
+function bukaAkun() {
+  void router.push({ name: 'akun' })
+}
+
 const item =
   'flex min-h-10 cursor-default items-center gap-3 rounded-xl px-3 text-sm outline-none select-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60 data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground [&_svg]:size-4 [&_svg]:shrink-0'
 </script>
@@ -80,19 +88,13 @@ const item =
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator class="mx-1.5 my-1 h-px bg-border" />
-        <DropdownMenuItem disabled :class="item">
+        <DropdownMenuItem :class="item" @select="bukaProfil">
           <UserRound aria-hidden="true" />
           <span class="flex-1">Profil saya</span>
-          <span class="rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
-            >Segera</span
-          >
         </DropdownMenuItem>
-        <DropdownMenuItem v-if="isAdmin" disabled :class="item">
+                <DropdownMenuItem v-if="isAdmin" :class="item" @select="bukaAkun">
           <UsersRound aria-hidden="true" />
           <span class="flex-1">Manajemen akun</span>
-          <span class="rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
-            >Segera</span
-          >
         </DropdownMenuItem>
         <DropdownMenuSeparator class="mx-1.5 my-1 h-px bg-border" />
         <DropdownMenuItem
