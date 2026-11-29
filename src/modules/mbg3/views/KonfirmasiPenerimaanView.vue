@@ -38,6 +38,11 @@ const ringkasan = computed(() => {
   const status = lewatBatas.value ? 'KEDALUWARSA' : jenis.value === 'TOLAK' ? 'DITOLAK' : jumlah === v.jumlahPorsiDikirim ? 'DITERIMA' : 'DITERIMA_SEBAGIAN'
   return { menit, jumlah, status, terbuang: v.jumlahPorsiDikirim - jumlah }
 })
+const sebelumBerangkat = computed(() => !!verifikasi.value && !!waktuDiterima.value
+  && new Date(waktuDiterima.value).getTime() < new Date(verifikasi.value.waktuBerangkat).getTime())
+const minWaktu = computed(() => verifikasi.value
+  ? new Date(new Date(verifikasi.value.waktuBerangkat).getTime() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
+  : undefined)
 const waktu = (iso?: string) => iso ? new Date(iso).toLocaleString('id-ID') : '—'
 
 watch([idPengiriman, kode], () => { verifikasi.value = null })
@@ -63,6 +68,7 @@ async function simpan() {
   const v = verifikasi.value; const r = ringkasan.value
   if (!v || !r) return
   galat.value = ''
+  if (sebelumBerangkat.value) { galat.value = 'Waktu diterima tidak boleh sebelum waktu berangkat.'; return }
   if (!lewatBatas.value) {
     if (jenis.value === 'TERIMA' && (!Number.isInteger(diterima.value) || diterima.value < 1 || diterima.value > v.jumlahPorsiDikirim)) { galat.value = `Porsi diterima harus antara 1 dan ${v.jumlahPorsiDikirim}.`; return }
     if (jenis.value === 'TERIMA' && kondisi.value === 'RUSAK') { galat.value = 'Kondisi Rusak hanya boleh dipilih saat menolak pengiriman.'; return }
@@ -130,7 +136,7 @@ onMounted(() => { if (route.query.id) idPengiriman.value = String(route.query.id
         <CardHeader><CardTitle>2. Catat Penerimaan</CardTitle><CardDescription>Lengkapi data penerimaan di sekolah.</CardDescription></CardHeader>
         <CardContent>
           <form class="grid max-w-2xl grid-cols-12 gap-5" @submit.prevent="simpan">
-            <div class="col-span-12 grid gap-2"><Label for="waktu-diterima">Waktu diterima</Label><Input id="waktu-diterima" v-model="waktuDiterima" type="datetime-local" required /></div>
+            <div class="col-span-12 grid gap-2"><Label for="waktu-diterima">Waktu diterima</Label><Input id="waktu-diterima" v-model="waktuDiterima" type="datetime-local" :min="minWaktu" required /><p v-if="sebelumBerangkat" class="text-sm text-destructive" role="alert">Waktu diterima tidak boleh sebelum waktu berangkat ({{ waktu(verifikasi.waktuBerangkat) }}).</p></div>
             <p v-if="lewatBatas" class="pesan-galat col-span-12" role="alert">Waktu diterima melewati batas waktu tiba. Pengiriman akan tercatat KEDALUWARSA dengan porsi diterima 0, apa pun isian lain.</p>
             <template v-else>
               <div class="col-span-12 grid gap-2 min-[601px]:col-span-4"><Label for="jenis-konfirmasi">Keputusan</Label><NativeSelect id="jenis-konfirmasi" v-model="jenis"><option value="TERIMA">Terima</option><option value="TOLAK">Tolak</option></NativeSelect></div>
@@ -140,7 +146,7 @@ onMounted(() => { if (route.query.id) idPengiriman.value = String(route.query.id
             <div class="col-span-12 grid gap-2"><Label for="nama-penerima">Nama penerima</Label><Input id="nama-penerima" v-model="nama" required /></div>
             <div class="col-span-12 grid gap-2"><Label for="catatan-konfirmasi">Catatan{{ !lewatBatas && (jenis === 'TOLAK' || diterima < verifikasi.jumlahPorsiDikirim) ? ' (wajib)' : ' (opsional)' }}</Label><Textarea id="catatan-konfirmasi" v-model="catatan" rows="3" maxlength="500" /></div>
             <div v-if="ringkasan" class="col-span-12 rounded-xl border bg-muted/30 p-4 text-sm"><p class="mb-2 font-semibold">Ringkasan sebelum disimpan</p><div class="grid grid-cols-1 gap-2 min-[601px]:grid-cols-3"><p>Lama perjalanan: {{ ringkasan.menit }} menit</p><p>Status akhir: <strong>{{ ringkasan.status }}</strong></p><p>Porsi terbuang: {{ ringkasan.terbuang }}</p></div></div>
-            <div class="col-span-12 flex justify-end gap-3"><Button type="button" variant="outline" @click="ulangi">Mulai ulang</Button><Button type="submit" :disabled="menyimpan"><Spinner v-if="menyimpan" />{{ menyimpan ? 'Menyimpan…' : 'Simpan konfirmasi' }}</Button></div>
+            <div class="col-span-12 flex justify-end gap-3"><Button type="button" variant="outline" @click="ulangi">Mulai ulang</Button><Button type="submit" :disabled="menyimpan || sebelumBerangkat"><Spinner v-if="menyimpan" />{{ menyimpan ? 'Menyimpan…' : 'Simpan konfirmasi' }}</Button></div>
           </form>
         </CardContent>
       </Card>
