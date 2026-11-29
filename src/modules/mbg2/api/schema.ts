@@ -22,8 +22,7 @@ export const periodeStatistikSchema = z.enum(['BULANAN', 'KUARTAL'])
 export const jenisInsidenSchema = z.enum([
   'KERACUNAN',
   'ALERGI',
-  'KONTAMINASI',
-  'BENDA_ASING',
+  'KUALITAS_MAKANAN',
   'LAINNYA',
 ])
 export const tingkatKeparahanSchema = z.enum(['RINGAN', 'SEDANG', 'BERAT'])

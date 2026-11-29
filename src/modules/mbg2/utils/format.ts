@@ -50,8 +50,7 @@ export const labelKondisiKhusus: Record<KondisiKhusus, string> = {
 export const labelJenisInsiden: Record<JenisInsiden, string> = {
   KERACUNAN: 'Keracunan',
   ALERGI: 'Alergi',
-  KONTAMINASI: 'Kontaminasi',
-  BENDA_ASING: 'Benda Asing',
+  KUALITAS_MAKANAN: 'Kualitas Makanan',
   LAINNYA: 'Lainnya',
 }
 
