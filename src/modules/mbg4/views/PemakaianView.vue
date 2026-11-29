@@ -19,9 +19,10 @@ import {
 } from '@/components/ui/table'
 import { formatDate } from '@/lib/format'
 import { sessionUser } from '@/shared/auth/session'
-import { fetchPemakaian } from '../api/api'
+import { fetchPemakaianPage } from '../api/api'
+import { useMbg4Page } from '../api/useMbg4Page'
+import Mbg4Pagination from '../components/Mbg4Pagination.vue'
 import { statusPemakaianSchema } from '../api/schema'
-import { useMbg4ScopedResource } from '../api/useMbg4Resource'
 import FilterField from '../components/FilterField.vue'
 import Mbg4Toolbar from '../components/Mbg4Toolbar.vue'
 import FilterDateRange from '../components/FilterDateRange.vue'
@@ -59,17 +60,25 @@ function resetFilter() {
   })
 }
 
-const { data, pending, error, retry } = useMbg4ScopedResource(async (signal) => {
-  if (invalidRange.value) return
-  return fetchPemakaian(
-    {
-      status: status.value,
-      tanggalMulai: tanggalMulai.value,
-      tanggalSelesai: tanggalSelesai.value,
-    },
-    signal,
-  )
-})
+const filter = computed(() => ({
+  status: status.value,
+  tanggalMulai: tanggalMulai.value,
+  tanggalSelesai: tanggalSelesai.value,
+}))
+const {
+  rows: data,
+  result,
+  pending,
+  error,
+  retry,
+  setPage,
+} = useMbg4Page(
+  (page, signal) =>
+    invalidRange.value
+      ? Promise.resolve(undefined)
+      : fetchPemakaianPage(filter.value, page, signal),
+  { filterKey: () => JSON.stringify(filter.value), scoped: true },
+)
 const number = new Intl.NumberFormat('id-ID')
 const columns = [
   'ID',
@@ -171,5 +180,6 @@ const badgeVariants = {
         </TableBody>
       </Table>
     </div>
+    <Mbg4Pagination :result="result" :pending="pending" @change="setPage" />
   </section>
 </template>

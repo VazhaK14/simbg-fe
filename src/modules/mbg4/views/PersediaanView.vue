@@ -16,7 +16,9 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { sessionUser } from '@/shared/auth/session'
-import { fetchPersediaan } from '../api/api'
+import { fetchPersediaanPage, fetchPersediaanFilterOptions } from '../api/api'
+import { useMbg4Page } from '../api/useMbg4Page'
+import Mbg4Pagination from '../components/Mbg4Pagination.vue'
 import { kondisiStokSchema } from '../api/schema'
 import { useMbg4ScopedResource } from '../api/useMbg4Resource'
 import MasterDataListState from '../components/MasterDataListState.vue'
@@ -35,8 +37,6 @@ const filter = computed(() => ({
   kategori: bacaFilterStok(route.query.kategori),
   kondisi: kondisiStokSchema.safeParse(route.query.kondisi).data,
 }))
-const filterKey = computed(() => JSON.stringify(filter.value))
-const filtered = computed(() => Object.values(filter.value).some(Boolean))
 
 function setFilter(key: keyof typeof filter.value, value: unknown) {
   void router.replace({ query: { ...route.query, [key]: bacaFilterStok(value) || undefined } })
@@ -48,24 +48,15 @@ function resetFilter() {
   })
 }
 
-const all = useMbg4ScopedResource((signal) => fetchPersediaan({}, signal))
-const selection = useMbg4ScopedResource(async (signal) => {
-  if (!filtered.value) return
-  const key = filterKey.value
-  return { key, rows: await fetchPersediaan(filter.value, signal) }
-})
-const dapur = computed(
-  () => new Map(all.data.value?.map(({ dapurId, namaDapur }) => [dapurId, namaDapur])),
-)
+const options = useMbg4ScopedResource(fetchPersediaanFilterOptions)
+const dapur = computed(() => new Map(options.data.value?.dapur.map(({ id, nama }) => [id, nama])))
 const kategori = computed(() =>
-  [...new Set(all.data.value?.map((row) => row.kategori))].sort((a, b) => a.localeCompare(b, 'id')),
+  [...(options.data.value?.kategori ?? [])].sort((a, b) => a.localeCompare(b, 'id')),
 )
-const rows = computed(() => {
-  if (!filtered.value) return all.data.value ?? []
-  const result = selection.data.value
-  return result?.key === filterKey.value ? result.rows : []
-})
-const resource = computed(() => (filtered.value ? selection : all))
+const { rows, result, pending, error, retry, setPage } = useMbg4Page(
+  (page, signal) => fetchPersediaanPage(filter.value, page, signal),
+  { filterKey: () => JSON.stringify(filter.value), scoped: true },
+)
 const columns = [
   'Dapur',
   'Bahan',
@@ -138,22 +129,23 @@ const columns = [
         </NativeSelect>
       </FilterField>
       <template #pesan>
-        <Alert v-if="filtered && all.error.value" variant="destructive">
+        <Alert v-if="options.error.value" variant="destructive">
           <AlertDescription>
-            Pilihan filter belum dapat dimuat. {{ all.error.value.message }}
-            <Button type="button" variant="outline" size="sm" @click="all.retry">Coba lagi</Button>
+            Pilihan filter belum dapat dimuat. {{ options.error.value.message }}
+            <Button type="button" variant="outline" size="sm" @click="options.retry"
+              >Coba lagi</Button
+            >
           </AlertDescription>
         </Alert>
       </template>
     </Mbg4Toolbar>
 
     <MasterDataListState
-      :pending="resource.pending.value"
-      :error="resource.error.value"
+      :pending="pending"
+      :error="error"
       :has-rows="rows.length > 0"
-      :jumlah="rows.length"
       empty-message="Tidak ada persediaan untuk ditampilkan"
-      @retry="resource.retry"
+      @retry="retry"
     >
       <Table>
         <TableCaption class="sr-only">Daftar persediaan</TableCaption>
@@ -196,5 +188,6 @@ const columns = [
         </TableBody>
       </Table>
     </MasterDataListState>
+    <Mbg4Pagination :result="result" :pending="pending" @change="setPage" />
   </section>
 </template>

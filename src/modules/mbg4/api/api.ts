@@ -54,22 +54,89 @@ async function mbg4Request<T extends z.ZodType>(options: Parameters<typeof reque
   }
 }
 
-export function fetchHomeSummary(signal: AbortSignal) {
-  return mbg4Request({ path: '/beranda', schema: homeSummarySchema, signal })
+function mbg4Page<T extends z.ZodType>(
+  path: string,
+  items: T,
+  page: number,
+  signal: AbortSignal,
+  filter = {},
+) {
+  return mbg4Request({
+    path,
+    schema: z.object({
+      items,
+      page: z.number().int().positive(),
+      pageSize: z.literal(10),
+      totalItems: z.number().int().nonnegative(),
+      totalPages: z.number().int().nonnegative(),
+    }),
+    query: { ...filter, page },
+    signal,
+  })
 }
 
-export function fetchMasaSimpan(signal: AbortSignal) {
-  return mbg4Request({ path: '/persediaan/masa-simpan', schema: masaSimpanSchema, signal })
+export function fetchDapurPage(page: number, signal: AbortSignal) {
+  return mbg4Page('/dapur', daftarDapurSchema, page, signal)
+}
+
+export function fetchBahanBakuPage(filter: FilterBahanBaku, page: number, signal: AbortSignal) {
+  return mbg4Page('/bahan', daftarBahanBakuSchema, page, signal, filter)
+}
+
+export function fetchBahanCategories(signal: AbortSignal) {
+  return mbg4Request({ path: '/bahan/kategori', schema: z.string().array(), signal })
+}
+
+export function fetchPemasokPage(filter: FilterPemasok, page: number, signal: AbortSignal) {
+  return mbg4Page('/pemasok', daftarPemasokSchema, page, signal, filter)
+}
+
+export function fetchPesananPage(filter: FilterPesanan, page: number, signal: AbortSignal) {
+  return mbg4Page('/pesanan', daftarPesananSchema, page, signal, filter)
+}
+
+export function fetchPenerimaanPage(filter: FilterPenerimaan, page: number, signal: AbortSignal) {
+  return mbg4Page('/penerimaan', daftarPenerimaanSchema, page, signal, filter)
+}
+
+export function fetchPersediaanPage(filter: FilterPersediaan, page: number, signal: AbortSignal) {
+  return mbg4Page('/persediaan', daftarPersediaanSchema, page, signal, filter)
+}
+
+export async function fetchPersediaanFilterOptions(signal: AbortSignal) {
+  const [options] = await mbg4Request({
+    path: '/persediaan/filter-options',
+    schema: z.tuple([
+      z.object({
+        dapur: z.object({ id: z.string(), nama: z.string() }).array(),
+        kategori: z.string().array(),
+      }),
+    ]),
+    signal,
+  })
+  return options
+}
+
+export function fetchMasaSimpanPage(page: number, signal: AbortSignal) {
+  return mbg4Page('/persediaan/masa-simpan', masaSimpanSchema, page, signal)
+}
+
+export function fetchMutasiPage(filter: FilterMutasi, page: number, signal: AbortSignal) {
+  return mbg4Page('/mutasi', daftarMutasiSchema, page, signal, filter)
+}
+
+export function fetchPemakaianPage(filter: FilterPemakaian, page: number, signal: AbortSignal) {
+  return mbg4Page('/pemakaian', pemakaianSchema, page, signal, filter)
+}
+
+export function fetchHomeSummary(signal: AbortSignal) {
+  return mbg4Request({ path: '/beranda', schema: homeSummarySchema, signal })
 }
 
 export interface FilterPemakaian {
   status?: z.infer<typeof statusPemakaianSchema>
   tanggalMulai?: string
   tanggalSelesai?: string
-}
-
-export function fetchPemakaian(filter: FilterPemakaian, signal: AbortSignal) {
-  return mbg4Request({ path: '/pemakaian', schema: pemakaianSchema, query: { ...filter }, signal })
 }
 
 export function fetchDapur(signal: AbortSignal, status?: 'AKTIF') {
@@ -107,11 +174,18 @@ export function updateStokMinimum(id: string, stokMinimum: number) {
   })
 }
 
-export function fetchPemasok(
-  filter: { search?: string; status?: z.infer<typeof statusPemasokSchema> },
-  signal: AbortSignal,
-) {
-  return mbg4Request({ path: '/pemasok', query: filter, schema: daftarPemasokSchema, signal })
+interface FilterPemasok {
+  search?: string
+  status?: z.infer<typeof statusPemasokSchema>
+}
+
+export function fetchPemasok(filter: FilterPemasok, signal: AbortSignal) {
+  return mbg4Request({
+    path: '/pemasok',
+    query: { ...filter },
+    schema: daftarPemasokSchema,
+    signal,
+  })
 }
 
 export function fetchDetailPemasok(id: string, signal: AbortSignal) {
@@ -153,15 +227,6 @@ export interface FilterPenerimaan {
   dapurId?: string
   tanggalMulai?: string
   tanggalSelesai?: string
-}
-
-export function fetchPenerimaan(filter: FilterPenerimaan, signal: AbortSignal) {
-  return mbg4Request({
-    path: '/penerimaan',
-    schema: daftarPenerimaanSchema,
-    query: { ...filter },
-    signal,
-  })
 }
 
 export function fetchDetailPenerimaan(id: string, signal: AbortSignal) {
@@ -210,15 +275,6 @@ export function fetchDetailPersediaan(dapurId: string, bahanId: string, signal: 
 export interface FilterPesanan extends FilterPenerimaan {
   search?: string
   status?: StatusPesanan
-}
-
-export function fetchPesanan(filter: FilterPesanan, signal: AbortSignal) {
-  return mbg4Request({
-    path: '/pesanan',
-    schema: daftarPesananSchema,
-    query: { ...filter },
-    signal,
-  })
 }
 
 export function fetchDetailPesanan(id: string, signal: AbortSignal) {
@@ -281,10 +337,6 @@ export function fetchPersediaan(filter: FilterPersediaan, signal: AbortSignal) {
 export interface FilterMutasi {
   jenis?: z.infer<typeof jenisMutasiSchema>
   alasan?: z.infer<typeof alasanMutasiSchema>
-}
-
-export function fetchMutasi(filter: FilterMutasi, signal: AbortSignal) {
-  return mbg4Request({ path: '/mutasi', schema: daftarMutasiSchema, query: { ...filter }, signal })
 }
 
 export interface PenyesuaianStokPayload {

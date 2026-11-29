@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { paginateMbg4Fixture } from './mbg4-pagination-fixture'
 
 const aktif = {
   id: 'SUP0001',
@@ -72,11 +73,13 @@ async function mockPemasok(page: Page, options: { role?: string; expired?: boole
         } else if (path === '/api/pemasok') {
           const search = searchParams.get('search')?.toLowerCase() ?? ''
           const filterStatus = searchParams.get('status')
-          data = state.rows.filter(
-            (row) =>
-              row.nama.toLowerCase().includes(search) &&
-              (!filterStatus || row.status === filterStatus),
-          )
+          data = state.rows
+            .filter(
+              (row) =>
+                row.nama.toLowerCase().includes(search) &&
+                (!filterStatus || row.status === filterStatus),
+            )
+            .sort((a, b) => a.id.localeCompare(b.id))
         } else if (pemasok) {
           data = [{ pemasok, historiPesanan: pemasok.id === aktif.id ? historiPesanan : [] }]
         } else {
@@ -105,7 +108,12 @@ async function mockPemasok(page: Page, options: { role?: string; expired?: boole
       await route.fulfill({
         status,
         headers,
-        json: { status, message, timestamp: '2026-11-26T08:30:00+07:00', data },
+        json: {
+          status,
+          message,
+          timestamp: '2026-11-26T08:30:00+07:00',
+          data: paginateMbg4Fixture(data, searchParams),
+        },
       })
     },
   )
@@ -128,7 +136,7 @@ test('daftar menampilkan pemasok berurutan, pencarian, filter, dan hasil kosong'
   await page.getByLabel('Cari berdasarkan nama pemasok').fill('Sumber')
   await page.getByLabel('Filter status pemasok').selectOption('AKTIF')
   await expect(page.getByText('Pemasok tidak ditemukan')).toBeVisible()
-  expect(calls.at(-1)?.query.toString()).toBe('search=Sumber&status=AKTIF')
+  expect(calls.at(-1)?.query.toString()).toBe('search=Sumber&status=AKTIF&page=1')
 
   await page.getByLabel('Filter status pemasok').selectOption('TIDAK_AKTIF')
   await expect(page.getByRole('link', { name: `Detail ${nonaktif.nama}` })).toBeVisible()

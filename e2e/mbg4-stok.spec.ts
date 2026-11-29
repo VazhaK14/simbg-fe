@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { paginateMbg4Fixture } from './mbg4-pagination-fixture'
 
 const origin = '/mbg4'
 const headers = {
@@ -152,6 +153,14 @@ async function mockStok(page: Page, role?: string, expiredToken = false) {
         data = { id: 'USER01', nama: 'Petugas Harapan', role }
       } else if (path === '/api/dapur') {
         data = scoped ? [dapur] : [dapur, dapurLain]
+      } else if (path === '/api/persediaan/filter-options') {
+        const rows = scoped ? [stok] : [stok, stokLain]
+        data = [
+          {
+            dapur: rows.map(({ dapurId, namaDapur }) => ({ id: dapurId, nama: namaDapur })),
+            kategori: [...new Set(rows.map(({ kategori }) => kategori))],
+          },
+        ]
       } else if (path === '/api/persediaan') {
         data = (scoped ? [stok] : [stok, stokLain]).filter(
           (row) =>
@@ -161,7 +170,8 @@ async function mockStok(page: Page, role?: string, expiredToken = false) {
         )
       } else if (path === '/api/persediaan/masa-simpan') {
         const priority = ['KEDALUWARSA', 'MENDEKATI_KEDALUWARSA', 'AMAN', 'HABIS']
-        data = [...state.batches]
+        data = state.batches
+          .filter(({ statusMasaSimpan }) => statusMasaSimpan !== 'HABIS')
           .sort(
             (a, b) => priority.indexOf(a.statusMasaSimpan) - priority.indexOf(b.statusMasaSimpan),
           )
@@ -229,7 +239,12 @@ async function mockStok(page: Page, role?: string, expiredToken = false) {
       await route.fulfill({
         headers,
         status,
-        json: { status, message: state.message, data, timestamp: '2026-11-28T08:00:00Z' },
+        json: {
+          status,
+          message: state.message,
+          data: paginateMbg4Fixture(data, query),
+          timestamp: '2026-11-28T08:00:00Z',
+        },
       })
     },
   )

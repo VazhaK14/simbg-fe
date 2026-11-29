@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { paginateMbg4Fixture } from './mbg4-pagination-fixture'
 
 const dapur = {
   id: 'DPR1',
@@ -95,6 +96,8 @@ async function mockMasterData(page: Page, role = 'ADMIN', expired = false) {
         } else {
           message = 'Stok minimum tidak dapat disimpan.'
         }
+      } else if (path === '/api/bahan/kategori') {
+        data = [...new Set(state.bahan.map(({ kategori }) => kategori))]
       } else {
         status = state.listStatus
         if (status !== 200) message = 'Daftar sementara tidak tersedia.'
@@ -114,7 +117,12 @@ async function mockMasterData(page: Page, role = 'ADMIN', expired = false) {
       await route.fulfill({
         status,
         headers,
-        json: { status, message, timestamp: result.waktuSinkron, data },
+        json: {
+          status,
+          message,
+          timestamp: result.waktuSinkron,
+          data: paginateMbg4Fixture(data, url.searchParams),
+        },
       })
     },
   )
@@ -152,6 +160,66 @@ test('Dapur menampilkan data, mencegah sinkronisasi ganda, dan memuat ulang tabe
   expect(
     calls.filter(({ method, path }) => method === 'GET' && path === '/api/dapur'),
   ).toHaveLength(2)
+})
+
+test('Bahan Baku memuat 10 baris per halaman dan kembali ke awal saat filter berubah', async ({
+  page,
+}) => {
+  const { state, calls } = await mockMasterData(page)
+  state.bahan = Array.from({ length: 23 }, (_, index) => ({
+    ...beras,
+    id: String(index + 1).padStart(3, '0'),
+    nama: String(index + 1).padStart(3, '0'),
+    kategori: index < 20 ? beras.kategori : telur.kategori,
+  }))
+  await page.goto('/mbg4/bahan')
+  const rows = page.locator('tbody tr')
+  const next = page.getByRole('button', { name: 'Berikutnya' })
+  const previous = page.getByRole('button', { name: 'Sebelumnya' })
+  await expect(rows).toHaveCount(10)
+  await expect(previous).toBeDisabled()
+  await next.click()
+  await expect(page.getByText('Halaman 2 dari 3')).toBeVisible()
+  await expect(rows).toHaveCount(10)
+  await next.click()
+  await expect(page.getByText('Halaman 3 dari 3')).toBeVisible()
+  await expect(rows).toHaveCount(3)
+  await expect(next).toBeDisabled()
+  await previous.click()
+  await expect(page.getByText('Halaman 2 dari 3')).toBeVisible()
+  await page.getByLabel('Kategori').selectOption(telur.kategori)
+  await expect(rows).toHaveCount(3)
+  await expect(page.getByText('Menampilkan 1–3 dari 3 data')).toBeVisible()
+  expect(
+    calls.filter(({ path }) => path === '/api/bahan').map(({ query }) => query.get('page')),
+  ).toEqual(['1', '2', '3', '2', '1'])
+})
+
+test('daftar kembali ke halaman terakhir yang tersedia setelah sinkronisasi', async ({ page }) => {
+  const { state, calls } = await mockMasterData(page)
+  state.dapur = Array.from({ length: 21 }, (_, index) => ({
+    ...dapur,
+    id: String(index + 1).padStart(3, '0'),
+    nama: 'Dapur ' + String(index + 1),
+  }))
+  await page.goto('/mbg4/dapur')
+  const next = page.getByRole('button', { name: 'Berikutnya' })
+  await next.click()
+  await expect(page.getByText('Halaman 2 dari 3')).toBeVisible()
+  await next.click()
+  await expect(page.getByText('Halaman 3 dari 3')).toBeVisible()
+  state.onSync = () => {
+    state.dapur = state.dapur.slice(0, 12)
+  }
+  await page.getByRole('button', { name: 'Sinkronkan dari SIMBG3' }).click()
+  await expect(page.getByText('Halaman 2 dari 2')).toBeVisible()
+  await expect(page.locator('tbody tr')).toHaveCount(2)
+  expect(
+    calls
+      .filter(({ path }) => path === '/api/dapur')
+      .slice(-2)
+      .map(({ query }) => query.get('page')),
+  ).toEqual(['3', '2'])
 })
 
 test('Bahan Baku mengirim kedua filter, mempertahankannya setelah refresh dan sinkronisasi', async ({

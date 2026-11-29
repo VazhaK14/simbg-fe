@@ -15,7 +15,9 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { sessionUser } from '@/shared/auth/session'
-import { fetchBahanBaku, sinkronkanBahanBaku } from '../api/api'
+import { fetchBahanBakuPage, fetchBahanCategories, sinkronkanBahanBaku } from '../api/api'
+import { useMbg4Page } from '../api/useMbg4Page'
+import Mbg4Pagination from '../components/Mbg4Pagination.vue'
 import { statusBahanBakuSchema, type BahanBaku } from '../api/schema'
 import { useMbg4Resource } from '../api/useMbg4Resource'
 import MasterDataHeader from '../components/MasterDataHeader.vue'
@@ -48,25 +50,26 @@ function resetFilter() {
   })
 }
 
-const { data, pending, error, retry } = useMbg4Resource(async (signal) => {
-  const filter = { kategori: kategori.value, status: status.value }
-  const all = fetchBahanBaku({}, signal)
-  const selected = filter.kategori || filter.status ? fetchBahanBaku(filter, signal) : all
-  const [unfiltered, rows] = await Promise.all([all, selected])
-  return { ...filter, categories: unfiltered.map((bahan) => bahan.kategori), rows }
-})
-
+const filter = computed(() => ({ kategori: kategori.value, status: status.value }))
+const { rows, result, pending, error, setPage, retry } = useMbg4Page(
+  (page, signal) => fetchBahanBakuPage(filter.value, page, signal),
+  { filterKey: () => JSON.stringify(filter.value) },
+)
+const categoryOptions = useMbg4Resource(fetchBahanCategories)
 const categories = computed(() =>
   [
-    ...new Set([...(data.value?.categories ?? []), ...(kategori.value ? [kategori.value] : [])]),
+    ...new Set([
+      ...(categoryOptions.data.value ?? []),
+      ...(kategori.value ? [kategori.value] : []),
+    ]),
   ].sort((a, b) => a.localeCompare(b, 'id')),
 )
 
-const rows = computed(() =>
-  data.value?.kategori === kategori.value && data.value.status === status.value
-    ? data.value.rows
-    : [],
-)
+function refreshAfterSync() {
+  retry()
+  categoryOptions.retry()
+}
+
 const canEdit = computed(() => canManageMasterData('ubahStokMinimum', sessionUser.value?.role))
 const number = new Intl.NumberFormat('id-ID', { maximumSignificantDigits: 17 })
 const columns = ['ID', 'Nama bahan', 'Kategori', 'Satuan', 'Stok minimum', 'Status']
@@ -84,10 +87,10 @@ function closeEdit() {
 }
 
 function applyUpdate(bahan: BahanBaku) {
-  if (data.value) {
-    data.value = {
-      ...data.value,
-      rows: data.value.rows.map((row) => (row.id === bahan.id ? bahan : row)),
+  if (result.value) {
+    result.value = {
+      ...result.value,
+      items: result.value.items.map((row) => (row.id === bahan.id ? bahan : row)),
     }
   }
   savedMessage.value = `Stok minimum ${bahan.nama} diperbarui.`
@@ -102,7 +105,7 @@ function applyUpdate(bahan: BahanBaku) {
       deskripsi="Lihat bahan dari SIMBG1 dan stok minimum yang dipakai MBG4."
       sumber="SIMBG1"
       :sinkronkan="sinkronkanBahanBaku"
-      @selesai="retry"
+      @selesai="refreshAfterSync"
       @sync-state="syncing = $event"
     />
     <Mbg4Toolbar
@@ -132,6 +135,14 @@ function applyUpdate(bahan: BahanBaku) {
           </option>
         </NativeSelect>
       </FilterField>
+      <template #pesan>
+        <p v-if="categoryOptions.error.value" role="alert" class="text-sm text-destructive">
+          Pilihan kategori belum dapat dimuat.
+          <Button type="button" variant="outline" size="sm" @click="categoryOptions.retry">
+            Coba lagi
+          </Button>
+        </p>
+      </template>
     </Mbg4Toolbar>
     <p
       v-if="savedMessage"
@@ -144,7 +155,6 @@ function applyUpdate(bahan: BahanBaku) {
       :pending="pending"
       :error="error"
       :has-rows="rows.length > 0"
-      :jumlah="rows.length"
       :empty-message="
         withFilter
           ? 'Tidak ada bahan baku yang sesuai dengan filter'
@@ -196,6 +206,7 @@ function applyUpdate(bahan: BahanBaku) {
         </TableBody>
       </Table>
     </MasterDataListState>
+    <Mbg4Pagination :result="result" :pending="pending" @change="setPage" />
     <StokMinimumDialog v-if="editing" :bahan="editing" @close="closeEdit" @saved="applyUpdate" />
   </section>
 </template>
