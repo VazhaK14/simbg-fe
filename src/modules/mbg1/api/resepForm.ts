@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { env } from '@/lib/env'
+import { ambilToken } from '@/modules/profile/session'
 import { requestMbg1 } from './client'
 
 const n = z.number().nullish()
@@ -59,12 +60,23 @@ export const ubahBahanResepForm = (body: { id: string; items: ItemBody[] }) =>
 
 export interface DapurOpsi { id: string; namaDapur: string; status?: string | null }
 
-/** GET /api/dapur SIMBG3 (endpoint publik). Menerima array langsung maupun envelope { data: [...] }. */
+/**
+ * GET /api/dapur SIMBG3. Di server deploy endpoint ini menjawab 401 tanpa login,
+ * jadi token sesi ikut dikirim bila ada.
+ * Menerima array langsung maupun envelope { data: [...] }.
+ */
 export async function ambilDapur(): Promise<DapurOpsi[]> {
   const base = env.MBG3_BASE_URL.replace(/\/+$/, '').replace(/\/api$/, '')
+  const token = await ambilToken() // aman untuk versi sinkron maupun asinkron
+
   let res: Response
   try {
-    res = await fetch(`${base}/api/dapur`, { headers: { Accept: 'application/json' } })
+    res = await fetch(`${base}/api/dapur`, {
+      headers: {
+        Accept: 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    })
   } catch {
     throw new Error('Daftar dapur tidak dapat dimuat karena SIMBG3 tidak dapat dihubungi.')
   }
