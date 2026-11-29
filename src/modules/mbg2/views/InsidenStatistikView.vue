@@ -49,9 +49,8 @@ function warnaJenis(jenis: JenisInsiden): string {
   const token: Record<JenisInsiden, string> = {
     KERACUNAN: '--destructive',
     ALERGI: '--chart-1',
-    KONTAMINASI: '--chart-2',
-    BENDA_ASING: '--chart-3',
-    LAINNYA: '--chart-4',
+    KUALITAS_MAKANAN: '--chart-2',
+    LAINNYA: '--chart-3',
   }
   return warna(token[jenis])
 }
