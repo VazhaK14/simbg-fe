@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { paginateMbg4Fixture } from './mbg4-pagination-fixture'
 
 const base = '/mbg4/penerimaan'
 const pemasok = { id: 'SUP0001', nama: 'Pemasok Nusantara' }
@@ -173,7 +174,12 @@ async function mockPenerimaan(page: Page, { role = 'ADMIN', expired = false } = 
       await route.fulfill({
         status,
         headers,
-        json: { status, data, message, timestamp: '2025-10-22T08:30:00+07:00' },
+        json: {
+          status,
+          data: paginateMbg4Fixture(data, searchParams),
+          message,
+          timestamp: '2025-10-22T08:30:00+07:00',
+        },
       })
     },
   )
@@ -197,6 +203,7 @@ test('daftar mengirim filter dan detail menautkan batch yang benar', async ({ pa
       dapurId: dapur.id,
       tanggalMulai: '2025-11-01',
       tanggalSelesai: '2025-11-30',
+      page: '1',
     })
   await page.getByLabel('Tanggal selesai').fill('2025-10-01')
   await expect(page.getByText('Tanggal selesai tidak boleh sebelum tanggal mulai.')).toBeVisible()

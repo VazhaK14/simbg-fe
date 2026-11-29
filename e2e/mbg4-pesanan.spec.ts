@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { paginateMbg4Fixture } from './mbg4-pagination-fixture'
 
 const base = '/mbg4/pesanan'
 const headers = {
@@ -89,6 +90,7 @@ async function mockPesanan(page: Page, role?: string, expired = false) {
     order: { ...order },
     lines: [...lines],
     receipts: [] as (typeof receipt)[],
+    bahan: [beras, telur, bahanLama],
     detailStatus: 200,
     listStatus: 200,
     mutationStatus: 200,
@@ -132,7 +134,7 @@ async function mockPesanan(page: Page, role?: string, expired = false) {
           { ...dapur, id: 'DPR0003', nama: 'Dapur Nonaktif', status: 'TIDAK_AKTIF' },
         ]
       } else if (path === '/api/pemasok') data = [pemasok, pemasokLama]
-      else if (path === '/api/bahan') data = [beras, telur, bahanLama]
+      else if (path === '/api/bahan') data = state.bahan
       else if (path === '/api/pesanan' && method === 'GET') {
         status = state.listStatus
         const search = params.get('search')?.toLowerCase()
@@ -191,7 +193,7 @@ async function mockPesanan(page: Page, role?: string, expired = false) {
         headers,
         json: {
           status,
-          data,
+          data: paginateMbg4Fixture(data, url.searchParams),
           message: status >= 400 ? state.message : 'Success',
           timestamp: '2026-11-26T08:30:00Z',
         },
@@ -240,6 +242,7 @@ test('daftar mengirim pencarian dan kombinasi filter serta mempertahankannya di 
       dapurId: 'DPR0001',
       tanggalMulai: '2026-11-20',
       tanggalSelesai: '2026-11-29',
+      page: '1',
     })
   await page.reload()
   await expect(search).toHaveValue('Nusantara')
@@ -383,6 +386,20 @@ async function fillOrder(page: Page, scoped = false) {
   await page.getByLabel('Jumlah dipesan').first().fill('12')
   await page.getByLabel('Harga satuan (Rp)').first().fill('3500')
 }
+
+test('form pesanan tetap bisa memilih bahan baku di luar 10 data pertama', async ({ page }) => {
+  const { state, calls } = await mockPesanan(page, 'ADMIN')
+  state.bahan = Array.from({ length: 12 }, (_, index) => ({
+    ...beras,
+    id: 'BH-UJI-' + String(index + 1),
+    nama: 'Bahan uji ' + String(index + 1),
+  }))
+  await page.goto(`${base}/tambah`)
+  const bahan = page.getByLabel('Bahan baku', { exact: true }).first()
+  await bahan.selectOption('BH-UJI-12')
+  await expect(bahan).toHaveValue('BH-UJI-12')
+  expect(calls.find(({ path }) => path === '/api/bahan')?.params.has('page')).toBe(false)
+})
 
 test('tambah pesanan menghitung total, memvalidasi input dan mempertahankan draft saat gagal', async ({
   page,

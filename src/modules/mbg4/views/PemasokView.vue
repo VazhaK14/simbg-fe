@@ -17,9 +17,10 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { sessionUser } from '@/shared/auth/session'
-import { fetchPemasok } from '../api/api'
+import { fetchPemasokPage } from '../api/api'
+import { useMbg4Page } from '../api/useMbg4Page'
+import Mbg4Pagination from '../components/Mbg4Pagination.vue'
 import { statusPemasokSchema } from '../api/schema'
-import { useMbg4Resource } from '../api/useMbg4Resource'
 import MasterDataListState from '../components/MasterDataListState.vue'
 import FilterField from '../components/FilterField.vue'
 import Mbg4Toolbar from '../components/Mbg4Toolbar.vue'
@@ -32,13 +33,20 @@ const withFilter = computed(() => Boolean(searchInput.value.trim() || statusInpu
 const canAdd = computed(() => pemasokWriteRoles.includes(sessionUser.value?.role ?? ''))
 const columns = ['No.', 'ID', 'Nama', 'Alamat', 'Telepon', 'Email', 'Status', 'Aksi']
 
-const { data, pending, error, retry } = useMbg4Resource(async (signal) => {
-  const filter = {
-    search: search.value.trim(),
-    status: statusPemasokSchema.safeParse(statusInput.value).data,
-  }
-  const rows = await fetchPemasok(filter, signal)
-  return rows.sort((a, b) => a.id.localeCompare(b.id))
+const filter = computed(() => ({
+  search: search.value.trim(),
+  status: statusPemasokSchema.safeParse(statusInput.value).data,
+}))
+const {
+  rows: data,
+  result,
+  rowOffset,
+  pending,
+  error,
+  retry,
+  setPage,
+} = useMbg4Page((page, signal) => fetchPemasokPage(filter.value, page, signal), {
+  filterKey: () => JSON.stringify(filter.value),
 })
 
 function resetFilters() {
@@ -89,7 +97,6 @@ function resetFilters() {
       :pending="pending"
       :error="error"
       :has-rows="Boolean(data?.length)"
-      :jumlah="data?.length ?? 0"
       :empty-message="withFilter ? 'Pemasok tidak ditemukan' : 'Belum ada pemasok'"
       @retry="retry"
     >
@@ -102,7 +109,7 @@ function resetFilters() {
         </TableHeader>
         <TableBody>
           <TableRow v-for="(pemasok, index) in data" :key="pemasok.id">
-            <TableCell class="tabular-nums">{{ index + 1 }}</TableCell>
+            <TableCell class="tabular-nums">{{ rowOffset + index + 1 }}</TableCell>
             <TableCell class="font-mono text-xs font-medium">{{ pemasok.id }}</TableCell>
             <TableCell class="font-medium">
               <RouterLink
@@ -135,5 +142,6 @@ function resetFilters() {
         </TableBody>
       </Table>
     </MasterDataListState>
+    <Mbg4Pagination :result="result" :pending="pending" @change="setPage" />
   </section>
 </template>

@@ -16,7 +16,9 @@ import {
 } from '@/components/ui/table'
 import { formatDateTime } from '@/lib/format'
 import { sessionUser } from '@/shared/auth/session'
-import { fetchDapur, fetchPemasok, fetchPenerimaan } from '../api/api'
+import { fetchDapur, fetchPemasok, fetchPenerimaanPage } from '../api/api'
+import { useMbg4Page } from '../api/useMbg4Page'
+import Mbg4Pagination from '../components/Mbg4Pagination.vue'
 import { useMbg4Resource } from '../api/useMbg4Resource'
 import MasterDataListState from '../components/MasterDataListState.vue'
 import FilterDateRange from '../components/FilterDateRange.vue'
@@ -53,19 +55,25 @@ const opsi = useMbg4Resource(async (signal) => {
   ])
   return { pemasok, dapur }
 })
-const { data, pending, error, retry } = useMbg4Resource(async (signal) => {
-  if (rentangTidakValid.value) return []
-  const { tanggalMulai, tanggalSelesai, pemasokId, dapurId } = filter
-  return fetchPenerimaan(
-    {
-      tanggalMulai,
-      tanggalSelesai,
-      pemasokId,
-      dapurId: canFilterDapur.value ? dapurId : undefined,
-    },
-    signal,
-  )
-})
+const requestFilter = computed(() => ({
+  ...filter,
+  dapurId: canFilterDapur.value ? filter.dapurId : undefined,
+}))
+const {
+  rows: data,
+  result,
+  rowOffset,
+  pending,
+  error,
+  retry,
+  setPage,
+} = useMbg4Page(
+  (page, signal) =>
+    rentangTidakValid.value
+      ? Promise.resolve(undefined)
+      : fetchPenerimaanPage(requestFilter.value, page, signal),
+  { filterKey: () => JSON.stringify(requestFilter.value) },
+)
 
 function resetFilter() {
   Object.assign(filter, { pemasokId: '', dapurId: '', tanggalMulai: '', tanggalSelesai: '' })
@@ -135,7 +143,6 @@ function resetFilter() {
       :pending="pending"
       :error="error"
       :has-rows="Boolean(data?.length)"
-      :jumlah="data?.length ?? 0"
       empty-message="Tidak ada penerimaan barang"
       @retry="retry"
     >
@@ -154,7 +161,7 @@ function resetFilter() {
         </TableHeader>
         <TableBody>
           <TableRow v-for="(row, index) in data" :key="row.id">
-            <TableCell>{{ index + 1 }}</TableCell>
+            <TableCell>{{ rowOffset + index + 1 }}</TableCell>
             <TableCell class="font-mono text-xs font-medium">
               <RouterLink
                 :to="{ name: 'mbg4-penerimaan-detail', params: { id: row.id } }"
@@ -182,5 +189,6 @@ function resetFilter() {
         </TableBody>
       </Table>
     </MasterDataListState>
+    <Mbg4Pagination :result="result" :pending="pending" @change="setPage" />
   </section>
 </template>

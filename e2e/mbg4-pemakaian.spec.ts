@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { paginateMbg4Fixture } from './mbg4-pagination-fixture'
 
 const list = '/mbg4/pemakaian'
 const api = '/api/pemakaian'
@@ -141,7 +142,12 @@ async function mockPemakaian(page: Page, role?: string) {
       return route.fulfill({
         headers,
         status,
-        json: { status, message, data, timestamp: '2026-11-28T08:00:00Z' },
+        json: {
+          status,
+          message,
+          data: paginateMbg4Fixture(data, query),
+          timestamp: '2026-11-28T08:00:00Z',
+        },
       })
     },
   )
@@ -168,6 +174,7 @@ test('daftar memakai filter URL, menjaga urutan dan membuka detail', async ({ pa
     status: 'DRAFT',
     tanggalMulai: '2026-11-28',
     tanggalSelesai: '2026-11-28',
+    page: '1',
   })
   await page.getByRole('link', { name: 'Detail PMK0001' }).click()
   await expect(page).toHaveURL(list + '/PMK0001')

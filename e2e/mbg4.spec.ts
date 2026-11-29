@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { paginateMbg4Fixture } from './mbg4-pagination-fixture'
 
 const metrics = {
   jumlahPemasokAktif: 12,
@@ -88,7 +89,12 @@ async function mockServices(page: Page, role = 'ADMIN', options: { expired?: boo
       await route.fulfill({
         status,
         headers,
-        json: { status, message, timestamp: '2026-11-26T00:00:00Z', data },
+        json: {
+          status,
+          message,
+          timestamp: '2026-11-26T00:00:00Z',
+          data: paginateMbg4Fixture(data, url.searchParams),
+        },
       })
     },
   )
