@@ -1,5 +1,5 @@
 import type { RouteRecordRaw } from 'vue-router'
-import { roleKelolaAnggaran, roleRingkasan } from './module'
+import { roleKelolaAnggaran, roleKelolaKlaim, roleRingkasan } from './module'
 
 export default [
   {
@@ -53,6 +53,39 @@ export default [
     component: () => import('./views/KomponenDetailView.vue'),
     props: true,
     meta: { pageTitle: 'Detail Komponen', roles: roleKelolaAnggaran },
+  },
+  {
+    path: 'klaim',
+    name: 'mbg5-klaim',
+    component: () => import('./views/KlaimListView.vue'),
+    meta: { pageTitle: 'Daftar Klaim', roles: roleRingkasan },
+  },
+  {
+    path: 'klaim/tambah',
+    name: 'mbg5-klaim-tambah',
+    component: () => import('./views/KlaimFormView.vue'),
+    meta: { pageTitle: 'Buat Klaim', roles: roleKelolaKlaim },
+  },
+  {
+    path: 'klaim/:claimId',
+    name: 'mbg5-klaim-detail',
+    component: () => import('./views/KlaimDetailView.vue'),
+    props: true,
+    meta: { pageTitle: 'Detail Klaim', roles: roleRingkasan },
+  },
+  {
+    path: 'klaim/:claimId/item/tambah',
+    name: 'mbg5-klaim-item-tambah',
+    component: () => import('./views/ItemKlaimFormView.vue'),
+    props: true,
+    meta: { pageTitle: 'Tambah Item Klaim', roles: roleKelolaKlaim },
+  },
+  {
+    path: 'klaim/:claimId/item/:itemId/ubah',
+    name: 'mbg5-klaim-item-ubah',
+    component: () => import('./views/ItemKlaimFormView.vue'),
+    props: true,
+    meta: { pageTitle: 'Ubah Item Klaim', roles: roleKelolaKlaim },
   },
   {
     path: 'anggaran/:anggaranId/komponen/:komponenId/ubah',
