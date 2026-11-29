@@ -206,7 +206,7 @@ onMounted(muatAwal)
           <Input
             v-else
             id="rombelId"
-            :value="`${lama?.namaRombel} · ${lama?.namaSekolah}`"
+            :model-value="`${lama?.namaRombel} · ${lama?.namaSekolah}`"
             disabled
           />
           <p v-if="kesalahan.rombelId" class="text-sm text-destructive">{{ kesalahan.rombelId }}</p>

@@ -67,6 +67,7 @@ watch(
   () => form.role,
   async (pilihan) => {
     delete kesalahan.value.dapurId
+    if (pilihan) delete kesalahan.value.role
     if (
       !props.tampil ||
       props.mode !== 'tambah' ||
