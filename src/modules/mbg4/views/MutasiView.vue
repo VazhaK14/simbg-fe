@@ -6,9 +6,10 @@ import Mbg4PageHeader from '../components/Mbg4PageHeader.vue'
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
 import { sessionUser } from '@/shared/auth/session'
-import { fetchMutasi } from '../api/api'
+import { fetchMutasiPage } from '../api/api'
+import { useMbg4Page } from '../api/useMbg4Page'
+import Mbg4Pagination from '../components/Mbg4Pagination.vue'
 import { alasanMutasiSchema, jenisMutasiSchema } from '../api/schema'
-import { useMbg4ScopedResource } from '../api/useMbg4Resource'
 import MasterDataListState from '../components/MasterDataListState.vue'
 import MutasiStokTable from '../components/MutasiStokTable.vue'
 import FilterField from '../components/FilterField.vue'
@@ -33,15 +34,10 @@ function resetFilter() {
   })
 }
 
-const filterKey = computed(() => JSON.stringify(filter.value))
-const { data, error, pending, retry } = useMbg4ScopedResource(async (signal) => {
-  const key = filterKey.value
-  return { key, rows: await fetchMutasi(filter.value, signal) }
-})
-const rows = computed(() => {
-  const result = data.value
-  return result?.key === filterKey.value ? result.rows : []
-})
+const { rows, result, pending, error, retry, setPage } = useMbg4Page(
+  (page, signal) => fetchMutasiPage(filter.value, page, signal),
+  { filterKey: () => JSON.stringify(filter.value), scoped: true },
+)
 </script>
 
 <template>
@@ -81,11 +77,11 @@ const rows = computed(() => {
       :pending="pending"
       :error="error"
       :has-rows="rows.length > 0"
-      :jumlah="rows.length"
       empty-message="Tidak ada mutasi stok untuk ditampilkan"
       @retry="retry"
     >
       <MutasiStokTable :rows="rows" />
     </MasterDataListState>
+    <Mbg4Pagination :result="result" :pending="pending" @change="setPage" />
   </section>
 </template>

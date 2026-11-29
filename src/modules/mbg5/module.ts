@@ -6,15 +6,15 @@ import {
   Receipt,
   School,
   Siren,
+  TriangleAlert,
 } from '@lucide/vue'
 import type { ModuleDefinition } from '../types'
 
 export const roleKelolaAnggaran = ['ADMIN', 'KOORDINATOR_BGN'] as const
-<<<<<<< HEAD
-=======
 export const roleKelolaKlaim = ['ADMIN', 'KEPALA_SPPG'] as const
->>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
 export const roleRingkasan = [...roleKelolaAnggaran, 'KEPALA_SPPG'] as const
+export const roleKelolaDenda = ['ADMIN', 'KOORDINATOR_BGN'] as const
+export const roleLihatDenda = [...roleKelolaDenda, 'OPERATOR_SEKOLAH'] as const
 
 export const mbg5Module: ModuleDefinition = {
   id: 'mbg5',
@@ -22,6 +22,7 @@ export const mbg5Module: ModuleDefinition = {
   name: 'Anggaran',
   description: 'Pantau anggaran, klaim, tagihan, dan denda insiden untuk pertanggungjawaban biaya.',
   icon: Banknote,
+  entryForRole: (role) => (role === 'OPERATOR_SEKOLAH' ? '/mbg5/denda' : '/mbg5'),
   navigation: [
     {
       label: 'Utama',
@@ -37,23 +38,21 @@ export const mbg5Module: ModuleDefinition = {
     {
       label: 'Pertanggungjawaban',
       items: [
-<<<<<<< HEAD
-        { label: 'Klaim', icon: FileText, roles: roleRingkasan },
-        { label: 'Invoice', icon: Receipt, roles: roleRingkasan },
-        {
-          label: 'Statistik Klaim dan Invoice',
-          icon: ChartNoAxesColumn,
-=======
         { label: 'Klaim', icon: FileText, to: '/mbg5/klaim', roles: roleRingkasan },
         { label: 'Invoice', icon: Receipt, to: '/mbg5/invoice', roles: roleRingkasan },
         {
           label: 'Statistik Klaim dan Invoice',
           icon: ChartNoAxesColumn,
           to: '/mbg5/statistik',
->>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
           roles: roleKelolaAnggaran,
         },
-        { label: 'Denda Insiden', icon: Siren, roles: [...roleKelolaAnggaran, 'OPERATOR_SEKOLAH'] },
+        { label: 'Denda Insiden', icon: Siren, to: '/mbg5/denda', roles: roleLihatDenda },
+        {
+          label: 'Laporan Insiden',
+          icon: TriangleAlert,
+          to: '/mbg5/denda/laporan',
+          roles: roleLihatDenda,
+        },
       ],
     },
   ],

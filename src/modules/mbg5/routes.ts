@@ -1,16 +1,22 @@
 import type { RouteRecordRaw } from 'vue-router'
-<<<<<<< HEAD
-import { roleKelolaAnggaran, roleRingkasan } from './module'
-=======
-import { roleKelolaAnggaran, roleKelolaKlaim, roleRingkasan } from './module'
->>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
+import { restoreSession } from '@/shared/auth/session'
+import {
+  roleKelolaAnggaran,
+  roleKelolaDenda,
+  roleKelolaKlaim,
+  roleLihatDenda,
+  roleRingkasan,
+} from './module'
 
 export default [
   {
     path: '',
     name: 'mbg5-home',
     component: () => import('./views/HomeView.vue'),
-    meta: { pageTitle: 'Beranda Anggaran', roles: roleRingkasan },
+    meta: { pageTitle: 'Beranda Anggaran', roles: [...roleRingkasan, 'OPERATOR_SEKOLAH'] },
+    async beforeEnter() {
+      if ((await restoreSession())?.role === 'OPERATOR_SEKOLAH') return { name: 'mbg5-denda' }
+    },
   },
   {
     path: 'sekolah',
@@ -59,8 +65,6 @@ export default [
     meta: { pageTitle: 'Detail Komponen', roles: roleKelolaAnggaran },
   },
   {
-<<<<<<< HEAD
-=======
     path: 'klaim',
     name: 'mbg5-klaim',
     component: () => import('./views/KlaimListView.vue'),
@@ -94,15 +98,12 @@ export default [
     meta: { pageTitle: 'Ubah Item Klaim', roles: roleKelolaKlaim },
   },
   {
->>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
     path: 'anggaran/:anggaranId/komponen/:komponenId/ubah',
     name: 'mbg5-komponen-ubah',
     component: () => import('./views/KomponenFormView.vue'),
     props: true,
     meta: { pageTitle: 'Ubah Komponen', roles: roleKelolaAnggaran },
   },
-<<<<<<< HEAD
-=======
   {
     path: 'invoice',
     name: 'mbg5-invoice',
@@ -128,5 +129,30 @@ export default [
     component: () => import('./views/StatistikInvoiceView.vue'),
     meta: { pageTitle: 'Statistik Klaim dan Invoice', roles: roleKelolaAnggaran },
   },
->>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
+  {
+    path: 'denda',
+    name: 'mbg5-denda',
+    component: () => import('./views/DendaListView.vue'),
+    meta: { pageTitle: 'Daftar Denda Insiden', roles: roleLihatDenda },
+  },
+  {
+    path: 'denda/:dendaId',
+    name: 'mbg5-denda-detail',
+    component: () => import('./views/DendaDetailView.vue'),
+    props: true,
+    meta: { pageTitle: 'Detail Denda Insiden', roles: roleLihatDenda },
+  },
+  {
+    path: 'denda/laporan',
+    name: 'mbg5-laporan-insiden',
+    component: () => import('./views/LaporanInsidenListView.vue'),
+    meta: { pageTitle: 'Daftar Laporan Insiden', roles: roleLihatDenda },
+  },
+  {
+    path: 'denda/laporan/:laporanId/tetapkan',
+    name: 'mbg5-denda-tetapkan',
+    component: () => import('./views/DendaFormView.vue'),
+    props: true,
+    meta: { pageTitle: 'Tetapkan Denda Insiden', roles: roleKelolaDenda },
+  },
 ] satisfies RouteRecordRaw[]

@@ -10,12 +10,13 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { formatDateTime } from '@/lib/format'
-import { fetchDapur, sinkronkanDapur } from '../api/api'
-import { useMbg4Resource } from '../api/useMbg4Resource'
+import { fetchDapurPage, sinkronkanDapur } from '../api/api'
+import { useMbg4Page } from '../api/useMbg4Page'
+import Mbg4Pagination from '../components/Mbg4Pagination.vue'
 import MasterDataHeader from '../components/MasterDataHeader.vue'
 import MasterDataListState from '../components/MasterDataListState.vue'
 
-const { data, pending, error, retry } = useMbg4Resource(fetchDapur)
+const { rows: data, result, pending, error, retry, setPage } = useMbg4Page(fetchDapurPage)
 const columns = ['ID', 'Nama dapur', 'Lokasi', 'Status', 'Pembaruan hasil sinkronisasi']
 </script>
 
@@ -32,7 +33,6 @@ const columns = ['ID', 'Nama dapur', 'Lokasi', 'Status', 'Pembaruan hasil sinkro
       :pending="pending"
       :error="error"
       :has-rows="Boolean(data?.length)"
-      :jumlah="data?.length ?? 0"
       empty-message="Belum ada dapur untuk ditampilkan"
       @retry="retry"
     >
@@ -63,5 +63,6 @@ const columns = ['ID', 'Nama dapur', 'Lokasi', 'Status', 'Pembaruan hasil sinkro
         </TableBody>
       </Table>
     </MasterDataListState>
+    <Mbg4Pagination :result="result" :pending="pending" @change="setPage" />
   </section>
 </template>

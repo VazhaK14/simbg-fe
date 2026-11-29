@@ -21,11 +21,8 @@ const props = defineProps<{
   teksKosong?: string
   idUji?: string
   nomor?: boolean
-<<<<<<< HEAD
-=======
   /** Sembunyikan kotak cari bawaan tabel bila halaman sudah punya pencarian sendiri. */
   tanpaCari?: boolean
->>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
   kelasBaris?: (baris: T) => string
 }>()
 
@@ -71,10 +68,7 @@ function bangun() {
     columns: [...kolomNomor, ...kolomData],
     order: [[props.urutKolom + geser, props.urutArah]],
     pageLength: 10,
-<<<<<<< HEAD
-=======
     searching: !props.tanpaCari,
->>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
     createdRow: (row: Node, data: unknown) => {
       const kelas = props.kelasBaris?.(data as T)
       if (kelas) (row as HTMLElement).classList.add(...kelas.split(/\s+/).filter(Boolean))

@@ -1,11 +1,7 @@
 import type { ZodType } from 'zod'
 import { env } from '@/lib/env'
 import { ApiError } from '@/lib/errorHandler'
-<<<<<<< HEAD
-import { buatHttp } from '@/shared/api/http'
-=======
 import { buatHttp, type RequestOptions } from '@/shared/api/http'
->>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
 import { currentToken, expireSession } from '@/shared/auth/session'
 import {
   anggaranSchema,
@@ -18,28 +14,18 @@ import {
 
 const request = buatHttp(env.MBG5_BASE_URL)
 
-<<<<<<< HEAD
-async function requestMbg5<T extends ZodType>(options: Parameters<typeof request<T>>[0]) {
-=======
 async function denganToken<T>(kirim: (token: string) => Promise<T>) {
->>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
   const token = currentToken()
   if (!token) throw new ApiError('Autentikasi diperlukan.', 401)
 
   try {
-<<<<<<< HEAD
-    return await request({ ...options, token })
-=======
     return await kirim(token)
->>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) expireSession(token)
     throw error
   }
 }
 
-<<<<<<< HEAD
-=======
 export function requestMbg5<T extends ZodType>(options: RequestOptions<T>) {
   return denganToken((token) => request({ ...options, token }))
 }
@@ -48,7 +34,6 @@ export function requestFileMbg5(path: string, signal: AbortSignal) {
   return denganToken((token) => request({ path, response: 'blob', signal, token }))
 }
 
->>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
 export function ambilRingkasan(signal: AbortSignal) {
   return requestMbg5({ path: '/home', schema: ringkasanSchema, signal })
 }

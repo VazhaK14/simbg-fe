@@ -10,11 +10,7 @@ import { responseEnvelopeSchema } from '@/lib/schema'
 
 export { getErrorMessage as pesanGalat } from '@/lib/errorHandler'
 
-<<<<<<< HEAD
-type Method = 'GET' | 'POST' | 'PUT' | 'DELETE'
-=======
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
->>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
 type Params = Record<string, string | number | null | undefined>
 
 interface RequestBase {
@@ -116,12 +112,6 @@ export function buatHttp(baseUrl: string, opsi: OpsiHttp = {}) {
     throw new ApiError(INVALID_RESPONSE_MESSAGE, response.status)
   }
   return request
-}
-
-function getApiMessage(payload: unknown): string {
-  if (!payload || typeof payload !== 'object' || !('message' in payload)) return 'Terjadi kesalahan pada server.'
-  const message = (payload as { message?: unknown }).message
-  return typeof message === 'string' && message.trim() ? message : 'Terjadi kesalahan pada server.'
 }
 
 function getApiMessage(payload: unknown): string {

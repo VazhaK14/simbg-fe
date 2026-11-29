@@ -16,11 +16,7 @@ const ruteMbg3: RouteRecordRaw[] = [
   { path: 'jadwal/:id/alokasi', redirect: to => `/mbg3/jadwal/${String(to.params.id)}` },
   { path: 'pengiriman', name: 'mbg3-pengiriman', component: () => import('./views/PengirimanView.vue'), meta: { pageTitle: 'Pengiriman', roles: ['ADMIN', 'KOORDINATOR_BGN', 'KEPALA_SPPG', 'PETUGAS_SPPG', 'OPERATOR_SEKOLAH'] } },
   { path: 'pengiriman/konfirmasi', name: 'mbg3-pengiriman-konfirmasi', component: () => import('./views/KonfirmasiPenerimaanView.vue'), meta: { pageTitle: 'Konfirmasi Penerimaan', roles: ['OPERATOR_SEKOLAH'] } },
-<<<<<<< HEAD
-  { path: 'pengiriman/:id(PGR\\d+)', redirect: to => `/mbg3/pengiriman?detail=${String(to.params.id)}` },
-=======
   { path: 'pengiriman/:id(PGR\\d+)', name: 'mbg3-pengiriman-detail', component: () => import('./views/PengirimanDetailView.vue'), meta: { pageTitle: 'Detail Pengiriman', roles: ['ADMIN', 'KOORDINATOR_BGN', 'KEPALA_SPPG', 'PETUGAS_SPPG', 'OPERATOR_SEKOLAH'] } },
->>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
   { path: 'pengiriman/create', name: 'mbg3-pengiriman-create', component: () => import('./views/AlokasiFormView.vue'), meta: { pageTitle: 'Buat Alokasi', roles: ['PETUGAS_SPPG'] } },
   { path: 'pengiriman/:id/berangkat', name: 'mbg3-pengiriman-berangkat', component: () => import('./views/PengirimanAksiView.vue'), meta: { pageTitle: 'Catat Keberangkatan', roles: ['PETUGAS_SPPG'], aksiPengiriman: 'BERANGKAT' } },
   { path: 'pengiriman/:id/gagal', name: 'mbg3-pengiriman-gagal', component: () => import('./views/PengirimanAksiView.vue'), meta: { pageTitle: 'Catat Pengiriman Gagal', roles: ['PETUGAS_SPPG'], aksiPengiriman: 'GAGAL' } },

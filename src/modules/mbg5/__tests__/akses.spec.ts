@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { moduleEntry } from '@/modules/catalog'
 import router from '@/router'
 import { type onSessionExpired, restoreSession } from '@/shared/auth/session'
 import { mbg5Module } from '../module'
@@ -9,8 +10,6 @@ vi.mock('@/shared/auth/session', () => ({
 }))
 
 const halamanRingkasan = ['/mbg5', '/mbg5/sekolah']
-<<<<<<< HEAD
-=======
 const halamanLihatKlaim = ['/mbg5/klaim', '/mbg5/klaim/CLM0901']
 const halamanLihatInvoice = ['/mbg5/invoice', '/mbg5/invoice/INV-MBG-2026-0901']
 const halamanKelolaKlaim = [
@@ -18,7 +17,9 @@ const halamanKelolaKlaim = [
   '/mbg5/klaim/CLM0901/item/tambah',
   '/mbg5/klaim/CLM0901/item/CLI0901/ubah',
 ]
->>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
+const menuDenda = ['/mbg5/denda', '/mbg5/denda/laporan']
+const halamanLihatDenda = [...menuDenda, '/mbg5/denda/DND0901']
+const halamanTetapkanDenda = '/mbg5/denda/laporan/INS0901/tetapkan'
 const halamanAnggaran = [
   '/mbg5/anggaran',
   '/mbg5/anggaran/tambah',
@@ -42,18 +43,17 @@ describe('akses halaman SIMBG5', () => {
 
       const bisaKelola = role === 'ADMIN' || role === 'KOORDINATOR_BGN'
       const bisaLihat = bisaKelola || role === 'KEPALA_SPPG'
-<<<<<<< HEAD
-      for (const path of halamanRingkasan) {
-        await router.push(path)
-        expect(router.currentRoute.value.path).toBe(bisaLihat ? path : '/403')
-      }
-      for (const path of halamanAnggaran) {
-        await router.push(path)
-        expect(router.currentRoute.value.path).toBe(bisaKelola ? path : '/403')
-      }
-=======
       const bisaKelolaKlaim = role === 'ADMIN' || role === 'KEPALA_SPPG'
-      for (const path of [...halamanRingkasan, ...halamanLihatKlaim, ...halamanLihatInvoice]) {
+      const operatorSekolah = role === 'OPERATOR_SEKOLAH'
+      const bisaLihatDenda = bisaKelola || operatorSekolah
+
+      await router.push('/mbg5')
+      expect(router.currentRoute.value.path).toBe(
+        operatorSekolah ? '/mbg5/denda' : bisaLihat ? '/mbg5' : '/403',
+      )
+      expect(moduleEntry(mbg5Module, role)).toBe(operatorSekolah ? '/mbg5/denda' : '/mbg5')
+
+      for (const path of ['/mbg5/sekolah', ...halamanLihatKlaim, ...halamanLihatInvoice]) {
         await router.push(path)
         expect(router.currentRoute.value.path).toBe(bisaLihat ? path : '/403')
       }
@@ -65,7 +65,12 @@ describe('akses halaman SIMBG5', () => {
         await router.push(path)
         expect(router.currentRoute.value.path).toBe(bisaKelolaKlaim ? path : '/403')
       }
->>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
+      for (const path of halamanLihatDenda) {
+        await router.push(path)
+        expect(router.currentRoute.value.path).toBe(bisaLihatDenda ? path : '/403')
+      }
+      await router.push(halamanTetapkanDenda)
+      expect(router.currentRoute.value.path).toBe(bisaKelola ? halamanTetapkanDenda : '/403')
 
       const menu = mbg5Module.navigation
         .flatMap(({ items }) => items)
@@ -74,11 +79,9 @@ describe('akses halaman SIMBG5', () => {
       expect(menu).toEqual([
         ...(bisaLihat ? halamanRingkasan : []),
         ...(bisaKelola ? ['/mbg5/anggaran'] : []),
-<<<<<<< HEAD
-=======
         ...(bisaLihat ? ['/mbg5/klaim', '/mbg5/invoice'] : []),
         ...(bisaKelola ? ['/mbg5/statistik'] : []),
->>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
+        ...(bisaLihatDenda ? menuDenda : []),
       ])
     },
   )

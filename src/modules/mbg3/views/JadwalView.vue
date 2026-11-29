@@ -58,11 +58,7 @@ onMounted(muat)
         </form>
         <KeadaanLayar v-if="memuat" jenis="memuat" judul="Memuat jadwal…" />
         <KeadaanLayar v-else-if="galat && !daftar.length" jenis="galat" judul="Jadwal gagal dimuat" :pesan="galat"><Button variant="outline" @click="muat">Coba lagi</Button></KeadaanLayar>
-<<<<<<< HEAD
-        <DataTabel v-else :kolom="kolom" :baris="tersaring" :urut-kolom="1" urut-arah="desc" teks-kosong="Belum ada jadwal yang cocok dengan filter." nomor />
-=======
         <DataTabel v-else :kolom="kolom" :baris="tersaring" tanpa-cari :urut-kolom="1" urut-arah="desc" teks-kosong="Belum ada jadwal yang cocok dengan filter." nomor />
->>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
       </CardContent>
     </Card>
   </section>

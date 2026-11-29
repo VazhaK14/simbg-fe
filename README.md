@@ -264,21 +264,17 @@ Untuk endpoint, payload, dan aturan bisnis terbaru, lihat dokumentasi backend te
 | Beranda dan daftar sekolah | `/mbg5`, `/mbg5/sekolah` | ADMIN, KOORDINATOR_BGN, KEPALA_SPPG |
 | Daftar, tambah, dan detail anggaran | `/mbg5/anggaran`, `/mbg5/anggaran/tambah`, `/mbg5/anggaran/:anggaranId` | ADMIN, KOORDINATOR_BGN |
 | Daftar, tambah, detail, dan ubah komponen | `/mbg5/anggaran/:anggaranId/komponen` dengan halaman `tambah`, `:komponenId`, dan `:komponenId/ubah` | ADMIN, KOORDINATOR_BGN |
-<<<<<<< HEAD
-=======
 | Daftar dan detail klaim | `/mbg5/klaim`, `/mbg5/klaim/:claimId` | ADMIN, KOORDINATOR_BGN, KEPALA_SPPG |
 | Buat klaim, tambah dan ubah item | `/mbg5/klaim/tambah` dan halaman `item/tambah` serta `item/:itemId/ubah` di bawah detail klaim | ADMIN, KEPALA_SPPG |
 | Daftar dan detail invoice | `/mbg5/invoice`, `/mbg5/invoice/:invoiceNumber` | ADMIN, KOORDINATOR_BGN, KEPALA_SPPG |
 | Terbitkan invoice, catat pembayaran, dan statistik | `/mbg5/invoice/terbitkan`, form pada detail invoice, `/mbg5/statistik` | ADMIN, KOORDINATOR_BGN |
->>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
+| Daftar laporan, daftar denda, dan detail denda | `/mbg5/denda/laporan`, `/mbg5/denda`, `/mbg5/denda/:dendaId` | ADMIN, KOORDINATOR_BGN, OPERATOR_SEKOLAH |
+| Tetapkan denda | `/mbg5/denda/laporan/:laporanId/tetapkan` | ADMIN, KOORDINATOR_BGN |
 
 Beranda menampilkan nilai dari `GET /home`, termasuk jumlah dan nominal invoice sesuai scope pengguna yang diterapkan backend. Daftar dan pilihan sekolah memakai `GET /sekolah` SIMBG5. Detail anggaran dan daftar komponen mengambil pagu, alokasi, dan sisa dana dari backend. Buka **Lihat Komponen** dari detail anggaran untuk melihat dan mengubah komponen di bawah anggaran tersebut.
 
 Form komponen mengambil katalog dari `GET /api/bahan` SIMBG4 memakai JWT Profile. Tambah komponen hanya menawarkan bahan aktif. Saat mengubah komponen, pengguna dapat mempertahankan bahan lama yang sudah nonaktif. SIMBG5 mengambil nama komponen dari katalog dan memvalidasi pagu, dana terpakai, serta tarif maksimum saat menyimpan. Pesan penolakan tampil di form.
 
-<<<<<<< HEAD
-Untuk menjalankan paket secara lokal, arahkan `VITE_MBG5_API_URL` ke SIMBG5 tanpa akhiran `/api`, `VITE_MBG4_API_URL` ke SIMBG4 dengan akhiran `/api`, dan `VITE_PROFILE_API_URL` ke Profile. SIMBG5 juga memerlukan akses ke SIMBG2 untuk membaca sekolah.
-=======
 Daftar klaim menyaring data yang dikembalikan SIMBG5 menurut status dan anggaran. Form mengajukan klaim beserta minimal satu item dan menampilkan total, tarif maksimum, serta sisa alokasi komponen. ADMIN dan KOORDINATOR_BGN dapat menyetujui, menolak dengan alasan, atau membatalkan klaim yang diajukan. ADMIN dan KEPALA_SPPG dapat mengajukan ulang klaim sebelum penolakan ketiga dan mengubah klaim atau item saat statusnya DIAJUKAN. SIMBG5 membatasi akses KEPALA_SPPG ke dapur pada JWT.
 
 Pilih dapur saat membuat klaim pengadaan sebagai ADMIN. Form memuat pesanan lewat `GET /pesanan` SIMBG5 sesuai dapur klaim. Pilihan pesanan menyertakan nilai barang diterima, dan detail item dapat menampilkan kembali data sumber lewat `GET /pesanan/{id}`.
@@ -291,8 +287,11 @@ Detail invoice menampilkan klaim, item, sisa tagihan, dan riwayat pembayaran. AD
 
 Statistik mengambil jumlah dan total nominal klaim per status serta invoice per bulan terbit dari `GET /invoice/statistik`. Endpoint statistik mengembalikan agregat seluruh periode.
 
-Untuk menjalankan SIMBG5 secara lokal, arahkan `VITE_MBG5_API_URL` ke SIMBG5 tanpa akhiran `/api`, `VITE_MBG4_API_URL` ke SIMBG4 dengan akhiran `/api`, dan `VITE_PROFILE_API_URL` ke Profile. SIMBG5 memerlukan akses ke SIMBG2 untuk membaca sekolah dan SIMBG4 untuk membaca pesanan.
->>>>>>> 2e0a7a89cc942e8e67881618e75e12df4ad8e876
+**Laporan Insiden** memuat ulang `GET /insiden` SIMBG5 saat halaman dibuka atau tombol **Muat ulang** ditekan. Tombol **Tetapkan Denda** mengikuti kelayakan dari laporan. Laporan yang sudah didenda menautkan ke detail dendanya. Form memeriksa lagi kelayakan laporan, lalu meminta jenis denda, nominal Rupiah bulat positif, dan alasan sebelum pengguna mengonfirmasi penetapan. Setelah berhasil, pengguna kembali ke daftar laporan yang sudah dimuat ulang.
+
+**Denda Insiden** menampilkan daftar dan detail dari `GET /denda` dan `GET /denda/{id}`. Daftar mengikuti cakupan akses backend, dan `GET /denda` belum menyediakan filter. Detail tetap menampilkan penetapan dan ID sekolah ketika laporan sumber tidak tersedia. ADMIN dan KOORDINATOR_BGN dapat menandai lunas atau membatalkan denda berstatus `DITETAPKAN` setelah konfirmasi. Pembatalan wajib disertai alasan. OPERATOR_SEKOLAH masuk ke daftar denda dan hanya melihat laporan serta denda dari sekolah yang ditautkan ke akunnya di SIMBG2.
+
+Untuk menjalankan SIMBG5 secara lokal, arahkan `VITE_MBG5_API_URL` ke SIMBG5 tanpa akhiran `/api`, `VITE_MBG4_API_URL` ke SIMBG4 dengan akhiran `/api`, dan `VITE_PROFILE_API_URL` ke Profile. SIMBG5 memerlukan akses ke SIMBG2 untuk membaca sekolah dan laporan insiden, serta SIMBG4 untuk membaca pesanan.
 
 ## Alur Status Penerima
 
