@@ -72,7 +72,7 @@ function pulihkanFokus(event: Event) {
           <CircleHelp v-else />
         </DialogIcon>
         <DialogTitle>{{ judul }}</DialogTitle>
-        <DialogDescription>{{ pesan }}</DialogDescription>
+        <DialogDescription class="wrap-anywhere">{{ pesan }}</DialogDescription>
       </DialogHeader>
       <DialogFooter>
         <Button type="button" variant="outline" :disabled="memproses" @click="$emit('batal')">{{

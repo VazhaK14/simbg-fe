@@ -266,6 +266,8 @@ Untuk endpoint, payload, dan aturan bisnis terbaru, lihat dokumentasi backend te
 | Daftar, tambah, detail, dan ubah komponen | `/mbg5/anggaran/:anggaranId/komponen` dengan halaman `tambah`, `:komponenId`, dan `:komponenId/ubah` | ADMIN, KOORDINATOR_BGN |
 | Daftar dan detail klaim | `/mbg5/klaim`, `/mbg5/klaim/:claimId` | ADMIN, KOORDINATOR_BGN, KEPALA_SPPG |
 | Buat klaim, tambah dan ubah item | `/mbg5/klaim/tambah` dan halaman `item/tambah` serta `item/:itemId/ubah` di bawah detail klaim | ADMIN, KEPALA_SPPG |
+| Daftar dan detail invoice | `/mbg5/invoice`, `/mbg5/invoice/:invoiceNumber` | ADMIN, KOORDINATOR_BGN, KEPALA_SPPG |
+| Terbitkan invoice, catat pembayaran, dan statistik | `/mbg5/invoice/terbitkan`, form pada detail invoice, `/mbg5/statistik` | ADMIN, KOORDINATOR_BGN |
 
 Beranda menampilkan nilai dari `GET /home`, termasuk jumlah dan nominal invoice sesuai scope pengguna yang diterapkan backend. Daftar dan pilihan sekolah memakai `GET /sekolah` SIMBG5. Detail anggaran dan daftar komponen mengambil pagu, alokasi, dan sisa dana dari backend. Buka **Lihat Komponen** dari detail anggaran untuk melihat dan mengubah komponen di bawah anggaran tersebut.
 
@@ -276,6 +278,12 @@ Daftar klaim menyaring data yang dikembalikan SIMBG5 menurut status dan anggaran
 Pilih dapur saat membuat klaim pengadaan sebagai ADMIN. Form memuat pesanan lewat `GET /pesanan` SIMBG5 sesuai dapur klaim. Pilihan pesanan menyertakan nilai barang diterima, dan detail item dapat menampilkan kembali data sumber lewat `GET /pesanan/{id}`.
 
 Bukti pengeluaran tersimpan per item. Form menerima PDF, JPG, atau PNG maksimal 5 MB per file. Setelah klaim berhasil diajukan, tombol **Ulangi unggah bukti yang gagal** mengulangi unggahan tertunda menggunakan ID klaim dan item yang sudah tersimpan. Detail menyediakan lihat bukti, serta unggah dan hapus saat role dan status klaim mengizinkan.
+
+Daftar invoice menyaring data dari `GET /invoice` berdasarkan status dan bulan terbit. SIMBG5 membatasi daftar dan detail KEPALA_SPPG ke dapur pada JWT. Form terbitkan mengambil klaim disetujui yang belum memiliki invoice dan meminta jatuh tempo setelah tanggal terbit.
+
+Detail invoice menampilkan klaim, item, sisa tagihan, dan riwayat pembayaran. ADMIN dan KOORDINATOR_BGN dapat mencatat pembayaran penuh atau sebagian melalui `POST /invoice/{invoiceNumber}/payment`. Form mengonfirmasi nominal, tanggal, dan referensi transaksi sebelum menyimpan. Setelah berhasil, detail dimuat ulang untuk menampilkan status dan riwayat terbaru.
+
+Statistik mengambil jumlah dan total nominal klaim per status serta invoice per bulan terbit dari `GET /invoice/statistik`. Endpoint statistik mengembalikan agregat seluruh periode.
 
 Untuk menjalankan SIMBG5 secara lokal, arahkan `VITE_MBG5_API_URL` ke SIMBG5 tanpa akhiran `/api`, `VITE_MBG4_API_URL` ke SIMBG4 dengan akhiran `/api`, dan `VITE_PROFILE_API_URL` ke Profile. SIMBG5 memerlukan akses ke SIMBG2 untuk membaca sekolah dan SIMBG4 untuk membaca pesanan.
 
