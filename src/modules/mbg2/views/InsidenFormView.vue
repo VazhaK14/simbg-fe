@@ -91,10 +91,12 @@ function validasi(): boolean {
   if (!form.jenis) kesalahan.jenis = 'Jenis insiden wajib dipilih.'
   if (!form.tingkatKeparahan) kesalahan.tingkatKeparahan = 'Tingkat keparahan wajib dipilih.'
   if (
-    form.jumlahTerdampak === null ||
-    !Number.isInteger(form.jumlahTerdampak) ||
-    form.jumlahTerdampak < 1
+    form.jumlahTerdampak !== null &&
+    typeof form.jumlahTerdampak === 'number' &&
+    !Number.isInteger(form.jumlahTerdampak)
   )
+    kesalahan.jumlahTerdampak = 'Jumlah terdampak harus berupa bilangan bulat.'
+  else if (form.jumlahTerdampak === null || form.jumlahTerdampak < 1)
     kesalahan.jumlahTerdampak = 'Jumlah terdampak harus lebih dari 0.'
   if (!form.deskripsi.trim()) kesalahan.deskripsi = 'Deskripsi wajib diisi.'
   else if (form.deskripsi.length > 1000) kesalahan.deskripsi = 'Deskripsi maksimal 1000 karakter.'

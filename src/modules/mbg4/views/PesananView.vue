@@ -20,7 +20,9 @@ import {
 } from '@/components/ui/table'
 import { formatDate } from '@/lib/format'
 import { sessionUser } from '@/shared/auth/session'
-import { fetchDapur, fetchPemasok, fetchPesanan } from '../api/api'
+import { fetchDapur, fetchPemasok, fetchPesananPage } from '../api/api'
+import { useMbg4Page } from '../api/useMbg4Page'
+import Mbg4Pagination from '../components/Mbg4Pagination.vue'
 import { statusPesananSchema } from '../api/schema'
 import { useMbg4Resource } from '../api/useMbg4Resource'
 import MasterDataListState from '../components/MasterDataListState.vue'
@@ -91,13 +93,11 @@ const options = useMbg4Resource(async (signal) => {
   return { pemasok, dapur }
 })
 
-const { data, pending, error, retry } = useMbg4Resource(async (signal) => {
-  if (rangeError.value) return
-  const key = filterKey.value
-  return { key, rows: await fetchPesanan(filter.value, signal) }
-})
-
-const rows = computed(() => (data.value?.key === filterKey.value ? data.value.rows : []))
+const { rows, result, rowOffset, pending, error, retry, setPage } = useMbg4Page(
+  (page, signal) =>
+    rangeError.value ? Promise.resolve(undefined) : fetchPesananPage(filter.value, page, signal),
+  { filterKey: () => filterKey.value },
+)
 const columns = [
   'No.',
   'ID Pesanan',
@@ -223,7 +223,6 @@ const columns = [
       :pending="pending"
       :error="error"
       :has-rows="rows.length > 0"
-      :jumlah="rows.length"
       empty-message="Tidak ada pesanan pembelian"
       @retry="retry"
     >
@@ -242,7 +241,7 @@ const columns = [
         </TableHeader>
         <TableBody>
           <TableRow v-for="(row, index) in rows" :key="row.id">
-            <TableCell>{{ index + 1 }}</TableCell>
+            <TableCell>{{ rowOffset + index + 1 }}</TableCell>
             <TableCell class="font-mono text-xs font-medium">
               <RouterLink
                 :to="{ name: 'mbg4-pesanan-detail', params: { id: row.id } }"
@@ -272,5 +271,6 @@ const columns = [
         </TableBody>
       </Table>
     </MasterDataListState>
+    <Mbg4Pagination :result="result" :pending="pending" @change="setPage" />
   </section>
 </template>

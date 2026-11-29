@@ -13,17 +13,17 @@ import {
 } from '@/components/ui/table'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { sessionUser } from '@/shared/auth/session'
-import { fetchMasaSimpan } from '../api/api'
-import { useMbg4ScopedResource } from '../api/useMbg4Resource'
+import { fetchMasaSimpanPage } from '../api/api'
+import { useMbg4Page } from '../api/useMbg4Page'
+import Mbg4Pagination from '../components/Mbg4Pagination.vue'
 
 import StatusStokBadge from '../components/StatusStokBadge.vue'
 import { stockWriteRoles } from '../module'
 import { dapatKeluarkanStok, formatJumlahStok as number } from '../stok'
 
-const { data, pending, error, retry } = useMbg4ScopedResource(fetchMasaSimpan)
-const rows = computed(
-  () => data.value?.filter(({ statusMasaSimpan }) => statusMasaSimpan !== 'HABIS') ?? [],
-)
+const { rows, result, pending, error, retry, setPage } = useMbg4Page(fetchMasaSimpanPage, {
+  scoped: true,
+})
 const canWrite = computed(() => stockWriteRoles.includes(sessionUser.value?.role ?? ''))
 const columns = [
   'Dapur',
@@ -94,5 +94,6 @@ const columns = [
         </TableBody>
       </Table>
     </div>
+    <Mbg4Pagination :result="result" :pending="pending" @change="setPage" />
   </section>
 </template>
