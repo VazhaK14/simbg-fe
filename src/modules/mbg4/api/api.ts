@@ -397,15 +397,15 @@ export function fetchMenuTersedia(
   })
 }
 
-export function catatPemakaian(
-  body: { menuSiklusId: string; jumlahPorsi: number },
-  dapurId?: string,
-) {
+export function catatPemakaian(body: {
+  menuSiklusId: string
+  jumlahPorsi?: number
+  dapurId?: string
+}) {
   return mbg4Request({
     path: '/pemakaian/create',
     method: 'POST',
     schema: detailPemakaianSchema,
-    query: { dapurId },
     body,
   })
 }

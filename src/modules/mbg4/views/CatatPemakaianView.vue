@@ -96,10 +96,11 @@ async function submit() {
 
   saving.value = true
   try {
-    const result = await catatPemakaian(
-      { menuSiklusId: selected.value.menuSiklusId, jumlahPorsi },
-      isAdmin.value ? dapurId.value : undefined,
-    )
+    const result = await catatPemakaian({
+      menuSiklusId: selected.value.menuSiklusId,
+      jumlahPorsi,
+      dapurId: isAdmin.value ? dapurId.value : undefined,
+    })
     if (active && sessionUser.value === actor) {
       toast.success('Pemakaian bahan berhasil dicatat sebagai DRAFT.')
       await router.push({ name: 'mbg4-pemakaian-detail', params: { id: result.id } })

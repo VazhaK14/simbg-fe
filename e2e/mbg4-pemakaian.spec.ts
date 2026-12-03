@@ -228,8 +228,12 @@ test('ADMIN memilih dapur, menangani hasil kosong dan 503, lalu membuat DRAFT', 
   await expect(page.getByText('DRAFT', { exact: true })).toBeVisible()
   const request = calls.filter(({ path }) => path === api + '/create').at(-1)!
   expect(request.method).toBe('POST')
-  expect(request.query.get('dapurId')).toBe(dapur.id)
-  expect(request.body).toEqual({ menuSiklusId: menu.menuSiklusId, jumlahPorsi: 120 })
+  expect(request.query.has('dapurId')).toBe(false)
+  expect(request.body).toEqual({
+    menuSiklusId: menu.menuSiklusId,
+    jumlahPorsi: 120,
+    dapurId: dapur.id,
+  })
 })
 
 test('PETUGAS mencatat dengan dapur dari sesi', async ({ page }) => {
@@ -244,6 +248,10 @@ test('PETUGAS mencatat dengan dapur dari sesi', async ({ page }) => {
   for (const suffix of ['/menu-tersedia', '/create']) {
     expect(calls.find(({ path }) => path === api + suffix)!.query.has('dapurId')).toBe(false)
   }
+  expect(calls.find(({ path }) => path === api + '/create')!.body).toEqual({
+    menuSiklusId: menu.menuSiklusId,
+    jumlahPorsi: 100,
+  })
   expect(calls.some(({ path }) => path === '/api/dapur')).toBe(false)
 })
 
