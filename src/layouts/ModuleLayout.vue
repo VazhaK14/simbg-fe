@@ -29,7 +29,7 @@ function pageKey(page: typeof route) {
 <template>
   <SidebarProvider
     :desktop-breakpoint="1024"
-    class="min-h-svh bg-foreground md:flex-col lg:flex-row"
+    class="min-h-svh bg-foreground lg:flex-row"
   >
     <ModuleSidebar :module="module" />
     <div class="flex min-w-0 flex-1 flex-col bg-background lg:pt-2 lg:pr-2 lg:pb-2">
@@ -38,7 +38,7 @@ function pageKey(page: typeof route) {
           class="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-md lg:top-2"
         >
           <div class="flex h-16 items-center gap-3 px-4 sm:px-6 xl:px-8">
-            <SidebarTrigger class="lg:hidden" aria-label="Menu modul">
+            <SidebarTrigger class="min-h-11 lg:hidden" aria-label="Menu modul">
               <span class="hidden min-[420px]:inline">Menu modul</span>
             </SidebarTrigger>
             <nav class="min-w-0 flex-1 overflow-hidden text-sm" aria-label="Breadcrumb">
@@ -73,7 +73,7 @@ function pageKey(page: typeof route) {
             <Button
               v-if="sessionUser"
               variant="ghost"
-              class="ml-auto shrink-0 rounded-full lg:hidden"
+              class="ml-auto min-h-11 shrink-0 rounded-full lg:hidden"
               @click="signOut"
               ><LogOut aria-hidden="true" />Keluar</Button
             >

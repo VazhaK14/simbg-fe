@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { ChevronDown, LayoutGrid } from '@lucide/vue'
+import { ChevronDown, LayoutGrid, Menu } from '@lucide/vue'
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui'
 import { Button } from '@/components/ui/button'
 import { moduleCatalog, moduleEntry } from '@/modules/catalog'
@@ -10,12 +10,14 @@ import { clearSession, restoreSession, sessionUser } from '@/shared/auth/session
 const route = useRoute()
 const router = useRouter()
 const open = ref(false)
+const menuOpen = ref(false)
 const logo = `${import.meta.env.BASE_URL}assets/logo-bgn.png`
 
 watch(
   () => route.fullPath,
   () => {
     open.value = false
+    menuOpen.value = false
   },
 )
 onMounted(() => {
@@ -23,6 +25,7 @@ onMounted(() => {
 })
 
 function signOut() {
+  menuOpen.value = false
   clearSession()
   void router.push({ name: 'home' })
 }
@@ -90,15 +93,73 @@ function signOut() {
             </PopoverContent>
           </PopoverPortal>
         </PopoverRoot>
-        <Button v-if="sessionUser" as-child variant="ghost" class="min-h-11"
+        <Button
+          v-if="sessionUser"
+          as-child
+          variant="ghost"
+          class="hidden min-h-11 sm:inline-flex"
           ><RouterLink :to="{ name: 'profil' }" data-uji="tombol-profil">Profil</RouterLink></Button
         >
-        <Button v-if="sessionUser?.role === 'ADMIN'" as-child variant="ghost" class="min-h-11"
+        <Button
+          v-if="sessionUser?.role === 'ADMIN'"
+          as-child
+          variant="ghost"
+          class="hidden min-h-11 sm:inline-flex"
           ><RouterLink :to="{ name: 'akun' }">Akun</RouterLink></Button
         >
-        <Button v-if="sessionUser" variant="outline" class="min-h-11" @click="signOut"
+        <Button
+          v-if="sessionUser"
+          variant="outline"
+          class="hidden min-h-11 sm:inline-flex"
+          @click="signOut"
           >Keluar</Button
         >
+        <PopoverRoot v-if="sessionUser" v-model:open="menuOpen">
+          <PopoverTrigger as-child>
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="Menu akun"
+              class="size-11 sm:hidden"
+            >
+              <Menu aria-hidden="true" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverPortal>
+            <PopoverContent
+              align="end"
+              :side-offset="10"
+              :collision-padding="12"
+              class="z-40 w-[min(14rem,calc(100vw-1.5rem))] rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-lg sm:hidden"
+            >
+              <ul class="grid gap-0.5">
+                <li>
+                  <RouterLink
+                    :to="{ name: 'profil' }"
+                    class="flex min-h-11 items-center rounded-lg px-3 text-sm hover:bg-accent focus-visible:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+                    >Profil</RouterLink
+                  >
+                </li>
+                <li v-if="sessionUser.role === 'ADMIN'">
+                  <RouterLink
+                    :to="{ name: 'akun' }"
+                    class="flex min-h-11 items-center rounded-lg px-3 text-sm hover:bg-accent focus-visible:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+                    >Akun</RouterLink
+                  >
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    class="flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm hover:bg-accent focus-visible:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+                    @click="signOut"
+                  >
+                    Keluar
+                  </button>
+                </li>
+              </ul>
+            </PopoverContent>
+          </PopoverPortal>
+        </PopoverRoot>
         <Button v-else as-child class="min-h-11"
           ><RouterLink :to="{ name: 'login' }">Masuk</RouterLink></Button
         >
